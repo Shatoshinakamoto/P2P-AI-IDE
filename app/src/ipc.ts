@@ -92,6 +92,10 @@ export interface PublicGateway {
   access: ClientAccess;
   latency_ms: number | null;
   directories: number;
+  /** Signed offers.sandbox (P2P-AI ADR-037): the gateway says it runs tools itself. A hint, never a right. */
+  offers_sandbox: boolean;
+  /** Signed TLS leaf pin (64 lowercase hex), or null when the gateway published none. */
+  tls_pin_sha256: string | null;
 }
 export interface PublicList { gateways: PublicGateway[]; rejected: Record<string, number> }
 

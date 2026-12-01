@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1c8a48f89f22ce81fc7a8ebcfa1cefea86d1481556de20490545f8d3b5d2e3ef",
+   "size": 1398
+  },
+  "command.txt": {
+   "sha256": "698c9a502ff9a271b38bbb467f5508e3b5031534bfc9288dea17fce2338c229b",
+   "size": 102
+  },
+  "environment.md": {
+   "sha256": "f1962b408ef2be20ef455c8a1cb4e6d5eab991e9358770002c1577ae32275914",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ca9504a10ceda0f3308c136a6263eca059a7428c0fed78d36b021715c9e2d024",
+   "size": 1189
+  },
+  "results/summary.txt": {
+   "sha256": "28023f02e0cbc90f2d54da6dc4e719cd35744e451a8b51fa9f78a8e0c6a58908",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ef110eff45c1f98d944c6fa3d5940a4d456debb0afdb62dbbb2f209c4ae5bd83",
+  "run_id": "2026-12-01_053219Z_core_0bd17f0"
+ },
+ "run": {
+  "area": "webview",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0bd17f01e6994b6beea5dfaee7f4cc32b520b1a3",
+  "count_unit": "packages",
+  "date_utc": "2026-12-01T05:32:31Z",
+  "dirty": false,
+  "duration_s": 1.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-01_053231Z_webview_0bd17f0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 8,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Webview type check and unit tests (PublicGateway fields)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b83575cd4b2122c73eb904a20e00fdc5fe7e2c597845e21f3c22db83a3d13aea",
+   "size": 1419
+  },
+  "command.txt": {
+   "sha256": "ba564d8bac3f7a0138995f93c2e3b32d89430e85dd9677b01ed68d333a47161e",
+   "size": 136
+  },
+  "environment.md": {
+   "sha256": "6a5e1dc27219f168a9ae7c4a729ea0c85ea3eb2abc3b2454a15c90387377bb75",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "6c91b38616a50032a6e3c8eedbb454956910e6250194d170451218a1debf1469",
+   "size": 1366
+  },
+  "results/summary.txt": {
+   "sha256": "9bb3358b559a60d68713b0c364274efacfe06e263732d2ee2c725242e830e5f5",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "00004dd3e8f642e44691425fd5cc3cd661cb45d5fbf0e6a26fb2e995fa1985da",
+  "run_id": "2026-12-01_053231Z_webview_0bd17f0"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d1c9e43118f69f2540374433f3fc0707fde09ad4",
+  "count_unit": "",
+  "date_utc": "2026-12-01T06:33:34Z",
+  "dirty": false,
+  "duration_s": 19.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-01_063334Z_core_d1c9e43",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core tests + clippy after ed25519-dalek 3.0.0",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

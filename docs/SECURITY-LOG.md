@@ -2,6 +2,26 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+
+
+## 2026-12-01 — curve25519-dalek 4.1.3 → 5.1.0 (RUSTSEC-2026-0620)
+- **Type:** CVE remediation (RustSec advisory)
+- **CVE / CWE / advisory:** RUSTSEC-2026-0620 ("Scalar Multiplication Arithmetic Bug in AVX-512 Backend"), category crypto-failure; no CVE id shown
+- **Severity:** no CVSS in the advisory; not in KEV (no CVE id). Reachability here is low: 4.1.3 uses the AVX-512 backend only when built with a nightly compiler on an AVX-512 CPU, and this project builds on stable; the worst case the advisory gives for `ed25519-dalek` is a valid signature under an attacker-chosen key reading as invalid
+- **Affected:** `core/Cargo.toml` (`ed25519-dalek`), `core/Cargo.lock`, `app/src-tauri/Cargo.lock`
+- **What changed:** `ed25519-dalek` 2.2.0 → 3.0.0, which requires `curve25519-dalek` 5.x; the lockfiles now hold 5.1.0 (the advisory's fixed version). No code change was needed
+- **Why it is secure now:** the patched version is used (NIST SI-2, SSDF RV.2), so `cargo audit` reports no vulnerability in either lockfile
+- **Verification:** `cargo audit --file core/Cargo.lock` (0 vulnerabilities) and `--file app/src-tauri/Cargo.lock` (0 vulnerabilities, 6 allowed unmaintained/unsound warnings unchanged from before); core 144 tests pass; runs `HistoryTest/runs/2026-12-01_063334Z_core_d1c9e43` and `2026-12-01_063354Z_security-scan_d1c9e43`, both pass
+
+## 2026-12-01 — Accept the signed `offers` and `tls_pin_sha256` advert fields
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-20 (strict shape checks kept), CWE-347
+- **Severity:** no CVSS; interop/availability: gateways using the P2P-AI ADR-037 fields were refused and hidden
+- **Affected:** `core/src/discovery.rs` (`verify_advert`, `Advert`, `PublicGateway`), `app/src/ipc.ts`, `app/src/components/PublicGateways.tsx`
+- **What changed:** the field allow-list gains `offers` and `tls_pin_sha256`; `offers` must be exactly `{"sandbox": bool}`, the pin exactly 64 lowercase hex; both are inside the Ed25519-signed body; the list shows "Runs tools" as plain text
+- **Why it is secure now:** fields stay allow-listed and shape-checked before the signature check and are covered by the signature, so a directory cannot add or change them (NIST SI-10, CWE-20, CWE-347); the UI renders them as text only (CWE-79)
+- **Verification:** `cargo test --test discovery` did not compile against the old verifier with the new assertions and passes after; the whole core suite, clippy `-D warnings`, `tsc --noEmit` and `npm test`; runs `HistoryTest/runs/2026-12-01_053219Z_core_0bd17f0` and `2026-12-01_053231Z_webview_0bd17f0`, both pass
+
 ## 2026-11-23 — cookie 0.18.2 → 0.18.3 (RUSTSEC-2026-0594)
 - **Type:** CVE remediation (RustSec advisory)
 - **CVE / CWE / advisory:** RUSTSEC-2026-0594 ("Private cookie nonces can repeat in processes that fork"), published 2026-11-23; CWE-323 (nonce reuse). No CVE id was shown by `cargo audit`.

@@ -1,0 +1,11 @@
+id: 2026-12-01_053231Z_webview_0bd17f0
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 8
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 1.0
+commit: 0bd17f01e6994b6beea5dfaee7f4cc32b520b1a3
+machine: cloud

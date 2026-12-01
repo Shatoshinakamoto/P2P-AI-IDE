@@ -2,6 +2,26 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+
+## 2026-12-01 - Gateways that run tools or pin their certificate are listed again; NEXUS Engine and P2P-AI credited
+
+### Security
+- `ed25519-dalek` 2.2.0 → 3.0.0 in `core` (both lockfiles), which moves `curve25519-dalek` 4.1.3 → 5.1.0
+  (RUSTSEC-2026-0620, published 2026-11-29, found by the PC's `local-ci/supply-chain` `cargo audit`). Also drops
+  `pkcs8`, `der`, `spki`, `const-oid`, `base64ct` and `rand_core` 0.6 from the shell's tree. The advert verifier's code
+  is unchanged.
+
+### Fixed
+- **Public gateways** ([features/public-gateways.md](features/public-gateways.md)): the advert verifier refused every
+  advert carrying P2P-AI's new signed fields `offers` or `tls_pin_sha256` (P2P-AI ADR-037, 2026-12-01) with
+  `bad_shape`. It now accepts exactly their documented shapes, keeps refusing every other shape, and shows **Runs
+  tools** for a gateway whose advert says `offers.sandbox`. `core/tests/vectors/discovery-vectors.json` is refreshed
+  from P2P-AI main `e655253f` (adds `advert_offers`, `advert_offers_refused`, `advert_tls_pin`,
+  `advert_tls_pin_refused`).
+
+### Added
+- `NOTICE` credits NEXUS Engine (cite it with its `CITATION.cff`) and P2P-AI.
+
 ## 2026-11-23 - Click-through fixes: text tool calls, Run and test runners, Missions on plain endpoints
 
 ### Security

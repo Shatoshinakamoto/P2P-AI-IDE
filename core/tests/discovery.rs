@@ -54,7 +54,16 @@ fn shared_vectors_verify_like_the_node() {
     assert_eq!(ca.retention_days, 30);
 
     verify_advert(v["advert_reach"].as_str().unwrap(), now, false).expect("reach vector must verify");
-    for group in ["advert_client_refused", "advert_reach_refused"] {
+    // ADR-037 fields (2026-12-01): signed offers.sandbox and tls_pin_sha256 are accepted and exposed.
+    let o = verify_advert(v["advert_offers"].as_str().unwrap(), now, false).expect("offers vector must verify");
+    assert!(o.offers_sandbox);
+    assert_eq!(o.tls_pin_sha256, None);
+    let pin_text = v["advert_tls_pin"].as_str().unwrap();
+    let pinned = verify_advert(pin_text, now, false).expect("tls pin vector must verify");
+    let raw: Value = serde_json::from_str(pin_text).unwrap();
+    assert_eq!(pinned.tls_pin_sha256.as_deref(), raw["tls_pin_sha256"].as_str());
+    assert!(pinned.tls_pin_sha256.is_some());
+    for group in ["advert_client_refused", "advert_reach_refused", "advert_offers_refused", "advert_tls_pin_refused"] {
         for case in v[group].as_array().unwrap() {
             let got = verify_advert(case["text"].as_str().unwrap(), now, false).err();
             assert_eq!(got, Some(case["error"].as_str().unwrap()), "{group}/{}", case["name"]);

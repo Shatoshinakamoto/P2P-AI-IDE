@@ -370,7 +370,9 @@ fn ad_client(v: &Value, allow_private: bool) -> Option<ClientAccess> {
     })
 }
 
-const FIELDS: [&str; 19] = [
+// P2P-AI ADR-037 (2026-12-01) added the optional signed fields `offers` and `tls_pin_sha256`; without them here every
+// advert from a gateway that runs tools or pins its certificate was refused with `bad_shape`.
+const FIELDS: [&str; 21] = [
     "v",
     "gateway_id",
     "public_key",
@@ -389,6 +391,8 @@ const FIELDS: [&str; 19] = [
     "reach",
     "contact",
     "client_access",
+    "offers",
+    "tls_pin_sha256",
     "sig",
 ];
 
@@ -431,6 +435,12 @@ pub struct Advert {
     pub probe: String,
     /// Present only when the gateway lists itself for users.
     pub client: Option<ClientAccess>,
+    /// Signed `offers.sandbox` (P2P-AI ADR-037 P3c): the operator says the gateway runs its own sandbox and
+    /// toolkits. A hint, never a right; `false` when absent.
+    pub offers_sandbox: bool,
+    /// Signed `tls_pin_sha256` (P2P-AI ADR-037 P4): SHA-256 (64 lowercase hex) of the gateway's DER leaf
+    /// certificate; `None` when absent.
+    pub tls_pin_sha256: Option<String>,
     key: [u8; 32],
 }
 
@@ -460,6 +470,20 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
     let client = match m.get("client_access") {
         Some(c) => Some(ad_client(c, allow_private).ok_or("bad_shape")?),
         None => None,
+    };
+    // SECURITY: `offers` is exactly {"sandbox": <bool>} (protocol advert.ts checkOffers, vectors advert_offers and
+    // advert_offers_refused); any other shape refuses the record (CWE-20).
+    let offers_sandbox = match m.get("offers") {
+        None => false,
+        Some(Value::Object(o)) if o.len() == 1 => o.get("sandbox").and_then(Value::as_bool).ok_or("bad_shape")?,
+        Some(_) => return Err("bad_shape"),
+    };
+    // SECURITY: `tls_pin_sha256` is exactly 64 lowercase hex; a pin is only as good as its exact form (CWE-20,
+    // CWE-295; vectors advert_tls_pin and advert_tls_pin_refused).
+    let tls_pin_sha256 = match m.get("tls_pin_sha256") {
+        None => None,
+        Some(Value::String(p)) if hex64(p) => Some(p.clone()),
+        Some(_) => return Err("bad_shape"),
     };
     // Checked against the key below; a mismatch fails closed there.
     let claimed_id = m.get("gateway_id").and_then(Value::as_str).unwrap_or("").to_string();
@@ -539,7 +563,18 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
     if now >= expires {
         return Err("expired");
     }
-    Ok(Advert { gateway_id: claimed_id, seq, region, models, enrollment, probe, client, key })
+    Ok(Advert {
+        gateway_id: claimed_id,
+        seq,
+        region,
+        models,
+        enrollment,
+        probe,
+        client,
+        offers_sandbox,
+        tls_pin_sha256,
+        key,
+    })
 }
 
 /// True only for a probe reply that echoes the nonce, names the gateway, is fresh and verifies under the advert's
@@ -638,6 +673,10 @@ pub struct PublicGateway {
     pub latency_ms: Option<u64>,
     /// How many of the person's directories listed it.
     pub directories: usize,
+    /// The advert's signed `offers.sandbox`: the gateway says it runs tools itself (shown as "Runs tools").
+    pub offers_sandbox: bool,
+    /// The advert's signed TLS leaf pin, when the gateway published one (64 lowercase hex).
+    pub tls_pin_sha256: Option<String>,
 }
 
 /// The result of one listing: the gateways (fastest first, unprobed last) and rejection counts by reason code.
@@ -737,6 +776,8 @@ pub fn list_public(directories: &[String], now: i64, fetch: Fetch) -> PublicList
                 access: a.client?,
                 latency_ms,
                 directories: dirs,
+                offers_sandbox: a.offers_sandbox,
+                tls_pin_sha256: a.tls_pin_sha256,
             })
         })
         .collect();
