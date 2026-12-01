@@ -372,7 +372,8 @@ fn ad_client(v: &Value, allow_private: bool) -> Option<ClientAccess> {
 
 // P2P-AI ADR-037 (2026-12-01) added the optional signed fields `offers` and `tls_pin_sha256`; without them here every
 // advert from a gateway that runs tools or pins its certificate was refused with `bad_shape`.
-const FIELDS: [&str; 21] = [
+// P2P-AI ADR-039 M0 (2026-12-01) added `role` and `open_slots` (and `offers.sandbox_os`).
+const FIELDS: [&str; 23] = [
     "v",
     "gateway_id",
     "public_key",
@@ -393,6 +394,8 @@ const FIELDS: [&str; 21] = [
     "client_access",
     "offers",
     "tls_pin_sha256",
+    "role",
+    "open_slots",
     "sig",
 ];
 
@@ -441,7 +444,72 @@ pub struct Advert {
     /// Signed `tls_pin_sha256` (P2P-AI ADR-037 P4): SHA-256 (64 lowercase hex) of the gateway's DER leaf
     /// certificate; `None` when absent.
     pub tls_pin_sha256: Option<String>,
+    /// Signed `offers.sandbox_os` (P2P-AI ADR-039 M0): which sandbox OSes the gateway runs; empty when absent.
+    pub sandbox_os: Vec<String>,
+    /// True for a signed `role: "dev-orchestrator"` record (P2P-AI ADR-039): one developer's private hub. It never has
+    /// `client_access`, so the public gateway list leaves it out as `not_for_users`.
+    pub dev_orchestrator: bool,
     key: [u8; 32],
+}
+
+/// Most free places each Dev-Orchestrator slot pool may announce (P2P-AI ADR-039 section 4.2).
+const SLOT_CAPS: [(&str, i64); 13] = [
+    ("big_nexus", 10),
+    ("big_ollama", 5),
+    ("medium_nexus", 20),
+    ("medium_ollama", 10),
+    ("small_nexus", 40),
+    ("small_ollama", 20),
+    ("swarm_big", 5),
+    ("swarm_medium", 10),
+    ("swarm_small", 20),
+    ("tools_linux", 3),
+    ("tools_windows", 3),
+    ("tools_mac", 3),
+    ("tools_universal", 3),
+];
+const SANDBOX_OS: [&str; 4] = ["linux", "windows", "mac", "universal"];
+
+/// Checks `role` and `open_slots` (P2P-AI ADR-039 M0, protocol advert.ts `checkRole`): `Ok(true)` for a well-formed
+/// dev-orchestrator, `Ok(false)` for a gateway, `Err("bad_shape")` otherwise.
+/// SECURITY: closed values and integer caps (CWE-20, CWE-400); `open_slots` only with that role, and a
+/// dev-orchestrator never offers federation or client access, so a record cannot pass as both (NIST AC-6).
+fn ad_role(m: &serde_json::Map<String, Value>) -> Result<bool, &'static str> {
+    let orch = match m.get("role") {
+        None => false,
+        Some(Value::String(r)) if r == "gateway" => false,
+        Some(Value::String(r)) if r == "dev-orchestrator" => true,
+        Some(_) => return Err("bad_shape"),
+    };
+    if !orch {
+        return if m.contains_key("open_slots") { Err("bad_shape") } else { Ok(false) };
+    }
+    let public = m.get("offers_public").and_then(Value::as_bool).unwrap_or(true);
+    let hub_set = |k: &str| m.get(k).and_then(Value::as_str).is_none_or(|s| !s.is_empty());
+    if public || hub_set("hub_url") || hub_set("hub_public_key") || m.contains_key("client_access") {
+        return Err("bad_shape");
+    }
+    let Some(Value::Object(slots)) = m.get("open_slots") else {
+        return Err("bad_shape");
+    };
+    if slots.len() != SLOT_CAPS.len() {
+        return Err("bad_shape");
+    }
+    let mut n = std::collections::HashMap::new();
+    for (k, cap) in SLOT_CAPS {
+        // only JSON integers count (a float such as 1.0 is refused), each within its cap
+        match slots.get(k).filter(|x| x.is_i64() || x.is_u64()).and_then(Value::as_i64) {
+            Some(v) if (0..=cap).contains(&v) => {
+                n.insert(k, v);
+            }
+            _ => return Err("bad_shape"),
+        }
+    }
+    // swarm entry places are part of their Nexus pool, so never more free than the pool itself
+    if n["swarm_big"] > n["big_nexus"] || n["swarm_medium"] > n["medium_nexus"] || n["swarm_small"] > n["small_nexus"] {
+        return Err("bad_shape");
+    }
+    Ok(true)
 }
 
 /// Verifies one advertisement text in the protocol's fixed order and returns it, or a fixed reason code.
@@ -471,13 +539,32 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
         Some(c) => Some(ad_client(c, allow_private).ok_or("bad_shape")?),
         None => None,
     };
-    // SECURITY: `offers` is exactly {"sandbox": <bool>} (protocol advert.ts checkOffers, vectors advert_offers and
-    // advert_offers_refused); any other shape refuses the record (CWE-20).
+    // SECURITY: `offers` is {"sandbox": <bool>} plus optional `sandbox_os` (1-4 distinct of a closed set, only with
+    // sandbox true; protocol advert.ts checkOffers, P2P-AI ADR-039 M0); any other shape refuses the record (CWE-20).
+    let mut sandbox_os = Vec::new();
     let offers_sandbox = match m.get("offers") {
         None => false,
-        Some(Value::Object(o)) if o.len() == 1 => o.get("sandbox").and_then(Value::as_bool).ok_or("bad_shape")?,
+        Some(Value::Object(o)) if !o.is_empty() && o.len() <= 2 => {
+            let sb = o.get("sandbox").and_then(Value::as_bool).ok_or("bad_shape")?;
+            match o.get("sandbox_os") {
+                None if o.len() == 1 => {}
+                Some(Value::Array(list)) if sb && !list.is_empty() && list.len() <= SANDBOX_OS.len() => {
+                    for e in list {
+                        match e.as_str() {
+                            Some(x) if SANDBOX_OS.contains(&x) && !sandbox_os.iter().any(|y| y == x) => {
+                                sandbox_os.push(x.to_string());
+                            }
+                            _ => return Err("bad_shape"),
+                        }
+                    }
+                }
+                _ => return Err("bad_shape"),
+            }
+            sb
+        }
         Some(_) => return Err("bad_shape"),
     };
+    let dev_orchestrator = ad_role(&m)?;
     // SECURITY: `tls_pin_sha256` is exactly 64 lowercase hex; a pin is only as good as its exact form (CWE-20,
     // CWE-295; vectors advert_tls_pin and advert_tls_pin_refused).
     let tls_pin_sha256 = match m.get("tls_pin_sha256") {
@@ -573,6 +660,8 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
         client,
         offers_sandbox,
         tls_pin_sha256,
+        sandbox_os,
+        dev_orchestrator,
         key,
     })
 }
