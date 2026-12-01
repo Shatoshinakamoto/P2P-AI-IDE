@@ -189,3 +189,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-11-23_150116Z_supply-chain_f6a0000,2026-11-23T15:01:16Z,supply-chain,f6a0000,30,cloud container,pass,,,,cargo audit of both IDE lockfiles after the cookie bump
 2026-12-01_053219Z_core_0bd17f0,2026-12-01T05:32:19Z,core,0bd17f0,,cloud container,pass,,,,Core tests + clippy with offers/tls_pin_sha256 advert fields
 2026-12-01_053231Z_webview_0bd17f0,2026-12-01T05:32:31Z,webview,0bd17f0,,cloud container,pass,8,0,0,Webview type check and unit tests (PublicGateway fields)
+2026-12-01_063334Z_core_d1c9e43,2026-12-01T06:33:34Z,core,d1c9e43,,cloud container,pass,,,,Core tests + clippy after ed25519-dalek 3.0.0
+2026-12-01_063354Z_security-scan_d1c9e43,2026-12-01T06:33:54Z,security-scan,d1c9e43,,cloud container,pass,,,,cargo audit of both lockfiles after RUSTSEC-2026-0620 fix

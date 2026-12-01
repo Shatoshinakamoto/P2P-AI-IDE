@@ -11,7 +11,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/Cargo.toml` (`ed25519-dalek`), `core/Cargo.lock`, `app/src-tauri/Cargo.lock`
 - **What changed:** `ed25519-dalek` 2.2.0 → 3.0.0, which requires `curve25519-dalek` 5.x; the lockfiles now hold 5.1.0 (the advisory's fixed version). No code change was needed
 - **Why it is secure now:** the patched version is used (NIST SI-2, SSDF RV.2), so `cargo audit` reports no vulnerability in either lockfile
-- **Verification:** `cargo audit --file core/Cargo.lock` (0 vulnerabilities) and `--file app/src-tauri/Cargo.lock` (0 vulnerabilities, 6 allowed unmaintained/unsound warnings unchanged from before); core 144 tests pass; runs archived under `HistoryTest/runs/` (see below)
+- **Verification:** `cargo audit --file core/Cargo.lock` (0 vulnerabilities) and `--file app/src-tauri/Cargo.lock` (0 vulnerabilities, 6 allowed unmaintained/unsound warnings unchanged from before); core 144 tests pass; runs `HistoryTest/runs/2026-12-01_063334Z_core_d1c9e43` and `2026-12-01_063354Z_security-scan_d1c9e43`, both pass
 
 ## 2026-12-01 — Accept the signed `offers` and `tls_pin_sha256` advert fields
 - **Type:** patch

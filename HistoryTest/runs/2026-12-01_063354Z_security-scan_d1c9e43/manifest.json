@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3004a74c248bb13c1fe13922bb6e9656f185c4283bccae03f20b4e42907b9311",
+   "size": 1428
+  },
+  "command.txt": {
+   "sha256": "9431ca07ebd058edc07ff28bc1b6cc445841c65804cc61d46223f879207e695b",
+   "size": 153
+  },
+  "environment.md": {
+   "sha256": "27904856b6fb1bc21d0c36989b79b09daf6d06a822b96c9febc15a59e9194549",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "c3d673020c2b70764d2f334ea9eb2590ab818454e59ef0637a8a09018c9f0760",
+   "size": 2147
+  },
+  "results/summary.txt": {
+   "sha256": "040554a3e6aa8d2c817d5d6f6de0ae8c0542d4c745eb592051c92fe27555d209",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "14cf7c574e2d9c1fff488bfaa364e710c5c93aa749a6c4ead5ffa27dd2efb088",
+  "run_id": "2026-12-01_063334Z_core_d1c9e43"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d1c9e43118f69f2540374433f3fc0707fde09ad4",
+  "count_unit": "",
+  "date_utc": "2026-12-01T06:33:54Z",
+  "dirty": false,
+  "duration_s": 2.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-01_063354Z_security-scan_d1c9e43",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "cargo audit of both lockfiles after RUSTSEC-2026-0620 fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
