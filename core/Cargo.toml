@@ -7,7 +7,7 @@
 #   * ureq 3 -- the HTTPS client for gateways (phase I2): rustls with the ring provider and the Mozilla roots
 #     (webpki-roots); default features off so no gzip. The same version the P2P-AI desktop app locks.
 #   * ed25519-dalek 3 (curve25519-dalek 5.1, RUSTSEC-2026-0620 fixed) + base64 0.22 -- verify signed gateway advertisements for the public gateway list (phase
-#     I2b); the same crates and versions the P2P-AI node uses for the same check;
+#     I2b); the same check the P2P-AI nodes make;
 #   * getrandom 0.2 -- OS CSPRNG for probe nonces (already in the tree through ring, so no new code).
 #   * zip 9 (zip-rs, MIT) -- read .vsix extension packages from Open VSX (phase I6a), pure-Rust deflate only;
 #   * cap-std 4 (Bytecode Alliance) -- handle-based file access: every workspace path is opened relative to an open
