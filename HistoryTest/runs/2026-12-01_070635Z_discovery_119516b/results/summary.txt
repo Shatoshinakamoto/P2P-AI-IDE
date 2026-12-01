@@ -1,0 +1,11 @@
+id: 2026-12-01_070635Z_discovery_119516b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.3
+commit: 119516bab3f9d6bbcfe288a4c5682e0cc017b9d6
+machine: cloud

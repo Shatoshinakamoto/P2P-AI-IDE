@@ -63,7 +63,27 @@ fn shared_vectors_verify_like_the_node() {
     let raw: Value = serde_json::from_str(pin_text).unwrap();
     assert_eq!(pinned.tls_pin_sha256.as_deref(), raw["tls_pin_sha256"].as_str());
     assert!(pinned.tls_pin_sha256.is_some());
-    for group in ["advert_client_refused", "advert_reach_refused", "advert_offers_refused", "advert_tls_pin_refused"] {
+    // P2P-AI ADR-039 M0 (2026-12-01): offers.sandbox_os and role are accepted; a dev-orchestrator verifies but is
+    // flagged (it never has client_access, so the public list leaves it out).
+    let os =
+        verify_advert(v["advert_sandbox_os"].as_str().unwrap(), now, false).expect("sandbox_os vector must verify");
+    assert_eq!(os.sandbox_os, vec!["linux", "universal"]);
+    assert!(!os.dev_orchestrator);
+    let gw = verify_advert(v["advert_gateway_role"].as_str().unwrap(), now, false).expect("gateway role must verify");
+    assert!(!gw.dev_orchestrator);
+    let orch =
+        verify_advert(v["advert_dev_orchestrator"].as_str().unwrap(), now, false).expect("orchestrator verifies");
+    assert!(orch.dev_orchestrator && orch.client.is_none());
+    assert_eq!(v["advert_sandbox_os_refused"].as_array().unwrap().len(), 6);
+    assert_eq!(v["advert_role_refused"].as_array().unwrap().len(), 13);
+    for group in [
+        "advert_client_refused",
+        "advert_reach_refused",
+        "advert_offers_refused",
+        "advert_tls_pin_refused",
+        "advert_sandbox_os_refused",
+        "advert_role_refused",
+    ] {
         for case in v[group].as_array().unwrap() {
             let got = verify_advert(case["text"].as_str().unwrap(), now, false).err();
             assert_eq!(got, Some(case["error"].as_str().unwrap()), "{group}/{}", case["name"]);

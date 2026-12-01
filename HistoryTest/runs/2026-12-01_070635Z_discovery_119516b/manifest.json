@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0b2dadb7504b2679d327969d0f05f2ab62eb14dffdb4a2fc318f97991f3f38a7",
+   "size": 1480
+  },
+  "command.txt": {
+   "sha256": "76166096774ee7d626340d5730cdc0285aae8ac83c9ec3d2755631909c6430ac",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "134776cd22684b8bcf7bad3d2c45a7ece02bfd9e7c9c6e56feb84fab7efa666b",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "d1a8ce5050f0191215df6b4ee2df2f1fdc0282265ae03065c76e751371e9b7de",
+   "size": 527
+  },
+  "results/summary.txt": {
+   "sha256": "1fd446b915433bc593b9d6c74f1a48c1a9b54a554e335c1cf84b26a9c1120bdf",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2a1d8c68f7e55258bdeaea9259dbb8eb2c9a26fab27962feb472cbdc83130101",
+  "run_id": "2026-12-01_063354Z_security-scan_d1c9e43"
+ },
+ "run": {
+  "area": "discovery",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "119516bab3f9d6bbcfe288a4c5682e0cc017b9d6",
+  "count_unit": "",
+  "date_utc": "2026-12-01T07:06:35Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-01_070635Z_discovery_119516b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE discovery parser after P2P-AI ADR-039 M0 advert fields",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

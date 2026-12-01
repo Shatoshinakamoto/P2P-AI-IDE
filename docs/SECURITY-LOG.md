@@ -4,6 +4,19 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-01 — Strict `role`, `open_slots` and `offers.sandbox_os` advert fields (P2P-AI ADR-039 M0)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-345, CWE-400
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/discovery.rs` (`verify_advert`, `ad_role`), `core/tests/discovery.rs`, vectors copy
+- **What changed:** the three new optional fields are accepted only in their exact shapes: closed value sets, integer
+  slot counts within caps (floats refused), swarm places never above their Nexus pool, `open_slots` only with role
+  `dev-orchestrator`, which must not offer federation or client access. Any other shape still refuses the record.
+- **Why it is secure now:** schema validation at the trust boundary (NIST SI-10, CWE-20), bounded values (CWE-400),
+  fields inside the Ed25519-signed body (CWE-345); a private hub cannot appear in the public gateway list (NIST AC-6).
+- **Verification:** `cargo test --test discovery` in `core/` 5/5 with the refreshed vectors (19 new refused cases),
+  clippy clean; HistoryTest run linked in the PR.
+
 ## 2026-12-01 — curve25519-dalek 4.1.3 → 5.1.0 (RUSTSEC-2026-0620)
 - **Type:** CVE remediation (RustSec advisory)
 - **CVE / CWE / advisory:** RUSTSEC-2026-0620 ("Scalar Multiplication Arithmetic Bug in AVX-512 Backend"), category crypto-failure; no CVE id shown

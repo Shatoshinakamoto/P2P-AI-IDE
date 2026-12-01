@@ -191,3 +191,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-01_053231Z_webview_0bd17f0,2026-12-01T05:32:31Z,webview,0bd17f0,,cloud container,pass,8,0,0,Webview type check and unit tests (PublicGateway fields)
 2026-12-01_063334Z_core_d1c9e43,2026-12-01T06:33:34Z,core,d1c9e43,,cloud container,pass,,,,Core tests + clippy after ed25519-dalek 3.0.0
 2026-12-01_063354Z_security-scan_d1c9e43,2026-12-01T06:33:54Z,security-scan,d1c9e43,,cloud container,pass,,,,cargo audit of both lockfiles after RUSTSEC-2026-0620 fix
+2026-12-01_070635Z_discovery_119516b,2026-12-01T07:06:35Z,discovery,119516b,,cloud container,pass,,,,IDE discovery parser after P2P-AI ADR-039 M0 advert fields

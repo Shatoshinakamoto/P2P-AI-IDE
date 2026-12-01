@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-01 - Advert fields for Dev-Orchestrators and sandbox OSes (P2P-AI ADR-039 M0)
+
+### Changed
+- **Public gateways** ([features/public-gateways.md](features/public-gateways.md)): the advert verifier accepts P2P-AI's
+  new optional signed fields with the protocol's strict rules: `offers.sandbox_os` (1-4 of linux, windows, mac,
+  universal), `role` (`gateway` | `dev-orchestrator`) and `open_slots` (13 capped slot counts, only for a
+  dev-orchestrator). `Advert` gains `sandbox_os` and `dev_orchestrator`. A Dev-Orchestrator record never has
+  `client_access`, so the public list leaves it out (`not_for_users`). Shared vectors refreshed
+  ([files/discovery-vectors.md](files/discovery-vectors.md)).
+
 ## 2026-12-01 - Gateways that run tools or pin their certificate are listed again; NEXUS Engine and P2P-AI credited
 
 ### Security
