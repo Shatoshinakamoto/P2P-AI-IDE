@@ -60,6 +60,13 @@ Rejection codes: `bad_directory`, `directory_unreachable`, `directory_too_large`
 `bad_shape`, `bad_endpoint`, `bad_time`, `bad_enrollment`, `bad_key`, `bad_id`, `bad_signature`, `expired`,
 `not_for_users`, `over_limit`.
 
+**Signed `offers` and `tls_pin_sha256` (added 2026-12-01, P2P-AI ADR-037).** The verifier accepts the two optional
+fields only in their exact shapes (`offers` is `{"sandbox": <bool>}`, the pin is 64 lowercase hex); any other shape is
+`bad_shape`. Before this, every advert that carried either field was refused, so gateways that run tools or pin their
+certificate never showed up. A gateway whose signed advert says `offers.sandbox` shows **Runs tools** in the list; the
+pin is passed to the webview (`tls_pin_sha256`) but the IDE does not pin with it yet: public gateways for users serve
+publicly trusted certificates, which the IDE checks as before.
+
 ## 3. How it is secure
 
 Threat model (STRIDE, brief). Assets: the person's gateway keys (later), the choice of gateway, the person's network
@@ -131,3 +138,4 @@ name that points at a private address.
 * [Webview: type check, unit tests, build, UI smoke 37/37 with the public list](../../HistoryTest/runs/2026-11-17_063823Z_ui-smoke_545bdf4/RUN.md)
 * [cargo audit of both lockfiles: 0 vulnerabilities](../../HistoryTest/runs/2026-11-17_063832Z_security-scan_545bdf4/RUN.md)
 * Windows build and click-through: still to do (with the I2a click-through).
+* 2026-12-01 `offers` / `tls_pin_sha256`: see the CHANGELOG entry of that date for the HistoryTest runs.

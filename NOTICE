@@ -7,3 +7,14 @@ Third-party components keep their own licenses. Notable ones bundled in the app:
 Monaco Editor (MIT, Microsoft), DOMPurify (Apache-2.0 or MPL-2.0, Cure53), React (MIT),
 Radix UI (MIT), lucide-react (ISC), Tauri (Apache-2.0 or MIT). The package locks
 (app/package-lock.json, core/Cargo.lock, app/src-tauri/Cargo.lock) list every dependency.
+
+NEXUS Engine (github.com/Shatoshinakamoto/nexus-engine, MIT OR Apache-2.0,
+"NEXUS Engine Contributors"; cite it with its CITATION.cff): the IDE and its
+VS Code extension can use a local nexus-proxy or nexus-runtime as a model
+source (docs/features/nexus-engine.md), and scripts/live_nexus_e2e.py builds
+them from a nexus-engine checkout for a test. No NEXUS Engine source code is
+copied into this repository (checked 2026-12-01).
+
+P2P-AI (github.com/Shatoshinakamoto/P2P-AI, Apache-2.0): the IDE speaks its
+gateway and discovery protocols; core/tests/vectors/discovery-vectors.json is
+an unchanged copy of its decentralized/protocol/vectors/vectors.json.

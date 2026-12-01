@@ -103,6 +103,7 @@ export function PublicGateways({ savedUrls, onAdded, onNotice }: Props) {
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-ide-bright" title={g.gateway_id}>{g.gateway_id.slice(0, 8)}</span>
                     {g.region ? <span className="text-ide-dim">{g.region}</span> : null}
+                    {g.offers_sandbox ? <span className="text-ide-dim" title="The operator's signed advert says this gateway runs tools itself">Runs tools</span> : null}
                     <span className="ml-auto text-ide-dim">{g.latency_ms === null ? "no probe" : `${g.latency_ms} ms`}</span>
                   </div>
                   <div className="truncate text-ide-dim" title={g.models.join(", ")}>{g.models.length ? g.models.join(", ") : "no models listed"}</div>

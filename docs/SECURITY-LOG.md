@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+
+## 2026-12-01 — Accept the signed `offers` and `tls_pin_sha256` advert fields
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-20 (strict shape checks kept), CWE-347
+- **Severity:** no CVSS; interop/availability: gateways using the P2P-AI ADR-037 fields were refused and hidden
+- **Affected:** `core/src/discovery.rs` (`verify_advert`, `Advert`, `PublicGateway`), `app/src/ipc.ts`, `app/src/components/PublicGateways.tsx`
+- **What changed:** the field allow-list gains `offers` and `tls_pin_sha256`; `offers` must be exactly `{"sandbox": bool}`, the pin exactly 64 lowercase hex; both are inside the Ed25519-signed body; the list shows "Runs tools" as plain text
+- **Why it is secure now:** fields stay allow-listed and shape-checked before the signature check and are covered by the signature, so a directory cannot add or change them (NIST SI-10, CWE-20, CWE-347); the UI renders them as text only (CWE-79)
+- **Verification:** `cargo test --test discovery` did not compile against the old verifier with the new assertions and passes after; the whole core suite, clippy `-D warnings`, `tsc --noEmit` and `npm test`; runs archived under `HistoryTest/runs/` (see the CHANGELOG entry)
+
 ## 2026-11-23 — cookie 0.18.2 → 0.18.3 (RUSTSEC-2026-0594)
 - **Type:** CVE remediation (RustSec advisory)
 - **CVE / CWE / advisory:** RUSTSEC-2026-0594 ("Private cookie nonces can repeat in processes that fork"), published 2026-11-23; CWE-323 (nonce reuse). No CVE id was shown by `cargo audit`.
