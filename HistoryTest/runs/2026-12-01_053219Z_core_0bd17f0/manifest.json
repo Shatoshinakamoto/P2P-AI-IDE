@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8eb46a4a42225c3c2a3f6884860470d05349cc5e2b3952b69423ef854dc895ce",
+   "size": 1443
+  },
+  "command.txt": {
+   "sha256": "ba564d8bac3f7a0138995f93c2e3b32d89430e85dd9677b01ed68d333a47161e",
+   "size": 136
+  },
+  "environment.md": {
+   "sha256": "921881936b21fa62738be78df256a3aaa242defdc09de2b742f16c5fe9e8158d",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "f63fc405fc828ff0ae7273bb012c9540807f93c3770aa40e7f6e54c2ccd710e0",
+   "size": 1366
+  },
+  "results/summary.txt": {
+   "sha256": "e8299ae8e72a77c81308e9e5462bf5ac3c1be5744aebd4fcbac0321791391088",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9b6fad6bbed508329b03294dc0db8e31d4e630337cdd07c43df3f2944e9b95ba",
+  "run_id": "2026-11-23_150116Z_supply-chain_f6a0000"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0bd17f01e6994b6beea5dfaee7f4cc32b520b1a3",
+  "count_unit": "",
+  "date_utc": "2026-12-01T05:32:19Z",
+  "dirty": false,
+  "duration_s": 11.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-01_053219Z_core_0bd17f0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core tests + clippy with offers/tls_pin_sha256 advert fields",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

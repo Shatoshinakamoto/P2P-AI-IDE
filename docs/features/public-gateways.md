@@ -138,4 +138,4 @@ name that points at a private address.
 * [Webview: type check, unit tests, build, UI smoke 37/37 with the public list](../../HistoryTest/runs/2026-11-17_063823Z_ui-smoke_545bdf4/RUN.md)
 * [cargo audit of both lockfiles: 0 vulnerabilities](../../HistoryTest/runs/2026-11-17_063832Z_security-scan_545bdf4/RUN.md)
 * Windows build and click-through: still to do (with the I2a click-through).
-* 2026-12-01 `offers` / `tls_pin_sha256`: see the CHANGELOG entry of that date for the HistoryTest runs.
+* 2026-12-01 `offers` / `tls_pin_sha256`: [core 144 tests + clippy](../../HistoryTest/runs/2026-12-01_053219Z_core_0bd17f0/RUN.md), [webview tsc + unit tests](../../HistoryTest/runs/2026-12-01_053231Z_webview_0bd17f0/RUN.md).

@@ -10,7 +10,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/discovery.rs` (`verify_advert`, `Advert`, `PublicGateway`), `app/src/ipc.ts`, `app/src/components/PublicGateways.tsx`
 - **What changed:** the field allow-list gains `offers` and `tls_pin_sha256`; `offers` must be exactly `{"sandbox": bool}`, the pin exactly 64 lowercase hex; both are inside the Ed25519-signed body; the list shows "Runs tools" as plain text
 - **Why it is secure now:** fields stay allow-listed and shape-checked before the signature check and are covered by the signature, so a directory cannot add or change them (NIST SI-10, CWE-20, CWE-347); the UI renders them as text only (CWE-79)
-- **Verification:** `cargo test --test discovery` did not compile against the old verifier with the new assertions and passes after; the whole core suite, clippy `-D warnings`, `tsc --noEmit` and `npm test`; runs archived under `HistoryTest/runs/` (see the CHANGELOG entry)
+- **Verification:** `cargo test --test discovery` did not compile against the old verifier with the new assertions and passes after; the whole core suite, clippy `-D warnings`, `tsc --noEmit` and `npm test`; runs `HistoryTest/runs/2026-12-01_053219Z_core_0bd17f0` and `2026-12-01_053231Z_webview_0bd17f0`, both pass
 
 ## 2026-11-23 — cookie 0.18.2 → 0.18.3 (RUSTSEC-2026-0594)
 - **Type:** CVE remediation (RustSec advisory)
