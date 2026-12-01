@@ -3,6 +3,16 @@
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
 
+
+## 2026-12-01 — curve25519-dalek 4.1.3 → 5.1.0 (RUSTSEC-2026-0620)
+- **Type:** CVE remediation (RustSec advisory)
+- **CVE / CWE / advisory:** RUSTSEC-2026-0620 ("Scalar Multiplication Arithmetic Bug in AVX-512 Backend"), category crypto-failure; no CVE id shown
+- **Severity:** no CVSS in the advisory; not in KEV (no CVE id). Reachability here is low: 4.1.3 uses the AVX-512 backend only when built with a nightly compiler on an AVX-512 CPU, and this project builds on stable; the worst case the advisory gives for `ed25519-dalek` is a valid signature under an attacker-chosen key reading as invalid
+- **Affected:** `core/Cargo.toml` (`ed25519-dalek`), `core/Cargo.lock`, `app/src-tauri/Cargo.lock`
+- **What changed:** `ed25519-dalek` 2.2.0 → 3.0.0, which requires `curve25519-dalek` 5.x; the lockfiles now hold 5.1.0 (the advisory's fixed version). No code change was needed
+- **Why it is secure now:** the patched version is used (NIST SI-2, SSDF RV.2), so `cargo audit` reports no vulnerability in either lockfile
+- **Verification:** `cargo audit --file core/Cargo.lock` (0 vulnerabilities) and `--file app/src-tauri/Cargo.lock` (0 vulnerabilities, 6 allowed unmaintained/unsound warnings unchanged from before); core 144 tests pass; runs archived under `HistoryTest/runs/` (see below)
+
 ## 2026-12-01 — Accept the signed `offers` and `tls_pin_sha256` advert fields
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-20 (strict shape checks kept), CWE-347
