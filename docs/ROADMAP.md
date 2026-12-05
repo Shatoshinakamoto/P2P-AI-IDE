@@ -1,8 +1,8 @@
 # P2P-AI IDE roadmap and checklist
 
 The plan and its decisions (ADR-029) live in the P2P-AI repository, `docs/restructure/agentic-ide-plan.md`, section 8.
-This page tracks where each phase stands, with the pull request that shipped it. Tick items in the same pull request
-that ships them.
+This page tracks where each phase stands, with the pull request that shipped it. Tick items in the same commit
+that ships them, then run `python3 scripts/universal_roadmap_inventory.py` (totals: [roadmap/UNIVERSAL-ROADMAP.md](roadmap/UNIVERSAL-ROADMAP.md)).
 
 Status key: `[ ]` not started · `[~]` in progress or partly done · `[x]` done.
 Last checked against `main` (d834367): 2026-11-23.
@@ -52,6 +52,8 @@ change the shipped I0-I7/X baseline above; they are follow-on work.
 - [ ] **I8d Mid-prompt/long-horizon runs:** project plan/checkpoint view (goal, steps, last test result, next action) backed by gateway/agent-run state; resume after disconnect.
 - [ ] **I8e Develop-tab parity contract:** share run/artifact ids with P2P-AI-Private/nexus-engine develop tab; IDE remains its own app (no second agent loop implementation).
 - [ ] **I8f Terminal/CLI parity:** document the same agent loop contract for `p2pai chat` / future nexus CLI (text-only, sandbox by default, JSON events).
+- [ ] **I8h IDE/ADE drop-in tab:** keep the IDE's webview entry and core API embeddable so the NEXUS desktop's reserved IDE/ADE tab (owner goal G-22, 2026-12-05) can host it later; no NEXUS-side work here.
+- [-] **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer decides (owner goal G-12).
 - [ ] **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
 
 **Security/ops notes:** sandbox default stays on; no gateway keys in extension hosts; explicit user action for extension install/network; licence/profile data is policy metadata, not secrets.

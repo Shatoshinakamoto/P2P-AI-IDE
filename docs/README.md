@@ -4,7 +4,9 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 
 | Document | Description |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | Roadmap and checklist: where each phase (I0 to I7, side track X) stands, with the PR that shipped it |
+| [ROADMAP.md](ROADMAP.md) | Roadmap and checklist: where each phase (I0 to I9, side track X) stands, with the PR that shipped it |
+| [roadmap/UNIVERSAL-ROADMAP.md](roadmap/UNIVERSAL-ROADMAP.md) | Universal roadmap index with generated totals, and the 2026-12-05 owner goals for the IDE |
+| [commands/universal-roadmap-inventory.md](commands/universal-roadmap-inventory.md) | The census script and its `--check` |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |

@@ -1,0 +1,11 @@
+id: 2026-12-05_144930Z_roadmap_0802254
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 4
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 0.2
+commit: 0802254787ac7b0666e23d40bfa7d796d6439d89
+machine: cloud

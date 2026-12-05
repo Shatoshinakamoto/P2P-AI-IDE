@@ -194,3 +194,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-01_070635Z_discovery_119516b,2026-12-01T07:06:35Z,discovery,119516b,,cloud container,pass,,,,IDE discovery parser after P2P-AI ADR-039 M0 advert fields
 2026-12-05_143946Z_security-audit_69b1cb7,2026-12-05T14:39:46Z,security-audit,69b1cb7,,cloud container,pass,8,0,0,IDE app after the dompurify 3.5.1 bump (AUD-IDE-01)
 2026-12-05_144008Z_security-scan_69b1cb7,2026-12-05T14:40:08Z,security-scan,69b1cb7,,cloud container,pass,5,0,,"Dependency, secret and hidden-character scan (security audit 2026-12-05)"
+2026-12-05_144930Z_roadmap_0802254,2026-12-05T14:49:30Z,roadmap,0802254,,cloud container,pass,4,0,0,Universal roadmap census tests

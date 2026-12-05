@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-05 - Universal roadmap with totals (UR-1)
+
+### Added
+- `docs/roadmap/UNIVERSAL-ROADMAP.md` with generated totals and checklist; `docs/roadmap/OWNER-GOALS-2026-12-05.md`
+  (the 2026-12-05 owner goals that touch the IDE); `scripts/universal_roadmap_inventory.py` (same file as P2P-AI)
+  and its tests.
+- Roadmap: I8h (embeddable for the NEXUS desktop's reserved IDE/ADE tab) and I9 (private fork, deferred).
+
 ## 2026-12-05 - Security and source audit
 
 ### Added

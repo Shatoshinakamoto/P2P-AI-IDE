@@ -1,0 +1,51 @@
+P2P-AI-IDE UNIVERSAL ROADMAP CHECKLIST (generated; do not edit by hand)
+Format: [state] source:line (kind) text
+
+[x] docs/ROADMAP.md:12 (checkbox) **I0** Clickable mockup for Pheonix's approval (Design canvas, 2026-11-17)
+[x] docs/ROADMAP.md:13 (checkbox) **I1** Shell: open folder, explorer, Monaco tabs, save with conflict check, search, settings, no network (#1)
+[x] docs/ROADMAP.md:14 (checkbox) **I2** Gateways: local, manual and public list from signed adverts; keys in the OS keychain; streamed chat with history (#1)
+[x] docs/ROADMAP.md:15 (checkbox) **I3** Interactive agent: list, read, search and propose-edit tools on the open folder; diff review (#3)
+[x] docs/ROADMAP.md:16 (checkbox) **I4** Missions: sync to a gateway project, Autopilot and Auto Improve, Missions view, review of returned work (#4, Windows evidence #5)
+[x] docs/ROADMAP.md:17 (checkbox) **I5** Commands and tests, source control
+[x] docs/ROADMAP.md:18 (checkbox) I5a Source Control view (#7)
+[x] docs/ROADMAP.md:19 (checkbox) I5b Run and test on the gateway sandbox, per-run approval in chat (#9)
+[x] docs/ROADMAP.md:20 (checkbox) I5c Local OS sandbox, Linux (#10) and Windows AppContainer (#11), ported from TandemForge
+[x] docs/ROADMAP.md:21 (checkbox) I5d Local container runner, Docker or Podman, pinned UBI images (#12)
+[x] docs/ROADMAP.md:22 (checkbox) **I6** Extensions (design fixed in ADR-029 D1)
+[x] docs/ROADMAP.md:23 (checkbox) I6a VS Code workbench services on Monaco (`@codingame/monaco-vscode-api`) and extension install from Open VSX by explicit user action (#17, 2026-11-21: themes,…
+[x] docs/ROADMAP.md:24 (checkbox) I6b Web extensions in a Web Worker (2026-11-21, on #18: sandboxed iframe + worker, no Tauri commands; internet only when the person allows it per extension, th…
+[x] docs/ROADMAP.md:25 (checkbox) I6c Node extension-host sidecar started by the Rust core, workspace trust (untrusted folder = no host), no gateway keys ([design](features/node-extensions-desi…
+[x] docs/ROADMAP.md:26 (checkbox) I6d Optional Electron compatibility host for extensions with Electron-built native modules (download on first need, pinned and hashed, off by default). Done 20…
+[x] docs/ROADMAP.md:27 (checkbox) **I7** TandemForge local engine: the IDE pairs with a running TandemForge and uses its local models (owner's choice 2026-11-21; this branch; [features/tandemfo…
+[x] docs/ROADMAP.md:31 (checkbox) **X** VSCodium / VS Code extension ([page](features/vscode-extension.md)). Its own TypeScript gateway client and agent tools and the IDE's Rust ones run the sa…
+[x] docs/ROADMAP.md:32 (checkbox) X1 chat view and gateway picker (2026-11-22; real VS Code 1.95.0 and 1.147.0)
+[x] docs/ROADMAP.md:33 (checkbox) X2 local agent tools with diff review (2026-11-22; shared agent-tool test cases with the IDE; real VS Code 1.95.0 and 1.147.0)
+[x] docs/ROADMAP.md:34 (checkbox) X3 missions (2026-11-22; shared mission test cases with the IDE; real VS Code 1.95.0 and 1.147.0)
+[x] docs/ROADMAP.md:35 (checkbox) **Accounts** Sign in to gateways with a P2P-AI account (ADR-030 phase A3, 2026-11-23; [features/account-sign-in.md](features/account-sign-in.md)): system brows…
+[x] docs/ROADMAP.md:36 (checkbox) **NEXUS Engine** Discover and connect local `nexus-proxy` (`127.0.0.1:11435`, Agent chat + Context Packer + Data Airlock) and `nexus-runtime` (`127.0.0.1:11436…
+[ ] docs/ROADMAP.md:49 (checkbox) **I8a Engine-aware chat routing UX (read-only first):** surface gateway engine class (`ollama` / `nexus-proxy` / `nexus-native`) and routing reason in the chat…
+[ ] docs/ROADMAP.md:50 (checkbox) **I8b Licence/profile awareness:** display project licence acceptance/routing profile (from gateway) and show refusal outcomes (`licence_denied/conflict/unknow…
+[ ] docs/ROADMAP.md:51 (checkbox) **I8c Tool-only sandbox nodes:** when a selected lane requires tools but no local sandbox, expose "run tools on remote sandbox node" as a mission option; requi…
+[ ] docs/ROADMAP.md:52 (checkbox) **I8d Mid-prompt/long-horizon runs:** project plan/checkpoint view (goal, steps, last test result, next action) backed by gateway/agent-run state; resume after…
+[ ] docs/ROADMAP.md:53 (checkbox) **I8e Develop-tab parity contract:** share run/artifact ids with P2P-AI-Private/nexus-engine develop tab; IDE remains its own app (no second agent loop impleme…
+[ ] docs/ROADMAP.md:54 (checkbox) **I8f Terminal/CLI parity:** document the same agent loop contract for `p2pai chat` / future nexus CLI (text-only, sandbox by default, JSON events).
+[ ] docs/ROADMAP.md:55 (checkbox) **I8h IDE/ADE drop-in tab:** keep the IDE's webview entry and core API embeddable so the NEXUS desktop's reserved IDE/ADE tab (owner goal G-22, 2026-12-05) can…
+[-] docs/ROADMAP.md:56 (checkbox) **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer deci…
+[ ] docs/ROADMAP.md:57 (checkbox) **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:9 (table) G-07 | Show whether a gateway lane is Ollama ("bruteforce") or NEXUS (ternary / hybrid) | I8a
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:10 (table) G-16 | Show the routing reason, engine policy and ladder route the gateway used; no client-side routing | I8a
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:11 (table) G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:12 (table) G-13 | Offer "run tools on a remote sandbox node" when the lane has no tools, with explicit confirmation | I8c
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:13 (table) G-04 | Long-horizon runs: plan, checkpoint, last test result, next action, resume after disconnect | I8d
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:15 (table) G-19 | Same agent-loop contract as `p2pai chat` and the future NEXUS CLI | I8f
+[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:16 (table) G-22 | The NEXUS desktop reserves an IDE/ADE tab; the IDE stays its own app until it drops in there | I8h
+[-] docs/roadmap/OWNER-GOALS-2026-12-05.md:17 (table) G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9
+[x] docs/roadmap/OWNER-GOALS-2026-12-05.md:18 (table) G-28 | Universal roadmap with totals in this repository | UR-1
+[x] docs/roadmap/OWNER-GOALS-2026-12-05.md:19 (table) G-29 | Security and source audit of this repository | AUD-IDE
+[x] docs/security-audit-2026-12-05.md:29 (table) AUD-IDE-01 | High | CWE-79
+[ ] docs/security-audit-2026-12-05.md:30 (table) AUD-IDE-02 | Low | CWE-1104
+[ ] docs/security-audit-2026-12-05.md:31 (table) AUD-IDE-03 | Low | CWE-354, CWE-345
+[ ] docs/security-audit-2026-12-05.md:35 (checkbox) AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit
+[ ] docs/security-audit-2026-12-05.md:36 (checkbox) AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite`
+[x] docs/security-audit-2026-12-05.md:37 (checkbox) AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)
