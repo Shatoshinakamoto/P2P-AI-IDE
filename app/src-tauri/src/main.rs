@@ -202,6 +202,8 @@ fn main() {
             net::gateway_set_key,
             net::gateway_remove,
             net::gateway_set_active,
+            net::routing_get,
+            net::routing_set,
             net::gateway_check,
             net::tandemforge_status,
             net::tandemforge_connect,

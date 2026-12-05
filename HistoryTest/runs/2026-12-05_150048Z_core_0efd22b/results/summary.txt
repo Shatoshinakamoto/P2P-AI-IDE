@@ -1,0 +1,11 @@
+id: 2026-12-05_150048Z_core_0efd22b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 15.4
+commit: 0efd22b5143301c9a86fcfa7a173663a86eda639
+machine: cloud

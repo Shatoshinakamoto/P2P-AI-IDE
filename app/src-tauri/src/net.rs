@@ -31,6 +31,7 @@ use p2p_ide_core::client::{Client, Msg, NetError, StreamEnd};
 use p2p_ide_core::discovery::{self, DirError, DirectoryStore, PublicList};
 use p2p_ide_core::gateways::{self, GatewayStore, GatewayView, GwError, Kind, SecretStore, KEY_SERVICE};
 use p2p_ide_core::nexus;
+use p2p_ide_core::routing::{RoutePrefs, RoutingStore};
 use p2p_ide_core::store;
 use p2p_ide_core::tandemforge;
 use serde::Serialize;
@@ -223,7 +224,9 @@ fn client_for(app: &AppHandle, id: &str) -> Result<(Client, String), String> {
         (_, None) => Keychain.get(id).map_err(gw_err)?,
     };
     let name = gw.name.clone();
-    Ok((Client::new(&gw, key).map_err(|e| e.message())?, name))
+    // I8a: the person's optional engine policy / route for this gateway (default: none; routing.rs re-checks it).
+    let routing = RoutingStore::new(&data_dir(app)?).get(id);
+    Ok((Client::new(&gw, key).map_err(|e| e.message())?.with_routing(routing), name))
 }
 
 /// A client for the active gateway (used by chat and by the agent turn in agent.rs).
@@ -389,6 +392,50 @@ pub async fn gateway_check(app: AppHandle, id: String) -> Result<GatewayCheck, S
 pub enum ChatEvent {
     /// More answer text (plain text; the webview never renders it as HTML).
     Delta { text: String },
+}
+
+/// What the Gateways view and the chat status line show of a gateway's routing choice (I8a). Read-only display:
+/// the gateway, not the IDE, decides where a request runs.
+#[derive(Serialize)]
+pub struct RoutingView {
+    engine_policy: Option<String>,
+    route: Option<String>,
+    /// One line for the status bar, e.g. "engine nexus · route climb-up"; empty when nothing is chosen.
+    label: String,
+}
+
+fn routing_view(p: RoutePrefs) -> RoutingView {
+    let label = p2p_ide_core::routing::label(&p);
+    RoutingView { engine_policy: p.engine_policy, route: p.route, label }
+}
+
+/// The saved routing choice of a gateway (default: nothing sent).
+#[tauri::command]
+pub fn routing_get(app: AppHandle, id: String) -> Result<RoutingView, String> {
+    gw_store(&app)?.get(&id).map_err(gw_err)?;
+    Ok(routing_view(RoutingStore::new(&data_dir(&app)?).get(&id)))
+}
+
+/// Saves a gateway's routing choice; empty fields mean "send nothing". SECURITY: checked against the gateway's
+/// allow-lists in Rust, whatever the webview sends (CWE-20, CWE-113); refusals are audited without the value.
+#[tauri::command]
+pub fn routing_set(
+    app: AppHandle,
+    id: String,
+    engine_policy: Option<String>,
+    route: Option<String>,
+) -> Result<RoutingView, String> {
+    gw_store(&app)?.get(&id).map_err(gw_err)?;
+    match RoutingStore::new(&data_dir(&app)?).set(&id, engine_policy.as_deref(), route.as_deref()) {
+        Ok(p) => {
+            audit("routing", "saved");
+            Ok(routing_view(p))
+        }
+        Err(e) => {
+            audit("refused", "routing_input");
+            Err(e.message().to_string())
+        }
+    }
 }
 
 /// Sends the conversation to the active gateway and streams the answer through `on_event`.

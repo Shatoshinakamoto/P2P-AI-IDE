@@ -18,6 +18,7 @@
  * Dependencies: the `vscode` API, ./gateway/client.ts, ./gateways.ts, ./agent/tools.ts, ./review.ts.
  */
 import * as vscode from "vscode";
+import { routingLabel } from "./gateway/routing.ts";
 import { GatewayClient } from "./gateway/client.ts";
 import { NetError, modelOk, type Msg } from "./gateway/checks.ts";
 import { AcctError } from "./accounts.ts";
@@ -225,6 +226,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.post({
       type: "state",
       gateway: gw ? gw.name : null,
+      // I8a: read-only label of the routing asked of this gateway ("" = gateway decides).
+      routing: gw && gw.kind !== "nexus" ? routingLabel(this.store.routing(gw.id)) : "",
       // INSECURE — DEV ONLY marker for plain http on loopback (remote dev gateways, not local NEXUS Engine).
       dev: gw ? gw.kind !== "nexus" && gw.url.startsWith("http://") : false,
       model: this.model(gw) ?? null,
@@ -263,6 +266,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 <body>
 <header>
   <button id="gateway" type="button" title="Pick a gateway"></button>
+  <span id="routing" class="routing" title="Asked of the gateway (P2P-AI: Set Gateway Routing); applies only when the gateway has engine routing on"></span>
   <button id="model" type="button" title="Pick a model"></button>
   <button id="new" type="button" title="New chat">New</button>
 </header>

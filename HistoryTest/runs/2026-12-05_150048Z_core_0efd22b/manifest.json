@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "513fdb6027531d2d03d0710b4b944ed556fb2bc0820247bfe4881ff5bf9591f1",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "3e081600b6528f9477013af52a9a2969b3c417e7d65f163a758d688f8a4e8e07",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "2651f1d7a8f56bd6d28ad76fb566a41f4eb718b81fec76694d72bf243b91894b",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "ba8543311b193607e1d8d535e1b01ff60d7a76a4839e2bc0be522bd785a62fee",
+   "size": 11722
+  },
+  "results/summary.txt": {
+   "sha256": "22d571e9108b6d10e9a08879341d126dc935647ad42a7a7e60d17cc52e3e09f7",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bdd50967e8dd110cfa7be8e78642f82d3956b28a31dcce8836b198d56d9aafe7",
+  "run_id": "2026-12-05_144930Z_roadmap_0802254"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0efd22b5143301c9a86fcfa7a173663a86eda639",
+  "count_unit": "",
+  "date_utc": "2026-12-05T15:00:48Z",
+  "dirty": true,
+  "duration_s": 15.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_150048Z_core_0efd22b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "I8a routing: core tests (cargo test)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

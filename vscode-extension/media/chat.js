@@ -67,6 +67,8 @@
     switch (m.type) {
       case "state":
         $("gateway").textContent = typeof m.gateway === "string" ? m.gateway : "Add a gateway";
+        // I8a: read-only routing label, drawn as text (CWE-79).
+        $("routing").textContent = typeof m.routing === "string" ? m.routing : "";
         $("model").textContent = typeof m.model === "string" ? m.model : "Pick a model";
         $("dev").hidden = !m.dev;
         log.replaceChildren();

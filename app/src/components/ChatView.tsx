@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square, Trash2, Wrench, X } from "lucide-react";
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
-  chatsSearch, chatStop, gatewayCheck,
+  chatsSearch, chatStop, gatewayCheck, routingGet,
   type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg,
 } from "../ipc.ts";
 
@@ -72,6 +72,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
+  // I8a: read-only label of the routing this gateway was asked for ("" = gateway decides).
+  const [routeLabel, setRouteLabel] = useState("");
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,6 +83,12 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [hits, setHits] = useState<ChatHit[] | null>(null);
   const [deleteArmed, setDeleteArmed] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setRouteLabel("");
+    if (!gateway || gateway.kind === "nexus" || gateway.kind === "tandemforge") return;
+    routingGet(gateway.id).then((v) => setRouteLabel(v.label)).catch(() => setRouteLabel(""));
+  }, [gateway, changesTick]);
 
   // Load the active gateway's models (and keep the last choice when it is still offered).
   const canUse = Boolean(gateway && (gateway.has_key || gateway.account !== null || gateway.kind === "nexus"));
@@ -371,6 +379,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         />
         <div className="flex items-center gap-2 text-xs text-ide-dim">
           <span className="truncate">{gateway.name}{gateway.dev ? " (INSECURE — DEV ONLY)" : ""}</span>
+          {routeLabel ? <span className="truncate text-ide-dim" title="Asked of the gateway (Gateways view, Routing). It applies only when the gateway has engine routing on.">{routeLabel}</span> : null}
           <span className="flex-1" />
           {busy ? (
             <button type="button" onClick={() => void chatStop()} className="flex items-center gap-1 rounded border border-ide-line px-2 py-1 text-ide-bright"><Square size={12} aria-hidden />Stop</button>

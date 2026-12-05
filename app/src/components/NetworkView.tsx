@@ -9,6 +9,7 @@
  * Keys never come back to the webview (only `has_key`). Names and URLs are rendered as React text (CWE-79).
  * Phase A3: a gateway can instead be linked to a P2P-AI account (AccountsPanel.tsx): the card then shows the account
  * and the core asks the account service for a short token before each call. The link holds no secret.
+ * I8a: "Routing" opens RoutingPanel.tsx, an optional engine policy / route per gateway (default: none sent).
  */
 import { useEffect, useState } from "react";
 import { CheckCircle2, KeyRound, Lock, Plus, RefreshCw, ShieldAlert, Trash2, UserRound } from "lucide-react";
@@ -21,6 +22,7 @@ import { PublicGateways } from "./PublicGateways.tsx";
 import { NexusConnect } from "./NexusConnect.tsx";
 import { TandemForgeConnect } from "./TandemForgeConnect.tsx";
 import { Tip } from "./Tip.tsx";
+import { RoutingPanel } from "./RoutingPanel.tsx";
 
 interface Props {
   /** Called after any change, so the status bar and chat can refresh. */
@@ -45,6 +47,8 @@ export function NetworkView({ onChanged, onNotice }: Props) {
   const [acctFor, setAcctFor] = useState<string | null>(null);
   const [acctHome, setAcctHome] = useState("");
   const [acctAud, setAcctAud] = useState("");
+  // I8a: which gateway's optional routing panel is open.
+  const [routeFor, setRouteFor] = useState<string | null>(null);
 
   const refresh = async () => {
     try {
@@ -142,6 +146,9 @@ export function NetworkView({ onChanged, onNotice }: Props) {
                         <button type="button" className={btn} onClick={() => { setAcctFor(acctFor === g.id ? null : g.id); setAcctHome(homes.find((h) => h.signed_in)?.issuer ?? ""); setAcctAud(""); }}>Use account</button>
                       </Tip>
                     )}
+                    <Tip text="Optional: ask this gateway for an engine (Ollama or NEXUS) and a tier order. Sent only if you choose; the gateway decides.">
+                      <button type="button" className={btn} onClick={() => setRouteFor(routeFor === g.id ? null : g.id)}>Routing</button>
+                    </Tip>
                     <Tip text="Trust only this CA for this gateway (for a private or self-signed gateway).">
                       <button type="button" className={btn} onClick={() => void act(() => gatewayPickCa(g.id))}>{g.pinned ? "Change CA" : "Pin CA"}</button>
                     </Tip>
@@ -175,6 +182,7 @@ export function NetworkView({ onChanged, onNotice }: Props) {
                   <button type="submit" className="rounded bg-ide-accent px-2 text-white">Save</button>
                 </form>
               ) : null}
+              {routeFor === g.id ? <RoutingPanel id={g.id} name={g.name} onNotice={onNotice} onSaved={() => { setRouteFor(null); void refresh(); }} /> : null}
               {acctFor === g.id ? (
                 <form
                   className="flex flex-col gap-1 pl-5 pt-1 text-xs"

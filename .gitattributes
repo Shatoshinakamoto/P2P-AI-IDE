@@ -13,3 +13,38 @@ HistoryTest/**/*.webp binary
 HistoryTest/**/*.pdf binary
 HistoryTest/**/*.zip binary
 HistoryTest/**/*.gz binary
+
+# AUD-IDE-03 (2026-12-05): these 30 files were recorded on the Windows PC with CRLF line endings, and their manifests
+# hash those exact bytes. Commit e0494cc (2026-12-04) rewrote them to LF, which broke the SHA-256 check of 16 runs
+# (NIST AU-9/AU-10: records must stay as recorded). Their recorded bytes are restored from e0494cc^ and kept
+# byte-exact here (-text: no line-ending conversion on any OS). New runs keep the LF rule above.
+/HistoryTest/runs/2026-11-17_051458Z_windows_ba63e5c/artifacts/ide1-build.cmd -text
+/HistoryTest/runs/2026-11-17_051458Z_windows_ba63e5c/logs/ide1-windows.log -text
+/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/artifacts/ide1b-build.cmd -text
+/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/logs/ide1b-windows.log -text
+/HistoryTest/runs/2026-11-17_061800Z_windows_71a1e22/artifacts/ide2-build.cmd -text
+/HistoryTest/runs/2026-11-17_061800Z_windows_71a1e22/logs/ide2-windows.log -text
+/HistoryTest/runs/2026-11-17_074553Z_windows_0a3a48f/artifacts/ide3b-build.cmd -text
+/HistoryTest/runs/2026-11-17_085943Z_windows_bfae51f/artifacts/ide4-build.cmd.txt -text
+/HistoryTest/runs/2026-11-17_085943Z_windows_bfae51f/logs/ide4-windows-build.log -text
+/HistoryTest/runs/2026-11-17_090845Z_windows_3a1a8bd/artifacts/ide5a-build.cmd -text
+/HistoryTest/runs/2026-11-17_090845Z_windows_3a1a8bd/logs/ide5a.txt -text
+/HistoryTest/runs/2026-11-17_091518Z_windows_71c6f12/logs/ide5a2.txt -text
+/HistoryTest/runs/2026-11-17_130113Z_windows_391278c/artifacts/ide5b-build.cmd -text
+/HistoryTest/runs/2026-11-17_130113Z_windows_391278c/logs/ide5b.txt -text
+/HistoryTest/runs/2026-11-17_132300Z_windows_a8b439e/logs/ide5c.txt -text
+/HistoryTest/runs/2026-11-17_133400Z_windows-sandbox_5b8a053/logs/ide5w-1.txt -text
+/HistoryTest/runs/2026-11-17_134640Z_windows-sandbox_dbbc5cd/logs/ide5w-3.txt -text
+/HistoryTest/runs/2026-11-17_140846Z_windows-containers_8bba2b4/artifacts/ide5d-test.cmd -text
+/HistoryTest/runs/2026-11-17_140846Z_windows-containers_8bba2b4/logs/ide5d-pc.txt -text
+/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/logs/build-log-win32.txt -text
+/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/logs/output.log -text
+/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/results/winres/p2pide-node-host-win32-x64-1.145.2.json -text
+/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/results/winres/p2pide-node-host-win32-x64-1.145.2.tar.gz.sha256 -text
+/HistoryTest/runs/2026-11-22_071929Z_node-host-real_0c3d711/logs/output.log -text
+/HistoryTest/runs/2026-11-22_071929Z_node-host-real_0c3d711/logs/real-log-win32.txt -text
+/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/logs/output.log -text
+/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/logs/remoteexthost.log -text
+/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/logs/i6d-build.txt -text
+/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/logs/i6d-exthost.log -text
+/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/results/i6d-procs.txt -text

@@ -25,6 +25,7 @@ pub mod localbox;
 pub mod nexus;
 pub mod node_host;
 pub mod projects;
+pub mod routing;
 pub mod runner;
 pub mod scm;
 pub mod store;

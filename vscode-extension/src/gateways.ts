@@ -19,6 +19,7 @@
 import * as vscode from "vscode";
 import { checkKey, checkName, checkUrl, isNexusLoopbackUrl } from "./gateway/checks.ts";
 import type { GatewayTarget } from "./gateway/client.ts";
+import { checkPrefs, type RoutePrefs } from "./gateway/routing.ts";
 import type { FileState } from "./fileState.ts";
 import { Accounts, AcctError, linkValid, makeLink, type AccountLink } from "./accounts.ts";
 
@@ -37,6 +38,8 @@ export interface SavedGateway {
 
 const LIST_KEY = "p2pAi.gateways";
 const ACTIVE_KEY = "p2pAi.activeGateway";
+/** I8a: optional routing choices, `{ [gatewayId]: RoutePrefs }` (no secret in it). */
+const ROUTING_KEY = "p2pAi.routing";
 const MAX_GATEWAYS = 32;
 const MAX_CA_BYTES = 64 << 10;
 const secretName = (id: string): string => `p2pAi.gatewayKey.${id}`;
@@ -158,7 +161,44 @@ export class GatewayStore {
       return { url: gw.url, nexus: true };
     }
     const link = gw.account;
-    return { url: gw.url, key: await this.credential(gw), caPem: gw.caPem, ...(link ? { renew: () => this.accounts.tokenFor(link) } : {}) };
+    const routing = this.routing(gw.id);
+    return {
+      url: gw.url,
+      key: await this.credential(gw),
+      caPem: gw.caPem,
+      ...(link ? { renew: () => this.accounts.tokenFor(link) } : {}),
+      ...(routing.engine_policy || routing.route ? { routing } : {}),
+    };
+  }
+
+  /**
+   * I8a: a gateway's optional engine policy / route (default: none). SECURITY: the stored value is re-checked on
+   * every read, so a hand-edited state file cannot inject a header value (CWE-20, CWE-113).
+   */
+  routing(id: string): RoutePrefs {
+    const all = this.state.get<Record<string, unknown>>(ROUTING_KEY);
+    const raw = all && typeof all === "object" ? (all as Record<string, unknown>)[id] : undefined;
+    if (!raw || typeof raw !== "object") return {};
+    const { engine_policy, route } = raw as Record<string, unknown>;
+    if ((engine_policy !== undefined && typeof engine_policy !== "string") || (route !== undefined && typeof route !== "string")) return {};
+    const p = checkPrefs(engine_policy as string | undefined, route as string | undefined);
+    return typeof p === "string" ? {} : p;
+  }
+
+  /** Saves (or, with both empty, clears) a gateway's routing choice. Returns an error name or undefined. */
+  async setRouting(id: string, enginePolicy: string, route: string): Promise<string | undefined> {
+    if (!this.list().some((g) => g.id === id)) return "that gateway is no longer saved";
+    const p = checkPrefs(enginePolicy, route);
+    if (typeof p === "string") return p;
+    const raw = this.state.get<Record<string, RoutePrefs>>(ROUTING_KEY);
+    const all: Record<string, RoutePrefs> = raw && typeof raw === "object" ? { ...raw } : {};
+    // Keep only gateways that still exist, so the map cannot grow without bound (CWE-770).
+    for (const k of Object.keys(all)) if (!this.list().some((g) => g.id === k)) delete all[k];
+    if (p.engine_policy || p.route) all[id] = p;
+    else delete all[id];
+    await this.state.update(ROUTING_KEY, all);
+    this.changed.fire();
+    return undefined;
   }
 
   /**

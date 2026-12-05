@@ -3,6 +3,27 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-05 - Engine and route choice for P2P-AI gateways (I8a), embedding contract (I8h), HistoryTest restore (AUD-IDE-03)
+
+### Added
+- **I8a** ([features/engine-routing.md](features/engine-routing.md)): optional per-gateway `X-P2P-Engine-Policy`
+  and `X-P2P-Route` for chat, with the P2P-AI gateway's allow-lists and grammar (`core/src/routing.rs`,
+  `vscode-extension/src/gateway/routing.ts`, shared cases `core/tests/vectors/routing.json`). Default: nothing sent.
+  Tauri: **Gateways -> Routing** (`RoutingPanel.tsx`, commands `routing_get` / `routing_set`, `routing.json` in the app
+  data folder) and a read-only label in the chat status line. VS Code: **P2P-AI: Set Gateway Routing** and a label
+  in the chat header. The gateway's routing refusals (HTTP 400) become fixed messages.
+- **I8h** [features/embedding-contract.md](features/embedding-contract.md): how the NEXUS desktop's IDE/ADE tab can
+  host the IDE later.
+
+### Fixed
+- **AUD-IDE-03:** 16 HistoryTest runs whose files `e0494cc` rewrote to LF verify again: recorded bytes restored
+  from `e0494cc^`, kept byte-exact with per-file `-text` rules in `.gitattributes`, dated NOTES.md in each run.
+
+### Test evidence
+- Core: `HistoryTest/runs/2026-12-05_150048Z_core_0efd22b` (151 passed, 0 failed, 4 ignored).
+- App: `HistoryTest/runs/2026-12-05_150108Z_webview_0efd22b` (type check, 8 tests, build, Tauri shell build: pass).
+- Extension: `HistoryTest/runs/2026-12-05_150115Z_vscode-ext_0efd22b` (53 tests, build: pass).
+
 ## 2026-12-05 - Universal roadmap with totals (UR-1)
 
 ### Added

@@ -4,6 +4,19 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-05 — Strict routing headers to P2P-AI gateways (I8a) and HistoryTest record restore (AUD-IDE-03)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-113, CWE-20, CWE-400, CWE-209, CWE-117, CWE-354
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/routing.rs`, `core/src/client.rs`, `app/src-tauri/src/net.rs`, `app/src/components/RoutingPanel.tsx`, `vscode-extension/src/gateway/{routing,client}.ts`, `vscode-extension/src/gateways.ts`; `.gitattributes`, 16 runs in `HistoryTest/runs/`
+- **What changed:** new opt-in request headers are built only from allow-listed values with the gateway's grammar
+  and caps, re-checked on load and before every send; gateway 400 bodies are matched against a fixed table and never
+  shown. Separately, 16 archived runs got back the exact bytes their manifests hash, stored with `-text`.
+- **Why it is secure now:** no header injection or oversized input path (NIST SI-10, CWE-113); errors expose no
+  untrusted text (CWE-209); the test record verifies again without rewriting any manifest (NIST AU-9, AU-10).
+- **Verification:** `HistoryTest/runs/2026-12-05_150048Z_core_0efd22b`, `..._150108Z_webview_0efd22b`,
+  `..._150115Z_vscode-ext_0efd22b`; `python3 scripts/history_test.py verify` fails only on the 4 runs marked INVALID on 2026-11-23.
+
 ## 2026-12-05 — DOMPurify 3.5.1 (security audit)
 - **Type:** CVE remediation (advisory)
 - **CVE / CWE / advisory:** GHSA-hrxw-jjj6-2g2j; CWE-79

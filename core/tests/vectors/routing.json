@@ -1,0 +1,222 @@
+{
+  "_about": "Shared test cases for the IDE's routing choices (core/src/routing.rs) and the VS Code extension (vscode-extension/src/gateway/routing.ts), owner goal G-16 / roadmap I8a, 2026-12-05. The allow-lists and grammar copy the P2P-AI Go gateway (engine_routing.go, route_ladder.go, run_route.go). Each case carries a 'why'; edit only together with both clients.",
+  "policies": [
+    {
+      "why": "auto",
+      "value": "auto",
+      "ok": true
+    },
+    {
+      "why": "ollama",
+      "value": "ollama",
+      "ok": true
+    },
+    {
+      "why": "nexus",
+      "value": "nexus",
+      "ok": true
+    },
+    {
+      "why": "proxy",
+      "value": "nexus-proxy",
+      "ok": true
+    },
+    {
+      "why": "native",
+      "value": "nexus-native",
+      "ok": true
+    },
+    {
+      "why": "slice",
+      "value": "nexus-slice",
+      "ok": true
+    },
+    {
+      "why": "mixed",
+      "value": "mixed",
+      "ok": true
+    },
+    {
+      "why": "unknown",
+      "value": "fastest",
+      "ok": false
+    },
+    {
+      "why": "case matters",
+      "value": "NEXUS",
+      "ok": false
+    },
+    {
+      "why": "empty is not a policy",
+      "value": "",
+      "ok": false
+    },
+    {
+      "why": "header injection",
+      "value": "nexus\r\nX-Evil: 1",
+      "ok": false
+    }
+  ],
+  "routes": [
+    {
+      "why": "climb up",
+      "value": "climb-up"
+    },
+    {
+      "why": "climb down",
+      "value": "climb-down"
+    },
+    {
+      "why": "custom with tiers and engines",
+      "value": "custom:edge/ollama,mid/nexus,apex"
+    },
+    {
+      "why": "custom any tier",
+      "value": "custom:*/nexus-slice"
+    },
+    {
+      "why": "eight steps",
+      "value": "custom:t0,t1,t2,t3,t4,t5,t6,t7"
+    },
+    {
+      "why": "nine steps",
+      "value": "custom:t0,t1,t2,t3,t4,t5,t6,t7,t8",
+      "error": "BadSteps"
+    },
+    {
+      "why": "too long",
+      "value": "custom:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "error": "TooLong"
+    },
+    {
+      "why": "run-only until-solved",
+      "value": "until-solved",
+      "error": "RunOnly"
+    },
+    {
+      "why": "run-only ladder-bounce with tiers",
+      "value": "ladder-bounce:edge,apex",
+      "error": "RunOnly"
+    },
+    {
+      "why": "unknown kind",
+      "value": "fastest",
+      "error": "BadRoute"
+    },
+    {
+      "why": "auto not allowed in a step",
+      "value": "custom:edge/auto",
+      "error": "BadEngine"
+    },
+    {
+      "why": "mixed not allowed in a step",
+      "value": "custom:*/mixed",
+      "error": "BadEngine"
+    },
+    {
+      "why": "star alone names nothing",
+      "value": "custom:*",
+      "error": "BadStep"
+    },
+    {
+      "why": "empty step",
+      "value": "custom:edge,,apex",
+      "error": "BadStep"
+    },
+    {
+      "why": "empty tier with engine",
+      "value": "custom:/nexus",
+      "error": "BadStep"
+    },
+    {
+      "why": "bad tier characters",
+      "value": "custom:ed ge",
+      "error": "BadTier"
+    },
+    {
+      "why": "header injection",
+      "value": "climb-up\r\nX-Evil: 1",
+      "error": "BadRoute"
+    },
+    {
+      "why": "tier too long",
+      "value": "custom:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "error": "BadTier"
+    }
+  ],
+  "headers": [
+    {
+      "why": "nothing chosen sends nothing",
+      "prefs": {},
+      "want": [],
+      "label": ""
+    },
+    {
+      "why": "policy only",
+      "prefs": {
+        "engine_policy": "nexus"
+      },
+      "want": [
+        [
+          "X-P2P-Engine-Policy",
+          "nexus"
+        ]
+      ],
+      "label": "engine nexus"
+    },
+    {
+      "why": "both",
+      "prefs": {
+        "engine_policy": "mixed",
+        "route": "climb-down"
+      },
+      "want": [
+        [
+          "X-P2P-Engine-Policy",
+          "mixed"
+        ],
+        [
+          "X-P2P-Route",
+          "climb-down"
+        ]
+      ],
+      "label": "engine mixed · route climb-down"
+    },
+    {
+      "why": "a bad stored value is dropped, never sent",
+      "prefs": {
+        "engine_policy": "bogus",
+        "route": "until-solved"
+      },
+      "want": [],
+      "label": ""
+    }
+  ],
+  "refusals": [
+    {
+      "why": "policy refusal, OpenAI error shape",
+      "body": "{\"error\": {\"message\": \"X-P2P-Engine-Policy must be auto, ollama, nexus, nexus-proxy, nexus-native, nexus-slice or mixed\", \"type\": \"invalid_request\", \"code\": \"invalid_request\"}}",
+      "want": "the gateway refused the engine policy"
+    },
+    {
+      "why": "unknown tier, plain error shape",
+      "body": "{\"error\": \"X-P2P-Route custom step names an unknown tier\"}",
+      "want": "the gateway refused the route: it has no tier with that name"
+    },
+    {
+      "why": "any other 400 text is not shown",
+      "body": "{\"error\": {\"message\": \"<script>alert(1)</script>\"}}",
+      "want": null
+    },
+    {
+      "why": "not JSON",
+      "body": "oops",
+      "want": null
+    },
+    {
+      "why": "a near match is not a match",
+      "body": "{\"error\": \"X-P2P-Route is too long!\"}",
+      "want": null
+    }
+  ]
+}

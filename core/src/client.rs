@@ -232,6 +232,8 @@ pub struct Client {
     key: Option<String>,
     pub(crate) short: ureq::Agent,
     pub(crate) long: ureq::Agent,
+    /// Optional engine policy / route headers for chat calls (I8a, routing.rs). Default: none sent.
+    routing: crate::routing::RoutePrefs,
 }
 
 impl std::fmt::Debug for Client {
@@ -296,7 +298,24 @@ impl Client {
             key,
             short: make(Duration::from_secs(15)),
             long: make(Duration::from_secs(600)),
+            routing: crate::routing::RoutePrefs::default(),
         })
+    }
+
+    /// Adds the person's optional routing choice for this gateway (roadmap I8a). Only values that pass
+    /// [`crate::routing::headers`] are ever sent.
+    pub fn with_routing(mut self, prefs: crate::routing::RoutePrefs) -> Client {
+        self.routing = prefs;
+        self
+    }
+
+    /// Adds the routing headers to a chat request. SECURITY: values are re-checked against the gateway's allow-list
+    /// and can hold no CR/LF (CWE-113).
+    fn route<B>(&self, mut req: ureq::RequestBuilder<B>) -> ureq::RequestBuilder<B> {
+        for (name, value) in crate::routing::headers(&self.routing) {
+            req = req.header(name, value);
+        }
+        req
     }
 
     pub(crate) fn authorize<B>(&self, req: ureq::RequestBuilder<B>) -> ureq::RequestBuilder<B> {
@@ -343,12 +362,12 @@ impl Client {
             return Err(NetError::BadRequest("the chat is larger than 2 MiB; start a new chat"));
         }
         let resp = self
-            .authorize(self.long.post(format!("{}/v1/chat/completions", self.base)))
+            .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
             .header("Content-Type", "application/json")
             .header("Accept", "text/event-stream")
             .send(body.as_bytes())
             .map_err(map_ureq)?;
-        check_status(resp.status().as_u16())?;
+        let resp = check_chat_status(resp)?;
         let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
         read_stream(BufReader::new(reader), on_delta)
     }
@@ -373,12 +392,12 @@ impl Client {
             return Err(NetError::BadRequest("the chat and the files read are larger than 2 MiB; start a new chat"));
         }
         let resp = self
-            .authorize(self.long.post(format!("{}/v1/chat/completions", self.base)))
+            .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
             .header("Content-Type", "application/json")
             .header("Accept", "text/event-stream")
             .send(body.as_bytes())
             .map_err(map_ureq)?;
-        check_status(resp.status().as_u16())?;
+        let resp = check_chat_status(resp)?;
         let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
         read_stream_calls(BufReader::new(reader), on_delta)
     }
@@ -469,6 +488,20 @@ pub fn parse_models(body: &[u8]) -> Result<Vec<String>, NetError> {
     ids.sort();
     ids.dedup();
     Ok(ids)
+}
+
+/// Like [`check_status`] for chat answers, but a 400 that is one of the gateway's routing refusals becomes a fixed
+/// [`NetError::Gateway`] message (I8a). SECURITY: the body is capped and only matched against a fixed table; its
+/// text is never shown (CWE-209, CWE-400).
+fn check_chat_status(resp: ureq::http::Response<ureq::Body>) -> Result<ureq::http::Response<ureq::Body>, NetError> {
+    let status = resp.status().as_u16();
+    if status == 400 {
+        let mut body = Vec::new();
+        let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
+        return Err(crate::routing::refusal(&body).map(NetError::Gateway).unwrap_or(NetError::Status(400)));
+    }
+    check_status(status)?;
+    Ok(resp)
 }
 
 pub(crate) fn check_status(s: u16) -> Result<(), NetError> {
@@ -675,6 +708,40 @@ mod tests {
         assert!(req.contains("\"stream\":true") && req.contains("\"model\":\"tiny\""));
         // SECURITY: the client's Debug output never shows the key.
         assert!(!format!("{c:?}").contains("p2p_test_key_123"));
+    }
+
+    #[test]
+    fn routing_headers_are_sent_only_when_chosen() {
+        // Default: no routing header at all (I8a is opt-in).
+        let body = "data: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK", body.clone());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap().to_ascii_lowercase();
+        assert!(!req.contains("x-p2p-engine-policy") && !req.contains("x-p2p-route"));
+        // Chosen: both headers, exactly as stored.
+        let (url, h) = fake("200 OK", body);
+        let prefs = crate::routing::check_prefs(Some("nexus"), Some("custom:edge/ollama,*/nexus")).unwrap();
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap().with_routing(prefs);
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap().to_ascii_lowercase();
+        assert!(req.contains("x-p2p-engine-policy: nexus\r\n"), "{req}");
+        assert!(req.contains("x-p2p-route: custom:edge/ollama,*/nexus\r\n"), "{req}");
+    }
+
+    #[test]
+    fn a_routing_refusal_becomes_a_fixed_message_and_other_400s_do_not_echo() {
+        let refusal =
+            r#"{"error":{"message":"X-P2P-Route custom step names an unknown tier","code":"invalid_request"}}"#;
+        let (url, h) = fake("400 Bad Request", refusal.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        let err = c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err();
+        h.join().unwrap();
+        assert_eq!(err, NetError::Gateway("the gateway refused the route: it has no tier with that name"));
+        let (url, h) = fake("400 Bad Request", r#"{"error":"<b>hi</b>"}"#.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Status(400));
+        h.join().unwrap();
     }
 
     #[test]

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ff7338fd283090e95e7b817d41ee51fbb6333bb9480d5bae9a5c286606b484ed",
+   "size": 1518
+  },
+  "command.txt": {
+   "sha256": "93251a12c843c2e5799dc40b253841f953517324072659b9a7972192e7e17073",
+   "size": 145
+  },
+  "environment.md": {
+   "sha256": "fcbcf58abd4bcf8449dad762d595aeb903eb28dfafebaa3b80ea740c17bc61dc",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c5750e30e64fca943a636f50e889fa0c4076f6def50e5d9fb0d9c8d9017b7437",
+   "size": 18373
+  },
+  "results/summary.txt": {
+   "sha256": "e0459e7b34cc509c133a42d6ced769c857b921a3d0fd568e6a9c4fc33d88d04b",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3958411033ea1cac4a2afbc10f3cc6b765ee1a2cd72ec4c02fe6d7fab7253573",
+  "run_id": "2026-12-05_150048Z_core_0efd22b"
+ },
+ "run": {
+  "area": "webview",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0efd22b5143301c9a86fcfa7a173663a86eda639",
+  "count_unit": "packages",
+  "date_utc": "2026-12-05T15:01:08Z",
+  "dirty": true,
+  "duration_s": 6.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_150108Z_webview_0efd22b",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 8,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "I8a routing: app type check, tests, build, Tauri shell build",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

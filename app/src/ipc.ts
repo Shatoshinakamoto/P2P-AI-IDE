@@ -115,6 +115,12 @@ export const gatewaySetKey = (id: string, key: string) => call<void>("gateway_se
 export const gatewayRemove = (id: string) => call<void>("gateway_remove", { id });
 export const gatewaySetActive = (id: string) => call<void>("gateway_set_active", { id });
 export const gatewayCheck = (id: string) => call<GatewayCheck>("gateway_check", { id });
+/** I8a: a gateway's optional engine policy / route (sent as X-P2P-Engine-Policy / X-P2P-Route; default none). */
+export interface RoutingView { engine_policy: string | null; route: string | null; label: string }
+export const routingGet = (id: string) => call<RoutingView>("routing_get", { id });
+/** Empty strings clear a field. The Rust core checks both against the gateway's allow-lists. */
+export const routingSet = (id: string, enginePolicy: string, route: string) =>
+  call<RoutingView>("routing_set", { id, enginePolicy, route });
 // ---- Phase A3: sign in with a P2P-AI account (src-tauri/src/account.rs). Tokens never reach the webview.
 export interface AccountHome { id: string; issuer: string; email: string; dev: boolean; signed_in: boolean; password_change_required: boolean }
 export const accountsList = () => call<AccountHome[]>("accounts_list");

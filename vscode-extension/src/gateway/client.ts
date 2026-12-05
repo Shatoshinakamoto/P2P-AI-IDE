@@ -25,6 +25,7 @@
  */
 import * as http from "node:http";
 import * as https from "node:https";
+import { MAX_REFUSAL_BYTES, routingHeaders, routingRefusal, type RoutePrefs } from "./routing.ts";
 import {
   MAX_LINE_BYTES,
   MAX_MODELS_BYTES,
@@ -65,6 +66,8 @@ export interface GatewayTarget {
    * account code caches it), so a long agent turn or the missions view never sends an expired token.
    */
   renew?: () => Promise<string | undefined>;
+  /** I8a: optional engine policy / route for chat calls (./routing.ts). Absent = send nothing. */
+  routing?: RoutePrefs;
 }
 
 const MODELS_TIMEOUT_MS = 15_000;
@@ -121,6 +124,7 @@ export class GatewayClient {
   private key: string | undefined;
   private readonly caPem: string | undefined;
   private readonly renew: (() => Promise<string | undefined>) | undefined;
+  private readonly routing: RoutePrefs | undefined;
 
   /** @throws NetError `no_key` without a key, `bad_request` for a URL that fails `checkUrl`. */
   constructor(t: GatewayTarget) {
@@ -135,6 +139,7 @@ export class GatewayClient {
     this.key = t.key;
     this.caPem = t.caPem;
     this.renew = t.renew;
+    this.routing = t.routing;
   }
 
   /** Lists the gateway's model ids and the round-trip time in milliseconds. */
@@ -158,7 +163,7 @@ export class GatewayClient {
     if (Buffer.byteLength(body) > MAX_REQUEST_BYTES) {
       throw new NetError("bad_request", "the chat is larger than 2 MiB; start a new chat");
     }
-    const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal);
+    const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal, { route: true });
     return readStream(res, onDelta, signal);
   }
 
@@ -181,7 +186,7 @@ export class GatewayClient {
     if (Buffer.byteLength(body) > MAX_REQUEST_BYTES) {
       throw new NetError("bad_request", "the chat and the files read are larger than 2 MiB; start a new chat");
     }
-    const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal);
+    const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal, { route: true });
     const calls: ToolCall[] = [];
     const end = await readStream(res, onDelta, signal, calls);
     return { end, calls };
@@ -255,7 +260,7 @@ export class GatewayClient {
     accept: string,
     totalMs: number,
     signal?: AbortSignal,
-    extra: { codes?: boolean; contentType?: string } = {},
+    extra: { codes?: boolean; contentType?: string; route?: boolean } = {},
   ): Promise<http.IncomingMessage> {
     if (this.renew) {
       const k = await this.renew();
@@ -273,6 +278,10 @@ export class GatewayClient {
         Accept: accept,
         "User-Agent": "p2p-ai-vscode/0.1",
       };
+      if (extra.route) {
+        // SECURITY: I8a routing headers, re-checked against the gateway's allow-list; no CR/LF possible (CWE-113).
+        for (const [n, v] of routingHeaders(this.routing)) headers[n] = v;
+      }
       if (body !== undefined) {
         headers["Content-Type"] = extra.contentType ?? "application/json";
         headers["Content-Length"] = Buffer.byteLength(body);
@@ -291,6 +300,17 @@ export class GatewayClient {
       const req = (secure ? https : http).request(opts, (res) => {
         clearTimeout(total);
         const code = res.statusCode ?? 0;
+        if (extra.route && code === 400) {
+          // I8a: a routing refusal becomes a fixed message; any other 400 stays status-only (CWE-209).
+          readCapped(res, MAX_REFUSAL_BYTES).then(
+            (b) => {
+              const m = routingRefusal(b.toString("utf8"));
+              reject(m ? new NetError("gateway", m) : new NetError("status", 400));
+            },
+            () => reject(new NetError("status", 400)),
+          );
+          return;
+        }
         if (extra.codes && (code < 200 || code > 299)) {
           // X3: read a small error body for the gateway's error code (never shown as is).
           readCapped(res, 64 << 10).then(

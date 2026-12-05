@@ -173,3 +173,31 @@ test("webview messages are allow-listed and capped", () => {
     assert.equal(parseFromView(bad), undefined, JSON.stringify(bad)?.slice(0, 40));
   }
 });
+
+test("I8a: routing headers only when chosen; a routing refusal is a fixed message", async () => {
+  const seen: Record<string, string | undefined>[] = [];
+  let refuse = false;
+  const gw = await fake((req, res) => {
+    seen.push({ policy: req.headers["x-p2p-engine-policy"] as string | undefined, route: req.headers["x-p2p-route"] as string | undefined });
+    if (refuse) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: { message: "X-P2P-Route custom step names an unknown tier", code: "invalid_request" } }));
+      return;
+    }
+    res.setHeader("Content-Type", "text/event-stream");
+    res.end("data: [DONE]\n\n");
+  });
+  try {
+    const msgs = [{ role: "user" as const, content: "hi" }];
+    await new GatewayClient({ url: gw.url, key: KEY }).chatStream("tiny", msgs, () => {});
+    await new GatewayClient({ url: gw.url, key: KEY, routing: { engine_policy: "nexus", route: "custom:edge/ollama,*/nexus" } }).chatStream("tiny", msgs, () => {});
+    assert.deepEqual(seen, [{ policy: undefined, route: undefined }, { policy: "nexus", route: "custom:edge/ollama,*/nexus" }]);
+    refuse = true;
+    await assert.rejects(
+      new GatewayClient({ url: gw.url, key: KEY, routing: { route: "custom:nope" } }).chatStream("tiny", msgs, () => {}),
+      (e: unknown) => e instanceof NetError && e.message === "the gateway refused the route: it has no tier with that name",
+    );
+  } finally {
+    await gw.close();
+  }
+});

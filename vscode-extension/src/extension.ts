@@ -14,6 +14,7 @@
  * Dependencies: the `vscode` API.
  */
 import * as vscode from "vscode";
+import { ENGINE_POLICIES, ROUTE_ERROR_TEXT, checkRoute } from "./gateway/routing.ts";
 import { parseFromMissions } from "./viewMessages.ts";
 import { ChatViewProvider } from "./chatView.ts";
 import { GatewayStore, caLooksValid } from "./gateways.ts";
@@ -53,6 +54,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("p2pAi.pickGateway", () => pickGateway(store)),
     vscode.commands.registerCommand("p2pAi.pickModel", () => chat.pickModel()),
     vscode.commands.registerCommand("p2pAi.setKey", () => setKey(store)),
+    vscode.commands.registerCommand("p2pAi.setRouting", () => setRouting(store)),
     vscode.commands.registerCommand("p2pAi.removeGateway", () => removeGateway(store)),
     vscode.commands.registerCommand("p2pAi.signIn", () => signIn(store, log)),
     vscode.commands.registerCommand("p2pAi.changeAccountPassword", () => changePassword(store, log)),
@@ -159,6 +161,35 @@ async function setKey(store: GatewayStore): Promise<void> {
   if (key === undefined) return;
   const err = await store.setKey(id, key);
   if (err) vscode.window.showErrorMessage(err);
+}
+
+/**
+ * I8a: asks for an optional engine policy and route for one gateway (default: send nothing; the gateway decides).
+ * SECURITY: both values are checked against the gateway's allow-lists in ./gateway/routing.ts before saving (CWE-20).
+ */
+async function setRouting(store: GatewayStore): Promise<void> {
+  const id = await chooseSaved(store, "Set routing for which gateway?", false);
+  if (!id) return;
+  const now = store.routing(id);
+  const policies = [
+    { label: "Gateway decides", description: "send nothing", value: "" },
+    ...ENGINE_POLICIES.map((p) => ({ label: p, description: p === "auto" ? "heavy work to NEXUS, light work to Ollama" : "", value: p })),
+  ];
+  const pol = await vscode.window.showQuickPick(policies, { title: `Engine policy (now: ${now.engine_policy ?? "gateway decides"})`, ignoreFocusOut: true });
+  if (!pol) return;
+  const route = await vscode.window.showInputBox({
+    title: "Route (optional)",
+    prompt: "climb-up, climb-down or custom:TIER/ENGINE,... ; empty = gateway's default order",
+    value: now.route ?? "",
+    ignoreFocusOut: true,
+    validateInput: (v) => {
+      const e = v.trim() ? checkRoute(v.trim()) : undefined;
+      return e ? ROUTE_ERROR_TEXT[e] : undefined;
+    },
+  });
+  if (route === undefined) return;
+  const err = await store.setRouting(id, pol.value, route);
+  if (err) vscode.window.showErrorMessage(err in ROUTE_ERROR_TEXT ? ROUTE_ERROR_TEXT[err as keyof typeof ROUTE_ERROR_TEXT] : err);
 }
 
 /** Connects to a local NEXUS Proxy or NEXUS Runtime running on 127.0.0.1 without an API key. */
