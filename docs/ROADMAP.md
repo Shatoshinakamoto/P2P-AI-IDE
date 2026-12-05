@@ -41,6 +41,21 @@ Last checked against `main` (d834367): 2026-11-23.
   folder handle against link swaps (#8); third-party notices for the sandbox crates (#13); README and user guide (#14);
   npm audit gate (#15).
 
+## Pass 6 integration backlog (2026-12-04, planning)
+
+These items keep the IDE aligned with P2P-AI Pass 6 and nexus-engine planning. They do not
+change the shipped I0-I7/X baseline above; they are follow-on work.
+
+- [ ] **I8a Engine-aware chat routing UX (read-only first):** surface gateway engine class (`ollama` / `nexus-proxy` / `nexus-native`) and routing reason in the chat/mission status line; no client-side routing decision.
+- [ ] **I8b Licence/profile awareness:** display project licence acceptance/routing profile (from gateway) and show refusal outcomes (`licence_denied/conflict/unknown/no_compatible`) as actionable UI, never as raw stack traces.
+- [ ] **I8c Tool-only sandbox nodes:** when a selected lane requires tools but no local sandbox, expose "run tools on remote sandbox node" as a mission option; require explicit user confirmation before sending work.
+- [ ] **I8d Mid-prompt/long-horizon runs:** project plan/checkpoint view (goal, steps, last test result, next action) backed by gateway/agent-run state; resume after disconnect.
+- [ ] **I8e Develop-tab parity contract:** share run/artifact ids with P2P-AI-Private/nexus-engine develop tab; IDE remains its own app (no second agent loop implementation).
+- [ ] **I8f Terminal/CLI parity:** document the same agent loop contract for `p2pai chat` / future nexus CLI (text-only, sandbox by default, JSON events).
+- [ ] **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
+
+**Security/ops notes:** sandbox default stays on; no gateway keys in extension hosts; explicit user action for extension install/network; licence/profile data is policy metadata, not secrets.
+
 ## Not planned now
 
 - Signed installers and releases: paused until everything is implemented and tested (Pheonix, 2026-11-21).
