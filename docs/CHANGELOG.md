@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-05 - Security and source audit
+
+### Added
+- [security-audit-2026-12-05.md](security-audit-2026-12-05.md): scans and manual review; findings AUD-IDE-01..02.
+
+### Fixed
+- `dompurify` raised from 3.4.18 to 3.5.1 (dependency and override) for GHSA-hrxw-jjj6-2g2j (AUD-IDE-01). Evidence: `HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7`.
+
 ## 2026-12-01 - Advert fields for Dev-Orchestrators and sandbox OSes (P2P-AI ADR-039 M0)
 
 ### Changed

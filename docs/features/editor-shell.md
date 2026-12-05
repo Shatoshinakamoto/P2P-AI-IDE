@@ -93,7 +93,7 @@ for search.
 | Name | Version | Purpose | CVE check |
 |---|---|---|---|
 | monaco-editor | 0.57.0 | the editor | npm audit 2026-11-17: its vendored DOMPurify 3.4.15 has advisories; replaced at build time, see SECURITY-LOG |
-| dompurify | 3.4.18 | patched sanitizer used in place of Monaco's copy | npm audit 2026-11-17: clean |
+| dompurify | 3.5.1 | patched sanitizer used in place of Monaco's copy (raised from 3.4.18 on 2026-12-05 for GHSA-hrxw-jjj6-2g2j) | npm audit 2026-12-05: clean |
 | react, react-dom | 19.3.1 | UI | npm audit 2026-11-17: clean |
 | @radix-ui/react-tooltip | 1.4.1 | hover hints | clean |
 | lucide-react | 1.66.0 | icons | clean |

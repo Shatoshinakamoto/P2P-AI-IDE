@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-05 — DOMPurify 3.5.1 (security audit)
+- **Type:** CVE remediation (advisory)
+- **CVE / CWE / advisory:** GHSA-hrxw-jjj6-2g2j; CWE-79
+- **Severity:** npm audit: high (CVSS not re-scored here); EPSS and KEV not checked in this run
+- **Affected:** `app/package.json` (`dompurify` dependency and `overrides`), `app/package-lock.json`, comment in `app/vite.config.ts`; versions 3.4.18 -> 3.5.1
+- **What changed:** the sanitizer used for all Markdown and HTML the editor services render is raised to 3.5.1, the current release; the override keeps every Monaco package on the same copy.
+- **Why it is secure now:** the known DOMPurify bypass fixed in 3.5.0 is no longer in the bundle (OWASP A03, ASVS V5.3, NIST SI-2).
+- **Verification:** `npm ls dompurify` = 3.5.1, `npm test` 8 pass, `npm run build` ok, `npm audit --omit=dev` 0 (`HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7`); full scan `HistoryTest/runs/2026-12-05_144008Z_security-scan_69b1cb7`; report [security-audit-2026-12-05.md](security-audit-2026-12-05.md).
+
 ## 2026-12-01 — Strict `role`, `open_slots` and `offers.sandbox_os` advert fields (P2P-AI ADR-039 M0)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-20, CWE-345, CWE-400

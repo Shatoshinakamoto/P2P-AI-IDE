@@ -1,0 +1,827 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@codingame/monaco-vscode-api": {
+      "name": "@codingame/monaco-vscode-api",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-base-service-override",
+        "@codingame/monaco-vscode-environment-service-override",
+        "@codingame/monaco-vscode-extensions-service-override",
+        "@codingame/monaco-vscode-files-service-override",
+        "@codingame/monaco-vscode-host-service-override",
+        "@codingame/monaco-vscode-layout-service-override",
+        "@codingame/monaco-vscode-quickaccess-service-override",
+        "dompurify"
+      ],
+      "effects": [
+        "@codingame/monaco-vscode-base-service-override",
+        "@codingame/monaco-vscode-bat-default-extension",
+        "@codingame/monaco-vscode-configuration-service-override",
+        "@codingame/monaco-vscode-cpp-default-extension",
+        "@codingame/monaco-vscode-csharp-default-extension",
+        "@codingame/monaco-vscode-css-default-extension",
+        "@codingame/monaco-vscode-docker-default-extension",
+        "@codingame/monaco-vscode-editor-api",
+        "@codingame/monaco-vscode-environment-service-override",
+        "@codingame/monaco-vscode-extensions-service-override",
+        "@codingame/monaco-vscode-files-service-override",
+        "@codingame/monaco-vscode-go-default-extension",
+        "@codingame/monaco-vscode-host-service-override",
+        "@codingame/monaco-vscode-html-default-extension",
+        "@codingame/monaco-vscode-ini-default-extension",
+        "@codingame/monaco-vscode-java-default-extension",
+        "@codingame/monaco-vscode-javascript-default-extension",
+        "@codingame/monaco-vscode-json-default-extension",
+        "@codingame/monaco-vscode-languages-service-override",
+        "@codingame/monaco-vscode-layout-service-override",
+        "@codingame/monaco-vscode-less-default-extension",
+        "@codingame/monaco-vscode-lua-default-extension",
+        "@codingame/monaco-vscode-markdown-basics-default-extension",
+        "@codingame/monaco-vscode-php-default-extension",
+        "@codingame/monaco-vscode-powershell-default-extension",
+        "@codingame/monaco-vscode-python-default-extension",
+        "@codingame/monaco-vscode-quickaccess-service-override",
+        "@codingame/monaco-vscode-remote-agent-service-override",
+        "@codingame/monaco-vscode-ruby-default-extension",
+        "@codingame/monaco-vscode-rust-default-extension",
+        "@codingame/monaco-vscode-scss-default-extension",
+        "@codingame/monaco-vscode-shellscript-default-extension",
+        "@codingame/monaco-vscode-sql-default-extension",
+        "@codingame/monaco-vscode-swift-default-extension",
+        "@codingame/monaco-vscode-textmate-service-override",
+        "@codingame/monaco-vscode-theme-defaults-default-extension",
+        "@codingame/monaco-vscode-theme-service-override",
+        "@codingame/monaco-vscode-typescript-basics-default-extension",
+        "@codingame/monaco-vscode-xml-default-extension",
+        "@codingame/monaco-vscode-yaml-default-extension"
+      ],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-api"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-api",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-base-service-override": {
+      "name": "@codingame/monaco-vscode-base-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-base-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-bat-default-extension": {
+      "name": "@codingame/monaco-vscode-bat-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-bat-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-bat-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-configuration-service-override": {
+      "name": "@codingame/monaco-vscode-configuration-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-files-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-configuration-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-configuration-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-cpp-default-extension": {
+      "name": "@codingame/monaco-vscode-cpp-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-cpp-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-cpp-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-csharp-default-extension": {
+      "name": "@codingame/monaco-vscode-csharp-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-csharp-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-csharp-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-css-default-extension": {
+      "name": "@codingame/monaco-vscode-css-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-css-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-css-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-docker-default-extension": {
+      "name": "@codingame/monaco-vscode-docker-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-docker-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-docker-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-editor-api": {
+      "name": "@codingame/monaco-vscode-editor-api",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/monaco-editor"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-editor-api",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-environment-service-override": {
+      "name": "@codingame/monaco-vscode-environment-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-environment-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-extensions-service-override": {
+      "name": "@codingame/monaco-vscode-extensions-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-files-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-extensions-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-extensions-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-files-service-override": {
+      "name": "@codingame/monaco-vscode-files-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-files-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-go-default-extension": {
+      "name": "@codingame/monaco-vscode-go-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-go-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-go-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-host-service-override": {
+      "name": "@codingame/monaco-vscode-host-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-host-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-html-default-extension": {
+      "name": "@codingame/monaco-vscode-html-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-html-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-html-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-ini-default-extension": {
+      "name": "@codingame/monaco-vscode-ini-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-ini-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-ini-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-java-default-extension": {
+      "name": "@codingame/monaco-vscode-java-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-java-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-java-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-javascript-default-extension": {
+      "name": "@codingame/monaco-vscode-javascript-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-javascript-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-javascript-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-json-default-extension": {
+      "name": "@codingame/monaco-vscode-json-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-json-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-json-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-languages-service-override": {
+      "name": "@codingame/monaco-vscode-languages-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-files-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-languages-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-languages-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-layout-service-override": {
+      "name": "@codingame/monaco-vscode-layout-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-layout-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-less-default-extension": {
+      "name": "@codingame/monaco-vscode-less-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-less-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-less-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-lua-default-extension": {
+      "name": "@codingame/monaco-vscode-lua-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-lua-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-lua-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-markdown-basics-default-extension": {
+      "name": "@codingame/monaco-vscode-markdown-basics-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-markdown-basics-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-markdown-basics-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-php-default-extension": {
+      "name": "@codingame/monaco-vscode-php-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-php-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-php-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-powershell-default-extension": {
+      "name": "@codingame/monaco-vscode-powershell-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-powershell-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-powershell-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-python-default-extension": {
+      "name": "@codingame/monaco-vscode-python-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-python-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-python-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-quickaccess-service-override": {
+      "name": "@codingame/monaco-vscode-quickaccess-service-override",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-quickaccess-service-override"
+      ],
+      "fixAvailable": true
+    },
+    "@codingame/monaco-vscode-remote-agent-service-override": {
+      "name": "@codingame/monaco-vscode-remote-agent-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-environment-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-remote-agent-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-remote-agent-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-ruby-default-extension": {
+      "name": "@codingame/monaco-vscode-ruby-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-ruby-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-ruby-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-rust-default-extension": {
+      "name": "@codingame/monaco-vscode-rust-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-rust-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-rust-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-scss-default-extension": {
+      "name": "@codingame/monaco-vscode-scss-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-scss-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-scss-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-shellscript-default-extension": {
+      "name": "@codingame/monaco-vscode-shellscript-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-shellscript-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-shellscript-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-sql-default-extension": {
+      "name": "@codingame/monaco-vscode-sql-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-sql-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-sql-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-swift-default-extension": {
+      "name": "@codingame/monaco-vscode-swift-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-swift-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-swift-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-textmate-service-override": {
+      "name": "@codingame/monaco-vscode-textmate-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-files-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-textmate-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-textmate-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-theme-defaults-default-extension": {
+      "name": "@codingame/monaco-vscode-theme-defaults-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-theme-defaults-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-theme-defaults-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-theme-service-override": {
+      "name": "@codingame/monaco-vscode-theme-service-override",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api",
+        "@codingame/monaco-vscode-files-service-override"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-theme-service-override"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-theme-service-override",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-typescript-basics-default-extension": {
+      "name": "@codingame/monaco-vscode-typescript-basics-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-typescript-basics-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-typescript-basics-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-xml-default-extension": {
+      "name": "@codingame/monaco-vscode-xml-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-xml-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-xml-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@codingame/monaco-vscode-yaml-default-extension": {
+      "name": "@codingame/monaco-vscode-yaml-default-extension",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "effects": [],
+      "range": ">=17.1.2",
+      "nodes": [
+        "node_modules/@codingame/monaco-vscode-yaml-default-extension"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-yaml-default-extension",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    },
+    "dompurify": {
+      "name": "dompurify",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1251537,
+          "name": "dompurify",
+          "dependency": "dompurify",
+          "title": "DOMPurify SAFE_FOR_TEMPLATES bypass: nested <form> makes a template expression reassemble when sanitized output is reparsed",
+          "url": "https://github.com/advisories/GHSA-hrxw-jjj6-2g2j",
+          "severity": "high",
+          "cwe": [
+            "CWE-79",
+            "CWE-1336"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<3.5.0"
+        }
+      ],
+      "effects": [
+        "@codingame/monaco-vscode-api"
+      ],
+      "range": "<3.5.0",
+      "nodes": [
+        "node_modules/dompurify"
+      ],
+      "fixAvailable": {
+        "name": "@codingame/monaco-vscode-api",
+        "version": "17.1.1",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 42,
+      "critical": 0,
+      "total": 42
+    },
+    "dependencies": {
+      "prod": 81,
+      "dev": 114,
+      "optional": 84,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 195
+    }
+  }
+}

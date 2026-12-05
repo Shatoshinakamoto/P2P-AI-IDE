@@ -1,0 +1,11 @@
+id: 2026-12-05_144008Z_security-scan_69b1cb7
+verdict: pass
+verdict_reason: not recorded
+passed: 5
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 69b1cb7a503d594925fc83135032b7e80f5a18c8
+machine: cloud

@@ -1,0 +1,90 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f3e5060edb8242dc2e9049134e6ed8466a4e5d32ebd3fa40a7c84efe194d0657",
+   "size": 2726
+  },
+  "command.txt": {
+   "sha256": "23af87de9d45ee05fb3d4bf06c3de0407b260ebcb705a8c857b3364edae0005a",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "e90c68767ed5256fc944a38d7a99b03288d5b804a34cfba8685766f54cce8500",
+   "size": 132
+  },
+  "results/pack_P2P-AI-IDE/cargo_P2P-AI-IDE__app_src-tauri_Cargo_lock.json": {
+   "sha256": "723da80caa507d95d49418cebbbdd78af171986502c3239b6e007f45c94f1af6",
+   "size": 12489
+  },
+  "results/pack_P2P-AI-IDE/cargo_P2P-AI-IDE__core_Cargo_lock.json": {
+   "sha256": "252cd32e7bf51688a33e85974820c1bd97910c66d14c80bbe1398ed736f17d26",
+   "size": 375
+  },
+  "results/pack_P2P-AI-IDE/gitleaks_P2P-AI-IDE.json": {
+   "sha256": "222eced64e9a03ae77f3eeae474047c949b8ff2d2db3c0da31383eb829956c88",
+   "size": 3522
+  },
+  "results/pack_P2P-AI-IDE/hidden_P2P-AI-IDE.txt": {
+   "sha256": "dec2b33dd1b09ff07dbe751086b211d13e7385e86403e1cd3b95a265fe1ff234",
+   "size": 24
+  },
+  "results/pack_P2P-AI-IDE/npm_P2P-AI-IDE___app.json": {
+   "sha256": "55b2ebfad79bbad183e02f1b493e9d7e5b63114e1b3542c64bd5780723fe53d3",
+   "size": 26315
+  },
+  "results/pack_P2P-AI-IDE/npm_P2P-AI-IDE___vscode-extension.json": {
+   "sha256": "c402e0b800e1240d4d41cd2b4bd19046663a6d39f6477f283780f2592b219211",
+   "size": 363
+  },
+  "results/pack_P2P-AI-IDE/npm_app_AFTER_FIX.json": {
+   "sha256": "920af6993d1fa414ddc319b45e1615bd80879f955f0ab863de888e1986976ce5",
+   "size": 364
+  },
+  "results/pack_P2P-AI-IDE/tools.txt": {
+   "sha256": "74b6c1bf57ab0fb4bad224e4e0a52d187b0f752b99e6ffe43035b5137e8e4fd8",
+   "size": 615
+  },
+  "results/summary.txt": {
+   "sha256": "e632d0e88b7e653f369a53411582df84911f6fd65fa88166717b0b23131879bc",
+   "size": 268
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6211e1937065d2f4d6c0fc5191bf466b42e7d7a6d3007e49300bc5a4d0c23945",
+  "run_id": "2026-12-05_143946Z_security-audit_69b1cb7"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-05T14:40:08Z",
+  "commit": "69b1cb7a503d594925fc83135032b7e80f5a18c8",
+  "count_unit": "",
+  "date_utc": "2026-12-05T14:40:08Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_144008Z_security-scan_69b1cb7",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "reported",
+  "redactions": {
+   "results/pack_P2P-AI-IDE/gitleaks_P2P-AI-IDE.json": {
+    "secret": 6
+   }
+  },
+  "requested_by": "Finish open roadmap goals across repos (audit fork)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Dependency, secret and hidden-character scan (security audit 2026-12-05)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

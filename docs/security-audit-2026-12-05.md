@@ -1,0 +1,45 @@
+# Security and source audit — 2026-12-05
+
+**Scope:** P2P-AI-IDE at `69b1cb7` (main, 2026-12-05): Rust core (`core/`), Tauri shell (`app/src-tauri`), webview
+(`app/`), VS Code extension (`vscode-extension/`).
+**Asked by:** the maintainer's 2026-12-05 request for a full security and source audit (thread "Finish open roadmap
+goals across repos").
+**Standards:** NIST SP 800-218 (PW.4, RV.1), NIST SP 800-53 (RA-5, SI-2), OWASP Top 10 2021 (A03, A06), CWE Top 25.
+This review does not by itself make the IDE compliant with any standard.
+
+**Evidence:** scans
+[HistoryTest/runs/2026-12-05_144008Z_security-scan_69b1cb7](../HistoryTest/runs/2026-12-05_144008Z_security-scan_69b1cb7/RUN.md) (pass);
+the fix [HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7](../HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7/RUN.md)
+(pass: 8 tests, build, `npm audit` 0).
+
+## 1. What was run
+
+| Check | Tool | Result |
+|---|---|---|
+| Rust dependencies | cargo-audit 0.23.0 on `core/Cargo.lock`, `app/src-tauri/Cargo.lock` | 0 vulnerabilities; Tauri GTK3 warnings (AUD-IDE-02) |
+| npm dependencies | npm 10.9.9 `audit --omit=dev` on `app/`, `vscode-extension/` | app: 42 high, one root cause (AUD-IDE-01, fixed); extension: 0 |
+| Secrets | gitleaks v8.30.1 | 6 hits: test fixtures and vectors only |
+| Hidden characters | bidi/zero-width scan (CWE-1007) | 0 |
+| Manual review | `core/src/workspace.rs` (confinement, symlinks, atomic writes), `core/src/container.rs` (argument lists, no shell, `--network=none`, `--cap-drop=ALL`), `core/src/node_host.rs` | no issue found |
+
+## 2. Findings
+
+| ID | Severity | CWE | Where | Finding | Status |
+|---|---|---|---|---|---|
+| AUD-IDE-01 | High | CWE-79 | `app/package.json` (`dompurify` dependency and override) | DOMPurify 3.4.18 is below 3.5.0, the first release fixing GHSA-hrxw-jjj6-2g2j. npm reported it through all 41 `@codingame/monaco-vscode-*` packages that depend on it, so the count of 42 is one issue. DOMPurify sanitizes Markdown hovers, extension READMEs and chat rendering, so a sanitizer bypass is an XSS path into the webview. | **Fixed**: dependency and override 3.5.1; the build bundles 3.5.1; `npm audit` 0 |
+| AUD-IDE-02 | Low | CWE-1104 | `app/src-tauri/Cargo.lock` | Tauri's Linux GTK3 stack: `glib` 0.18.5 unsound (RUSTSEC-2024-0429); unmaintained `proc-macro-error` (RUSTSEC-2024-0370), `zbus_names`, `zvariant`, `zvariant_derive` (RUSTSEC-2026-0370..0372), `chrono` (RUSTSEC-2026-0543); yanked `pin-project-lite` 0.2.17. | Open: follow Tauri releases; `cargo update -p pin-project-lite` |
+| AUD-IDE-03 | Low | CWE-354, CWE-345 | `HistoryTest/runs/` (20 runs from 2026-11-17 to 2026-11-23) | `history_test.py verify` reports changed files in 20 archived runs: the commit `e0494cc` ("normalize HistoryTest line endings to LF") rewrote their files after their `manifest.json` hashes were taken, so their integrity check (NIST AU-10) now fails. The content looks unchanged apart from line endings, but the record can no longer prove it. | Open: add a dated note to each run (`history_test.py note`) naming the commit and the reason, or restore the original bytes with `-text` for `HistoryTest/` in `.gitattributes`; never rewrite the manifests |
+
+## 3. Open findings
+
+- [ ] AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit
+- [ ] AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite`
+- [x] AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)
+
+## 4. Verify with
+
+```bash
+cd app && npm ci --ignore-scripts && npm ls dompurify && npm audit --omit=dev
+cd ../core && cargo audit && cd ../app/src-tauri && cargo audit
+gitleaks detect --no-git --source . --redact
+```

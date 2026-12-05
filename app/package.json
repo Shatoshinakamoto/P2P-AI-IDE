@@ -51,7 +51,7 @@
     "@codingame/monaco-vscode-yaml-default-extension": "39.0.5",
     "@radix-ui/react-tooltip": "1.4.1",
     "@tauri-apps/api": "2.12.4",
-    "dompurify": "3.4.18",
+    "dompurify": "3.5.1",
     "jschardet": "file:stubs/jschardet",
     "lucide-react": "1.66.0",
     "monaco-editor": "npm:@codingame/monaco-vscode-editor-api@39.0.5",
@@ -69,7 +69,7 @@
     "vite": "8.3.8"
   },
   "overrides": {
-    "dompurify": "3.4.18",
+    "dompurify": "3.5.1",
     "jschardet": "$jschardet"
   }
 }

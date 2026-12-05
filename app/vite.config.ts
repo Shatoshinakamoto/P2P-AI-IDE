@@ -3,7 +3,7 @@
 // Tailwind CSS 4 runs as a Vite plugin (pinned in package.json). No source maps in the build (nothing internal shipped).
 //
 // SECURITY (phase I6a): "monaco-editor" is now an alias of @codingame/monaco-vscode-editor-api, whose sanitizer
-// imports the dompurify package itself; the npm override in package.json pins that to the patched 3.4.18 (CWE-79).
+// imports the dompurify package itself; the npm override in package.json pins that to the patched 3.5.1 (CWE-79; 3.4.18 until the 2026-12-05 audit, GHSA-hrxw-jjj6-2g2j).
 // The I1 plugin that redirected monaco-editor 0.57.0's vendored DOMPurify 3.4.15 is no longer needed and was removed.
 import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";

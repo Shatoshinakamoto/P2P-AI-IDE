@@ -9,6 +9,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |
 | [SECURITY-LOG.md](SECURITY-LOG.md) | Security fixes, hardening and accepted risks |
+| [security-audit-2026-12-05.md](security-audit-2026-12-05.md) | Security and source audit of 2026-12-05: scanners, findings AUD-IDE-01..02, open checklist |
 | [features/editor-shell.md](features/editor-shell.md) | Phase I1: open a folder, explorer, Monaco tabs, save with conflict check, search; threat model and controls |
 | [features/gateways-and-chat.md](features/gateways-and-chat.md) | Phase I2a: saved gateways (local and manual), keys in the OS keychain, streamed chat, chat history; threat model and controls |
 | [features/public-gateways.md](features/public-gateways.md) | Phase I2b: public gateway list from signed directory adverts, verified like the node; threat model and controls |

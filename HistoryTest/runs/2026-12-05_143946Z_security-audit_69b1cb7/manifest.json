@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d599a43f9c5ab71d5579e79be85ea91f2d6bf61a758b26b15054b4b1f3d4a85b",
+   "size": 1615
+  },
+  "command.txt": {
+   "sha256": "19d43f617004926e840fa8b7b8e2c3d7347fb4f7f222475f1eccc73c6f4d740b",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "75ecc84fd9bc301eafea525bbfb631bec6127a0015950d6adfdef8ff25c76246",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "3b334b815eb3385d8275b2c0bc5312207d2909f5efbb529f9beb412561ec52e4",
+   "size": 18550
+  },
+  "results/summary.txt": {
+   "sha256": "1671b4c4919a56f7a71315a7a0ee06dec7c831af371741f92f1c7545caaac45f",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "921a5c91e0db3c1c8bab753cb930e2f22584d76b1ce96e387da329721d368157",
+  "run_id": "2026-12-01_070635Z_discovery_119516b"
+ },
+ "run": {
+  "area": "security-audit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "69b1cb7a503d594925fc83135032b7e80f5a18c8",
+  "count_unit": "packages",
+  "date_utc": "2026-12-05T14:39:46Z",
+  "dirty": true,
+  "duration_s": 14.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_143946Z_security-audit_69b1cb7",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 8,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish open roadmap goals across repos (audit fork)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE app after the dompurify 3.5.1 bump (AUD-IDE-01)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
