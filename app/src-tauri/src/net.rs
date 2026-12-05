@@ -241,6 +241,13 @@ pub(crate) fn active_gateway(app: &AppHandle) -> Result<(Client, String, String)
     Ok((c, active, name))
 }
 
+/// True when the active gateway was picked from the public list (someone else's sandbox; I8c confirmation).
+pub(crate) fn active_is_public(app: &AppHandle) -> Result<bool, String> {
+    let list = gw_store(app)?.load().map_err(gw_err)?;
+    let Some(active) = list.active.as_deref() else { return Ok(false) };
+    Ok(list.gateways.iter().any(|g| g.id == active && g.kind == Kind::Public))
+}
+
 /// Whether TandemForge is running on this computer with an app connection open, and whether the IDE is paired.
 #[derive(Serialize)]
 pub struct TandemForgeStatus {

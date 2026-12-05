@@ -42,6 +42,7 @@ import {
   type CheckInput,
 } from "./missions/projects.ts";
 import type { ChangeReview } from "./review.ts";
+import { checkStart, toolLane, toolPlan } from "./missions/longRun.ts";
 import { parseFromMissions, type FromMissions } from "./viewMessages.ts";
 
 const LINKS_KEY = "p2pAi.links";
@@ -306,6 +307,18 @@ export class MissionsViewProvider implements vscode.WebviewViewProvider {
           if (!Array.isArray(a)) throw new NetError("bad_request", a.error);
           body.acceptance = a;
         } else if (m.checks.length > 0) throw new NetError("bad_request", "a mission is Autopilot or Auto Improve");
+        // I8c (2026-12-05): an Autopilot mission needs an available command (exec) tool on the project's copy.
+        // A listing the gateway does not answer keeps the behaviour from before I8c; one that lists no command
+        // tool stops the start here with a fixed sentence (deny by default, CWE-862). The extension's saved
+        // gateways have no "public" kind, so no public-sandbox confirmation applies here.
+        const listing = await client.api("GET", `/v1/projects/${pid}/workspace/tools`).catch(() => undefined);
+        if (listing !== undefined) {
+          const refusal = checkStart(toolPlan(String(m.kind), toolLane(listing), false), false);
+          if (refusal) {
+            this.audit("refused", "mission_tool_lane");
+            throw new NetError("bad_request", refusal);
+          }
+        }
         const v = missionView(await client.api("POST", "/v1/missions", body));
         this.audit("mission", "started");
         await this.refresh();

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cc7b799abc0c70d90d76cc008629053a13d6bdc34a63ef6a48c29d1375e93412",
+   "size": 1471
+  },
+  "command.txt": {
+   "sha256": "0d81d9b203ba365d7eebfa10f148080b5f1905ad232c2b0f3d9e89e85fcc112a",
+   "size": 80
+  },
+  "environment.md": {
+   "sha256": "8ca7727c4e2f74d06d86136a4c1a0d6f4a39195e493bfedce7aee5b618c01af4",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "1b946ccfcc275dfff886ce70b05869e85c56455d30d9ad9242d48affc88114ed",
+   "size": 1379
+  },
+  "results/summary.txt": {
+   "sha256": "9456a54060f8d92aa89bc6db7b72cb2b0abda66da2f5234c011095e746252c4f",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "acaad9f6af4f7cd0181f310a973cf702729631d65ef4b25d6ca234aaf5b3785a",
+  "run_id": "2026-12-05_150115Z_vscode-ext_0efd22b"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7b6b144ea6e29fe66dbb40357ca44df68219a205",
+  "count_unit": "",
+  "date_utc": "2026-12-05T15:18:11Z",
+  "dirty": true,
+  "duration_s": 20.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_151811Z_core_7b6b144",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests incl. long_run (I8c tool lane, I8d run view)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,423 @@
+{
+  "_about": "Shared test cases for the tool-lane check before a mission (roadmap I8c, owner goal G-13) and the long-horizon run view (roadmap I8d, owner goal G-04), 2026-12-05: core/src/long_run.rs and vscode-extension/src/missions/longRun.ts run every case. Shapes copy the P2P-AI Go gateway (node_workspace_tools.go listWorkspaceTools, missions_api.go view/detail and /events). Each case says why; edit only together with both clients.",
+  "tool_lanes": [
+    {
+      "why": "exec and read tools available on a linux copy",
+      "answer": {
+        "data": [
+          {
+            "name": "run_tests",
+            "access": "exec",
+            "available": true,
+            "os": "linux"
+          },
+          {
+            "name": "read_file",
+            "access": "read",
+            "available": true,
+            "os": "linux"
+          }
+        ]
+      },
+      "exec": true,
+      "read": true,
+      "oses": [
+        "linux"
+      ]
+    },
+    {
+      "why": "exec tool listed but not available (no tools node)",
+      "answer": {
+        "data": [
+          {
+            "name": "run_tests",
+            "access": "exec",
+            "available": false
+          },
+          {
+            "name": "read_file",
+            "access": "read",
+            "available": true
+          }
+        ]
+      },
+      "exec": false,
+      "read": true,
+      "oses": []
+    },
+    {
+      "why": "available must be a real boolean true",
+      "answer": {
+        "data": [
+          {
+            "name": "run_tests",
+            "access": "exec",
+            "available": "true"
+          }
+        ]
+      },
+      "exec": false,
+      "read": false,
+      "oses": []
+    },
+    {
+      "why": "malformed answer fails closed",
+      "answer": {
+        "data": "nope"
+      },
+      "exec": false,
+      "read": false,
+      "oses": []
+    },
+    {
+      "why": "two OSes, sorted; a bad os word is ignored",
+      "answer": {
+        "data": [
+          {
+            "access": "exec",
+            "available": true,
+            "os": "windows"
+          },
+          {
+            "access": "exec",
+            "available": true,
+            "os": "linux"
+          },
+          {
+            "access": "read",
+            "available": true,
+            "os": "Lin ux"
+          }
+        ]
+      },
+      "exec": true,
+      "read": true,
+      "oses": [
+        "linux",
+        "windows"
+      ]
+    },
+    {
+      "why": "net and write access do not count as exec",
+      "answer": {
+        "data": [
+          {
+            "access": "net",
+            "available": true
+          },
+          {
+            "access": "write",
+            "available": true
+          }
+        ]
+      },
+      "exec": false,
+      "read": false,
+      "oses": []
+    }
+  ],
+  "plans": [
+    {
+      "why": "autopilot on own gateway with exec tools",
+      "kind": "autopilot",
+      "exec": true,
+      "public": false,
+      "lane": "ready",
+      "ack": false,
+      "start": true
+    },
+    {
+      "why": "autopilot without exec tools cannot start here",
+      "kind": "autopilot",
+      "exec": false,
+      "public": false,
+      "lane": "no_tools",
+      "ack": true,
+      "start": false
+    },
+    {
+      "why": "public sandbox needs a per-mission confirmation",
+      "kind": "autopilot",
+      "exec": true,
+      "public": true,
+      "lane": "needs_ack",
+      "ack": false,
+      "start": false
+    },
+    {
+      "why": "public sandbox with confirmation",
+      "kind": "autopilot",
+      "exec": true,
+      "public": true,
+      "lane": "needs_ack",
+      "ack": true,
+      "start": true
+    },
+    {
+      "why": "auto improve has no tool requirement",
+      "kind": "improve",
+      "exec": false,
+      "public": true,
+      "lane": "ready",
+      "ack": false,
+      "start": true
+    },
+    {
+      "why": "unknown kind is refused",
+      "kind": "shell",
+      "exec": true,
+      "public": false,
+      "lane": "no_tools",
+      "ack": true,
+      "start": false
+    }
+  ],
+  "run_plans": [
+    {
+      "why": "running autopilot with one failing check",
+      "mission": {
+        "id": "msn_0123456789abcdef",
+        "goal": "Make the tests pass",
+        "state": "running",
+        "cycle": 3,
+        "max_cycles": 20,
+        "waiting_approval": false,
+        "checks_passed": 1,
+        "checks_total": 2,
+        "tests_failed": 4,
+        "environment": "linux x86_64 \u202edebian",
+        "tasks": [
+          {
+            "title": "Fix parser",
+            "state": "done"
+          },
+          {
+            "title": "Fix CLI",
+            "state": "working"
+          },
+          {
+            "title": "x",
+            "state": "weird"
+          }
+        ],
+        "checks": [
+          {
+            "id": "unit",
+            "passed": true,
+            "exit_code": 0
+          },
+          {
+            "id": "lint",
+            "passed": false,
+            "exit_code": 2
+          }
+        ]
+      },
+      "want": {
+        "id": "msn_0123456789abcdef",
+        "goal": "Make the tests pass",
+        "state": "running",
+        "cycle": 3,
+        "max_cycles": 20,
+        "steps": [
+          {
+            "title": "Fix parser",
+            "state": "done"
+          },
+          {
+            "title": "Fix CLI",
+            "state": "working"
+          },
+          {
+            "title": "x",
+            "state": "unknown"
+          }
+        ],
+        "last_test": {
+          "passed": 1,
+          "total": 2,
+          "tests_failed": 4,
+          "first_failure": "lint",
+          "first_failure_exit": 2
+        },
+        "next_action": "wait",
+        "next_text": "The gateway works on the next cycle; new events appear here.",
+        "environment": "linux x86_64 debian"
+      }
+    },
+    {
+      "why": "waiting for approval wins over state",
+      "mission": {
+        "id": "msn_0123456789abcdef",
+        "goal": "g\u200bo",
+        "state": "running",
+        "waiting_approval": true
+      },
+      "want": {
+        "id": "msn_0123456789abcdef",
+        "goal": "go",
+        "state": "running",
+        "cycle": 0,
+        "max_cycles": 0,
+        "steps": [],
+        "last_test": null,
+        "next_action": "approve",
+        "next_text": "A write or command call waits for your decision.",
+        "environment": ""
+      }
+    },
+    {
+      "why": "paused: resume",
+      "mission": {
+        "id": "msn_0123456789abcdef",
+        "goal": "g",
+        "state": "paused",
+        "checks_total": 1,
+        "checks_passed": 1,
+        "checks": [
+          {
+            "id": "unit",
+            "passed": true,
+            "exit_code": 0
+          }
+        ]
+      },
+      "want": {
+        "id": "msn_0123456789abcdef",
+        "goal": "g",
+        "state": "paused",
+        "cycle": 0,
+        "max_cycles": 0,
+        "steps": [],
+        "last_test": {
+          "passed": 1,
+          "total": 1,
+          "tests_failed": 0,
+          "first_failure": "",
+          "first_failure_exit": 0
+        },
+        "next_action": "resume",
+        "next_text": "Paused. Resume to continue from where it stopped.",
+        "environment": ""
+      }
+    },
+    {
+      "why": "unknown state is shown as unknown with no action",
+      "mission": {
+        "id": "msn_0123456789abcdef",
+        "goal": "g",
+        "state": "Exploded!"
+      },
+      "want": {
+        "id": "msn_0123456789abcdef",
+        "goal": "g",
+        "state": "unknown",
+        "cycle": 0,
+        "max_cycles": 0,
+        "steps": [],
+        "last_test": null,
+        "next_action": "none",
+        "next_text": "",
+        "environment": ""
+      }
+    },
+    {
+      "why": "a bad id is not shown",
+      "mission": {
+        "id": "../../etc",
+        "state": "running"
+      },
+      "want": null
+    }
+  ],
+  "events": [
+    {
+      "why": "only events after the cursor, cursor moves to the newest",
+      "after": 2,
+      "answer": {
+        "data": [
+          {
+            "seq": 1,
+            "type": "state",
+            "text": "old"
+          },
+          {
+            "seq": 3,
+            "type": "checks",
+            "text": "1 of 2 passed"
+          },
+          {
+            "seq": 4,
+            "type": "run.done",
+            "text": "ok"
+          }
+        ],
+        "last_seq": 4,
+        "chain_ok": true
+      },
+      "want": {
+        "events": [
+          {
+            "seq": 3,
+            "kind": "checks",
+            "text": "1 of 2 passed"
+          },
+          {
+            "seq": 4,
+            "kind": "run.done",
+            "text": "ok"
+          }
+        ],
+        "cursor": 4,
+        "chain_ok": true
+      }
+    },
+    {
+      "why": "sequence must grow; a replayed or lower seq is dropped; bad type word becomes empty",
+      "after": 0,
+      "answer": {
+        "data": [
+          {
+            "seq": 5,
+            "type": "STATE",
+            "text": "a\u001bb"
+          },
+          {
+            "seq": 5,
+            "type": "state",
+            "text": "dup"
+          },
+          {
+            "seq": 4,
+            "type": "state",
+            "text": "back"
+          }
+        ],
+        "chain_ok": false
+      },
+      "want": {
+        "events": [
+          {
+            "seq": 5,
+            "kind": "",
+            "text": "ab"
+          }
+        ],
+        "cursor": 5,
+        "chain_ok": false
+      }
+    },
+    {
+      "why": "nothing new keeps the cursor; negative cursor reads as 0",
+      "after": -3,
+      "answer": {
+        "data": []
+      },
+      "want": {
+        "events": [],
+        "cursor": 0,
+        "chain_ok": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "88fcae8384943f2939c51cf09c0139dbb72d6248db106ce194228f8bbd03c998",
+   "size": 1556
+  },
+  "command.txt": {
+   "sha256": "0f72fcb6eb9fa5b6b95cf3726fb9d06448b87b6787c778bea6ed3c1632721988",
+   "size": 215
+  },
+  "environment.md": {
+   "sha256": "9980653f6e3219b4a9d905f0da217f5b6e0c4b24846df4286e5609bf62a7f201",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "d894d90578fd2caed1bbc8f7f052f6c04d6a02fbd2086d86bcb959dbb93b4ffc",
+   "size": 162
+  },
+  "results/summary.txt": {
+   "sha256": "18ac04e6e41785c8365f3205cbc97fcf81cbdd9e15d5f8378a9aaa4088d2518e",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "864b35d206864346eb2a761283f9906f7e2428bf0440a28d47f6f21fb25a5a62",
+  "run_id": "2026-12-05_151811Z_core_7b6b144"
+ },
+ "run": {
+  "area": "webview",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7b6b144ea6e29fe66dbb40357ca44df68219a205",
+  "count_unit": "",
+  "date_utc": "2026-12-05T15:18:35Z",
+  "dirty": true,
+  "duration_s": 7.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_151835Z_webview_7b6b144",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE app: type check, tests, build, Tauri shell check (I8c/I8d UI)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

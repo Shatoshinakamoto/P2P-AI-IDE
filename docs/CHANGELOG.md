@@ -3,6 +3,21 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-05 - Tool lane before a mission (I8c), plan-and-log view (I8d), agent-loop contract (I8f)
+
+### Added
+- `core/src/long_run.rs` with shared cases `core/tests/vectors/long_runs.json` and the twin
+  `vscode-extension/src/missions/longRun.ts` (+ `tests/longRun.test.ts`): tool lane from
+  `GET /v1/projects/{id}/workspace/tools`, mission start rule, plan view, event pages after a cursor.
+- Tauri commands `mission_tool_plan`, `mission_plan`, `mission_events`; `mission_start` takes an optional
+  per-mission `confirm_public_sandbox`. Missions view: tool-lane note with "Find a gateway that runs tools", the
+  confirmation tick box, and "Plan and log" per mission (`LongRunPanel.tsx`).
+- Docs: `features/long-runs.md`, `features/agent-loop-contract.md`.
+
+### Changed
+- An Autopilot mission is no longer started where the gateway lists no available command tool for the project (Tauri
+  app and VS Code extension); a gateway that does not answer the listing keeps the old behaviour.
+
 ## 2026-12-05 - Engine and route choice for P2P-AI gateways (I8a), embedding contract (I8h), HistoryTest restore (AUD-IDE-03)
 
 ### Added

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "84d64eff211695a21b4d4c271cc818afbbb38ae4cdcad90a0e83bdfd8791dd0d",
+   "size": 1514
+  },
+  "command.txt": {
+   "sha256": "8b4d06b12ce2266d9f502b1fc2e5e412a6e53d45d80f331b909abb1be4a5320a",
+   "size": 153
+  },
+  "environment.md": {
+   "sha256": "6feb97f1e4bfc82e39940fe4110aa504f925ded8a4d346c3854e5c35c40ab05e",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "83173b74d3a40fb6ac6f0319ada1d33479da8eee0df797f86f39d3391f32c919",
+   "size": 110
+  },
+  "results/summary.txt": {
+   "sha256": "038908aefe1ace7ed95b0aaef3d419b442546b287e58867d059ad74b49b92d44",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "710ba0f9d6eda1bb1dd078f0afea8b2ba43aa1144cc2ecf2092385079d52f785",
+  "run_id": "2026-12-05_151835Z_webview_7b6b144"
+ },
+ "run": {
+  "area": "vscode-ext",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7b6b144ea6e29fe66dbb40357ca44df68219a205",
+  "count_unit": "",
+  "date_utc": "2026-12-05T15:18:46Z",
+  "dirty": true,
+  "duration_s": 1.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-05_151846Z_vscode-ext_7b6b144",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "VS Code extension tests and build (I8c/I8d shared vectors)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

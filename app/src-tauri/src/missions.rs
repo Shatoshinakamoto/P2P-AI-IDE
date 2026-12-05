@@ -17,15 +17,22 @@
 //!   * Audit lines with fixed words only: folder pushed, changes pulled, mission started, mission control, approval
 //!     decided, proposal triaged (NIST AU-2, AU-3, CWE-117, CWE-532).
 //!
+//!   * I8c (2026-12-05): an Autopilot mission starts only where the project's copy has an available command
+//!     (`exec`) tool, and on a public gateway only after the person confirms, for that one mission, that the copy
+//!     and the checks run on that operator's sandbox node (deny by default, NIST AC-3, CWE-862; never stored).
+//!   * I8d (2026-12-05): the long-run view reads the mission and only the events after the last sequence number
+//!     seen, kept per mission in the app data folder (`long_run::CursorStore`, ids and numbers only).
+//!
 //! Dependencies: tauri, serde, serde_json, p2p-ide-core.
 
-use crate::net::{active_gateway, data_dir};
+use crate::net::{active_gateway, data_dir, active_is_public};
 use crate::{audit, AppState};
 use p2p_ide_core::client::{Client, NetError};
 use p2p_ide_core::projects::{
     self, acceptance, approval_view, folder_key, id_ok, mission_view, project_view, proposal_view, switches, sync_view,
     ApprovalView, CheckInput, MissionView, ProjectView, ProposalView, PullReport, PushReport, Switches, SyncView,
 };
+use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
 use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -307,6 +314,7 @@ pub async fn mission_start(
     goal: String,
     model: String,
     checks: Vec<CheckInput>,
+    confirm_public_sandbox: Option<bool>,
 ) -> Result<MissionView, String> {
     let (client, pid, _) = linked(&app, &state)?;
     p2p_ide_core::client::check_model(&model).map_err(msg)?;
@@ -314,6 +322,9 @@ pub async fn mission_start(
     if goal.chars().count() < 3 || goal.chars().count() > 1000 || goal.chars().any(|c| c.is_control() && c != '\n') {
         return Err("describe the goal in 3 to 1000 characters".into());
     }
+    // I8c: whether the active gateway is a public one (its operator's sandbox would run the checks).
+    let public = active_is_public(&app)?;
+    let ack = confirm_public_sandbox.unwrap_or(false);
     let mut body = json!({"project_id": pid, "kind": kind, "goal": goal, "model": model});
     match kind.as_str() {
         "autopilot" => body["acceptance"] = acceptance(&checks).map_err(String::from)?,
@@ -321,11 +332,78 @@ pub async fn mission_start(
         _ => return Err("a mission is Autopilot or Auto Improve".into()),
     }
     blocking(move || {
+        // I8c: where the checks would run. A listing that cannot be read (older gateway, tools off) keeps the
+        // behaviour from before I8c; a listing that says "no command tool" stops an Autopilot start here.
+        let assumed = ToolLane { exec: true, ..Default::default() };
+        let lane = tools_lane(&client, &pid);
+        let plan = long_run::tool_plan(&kind, lane.as_ref().unwrap_or(&assumed), public);
+        // SECURITY: per-mission confirmation, never stored; refusal text is fixed (CWE-862, CWE-209).
+        if let Err(e) = long_run::check_start(&plan, ack) {
+            audit("refused", "mission_tool_lane");
+            return Err(e.to_string());
+        }
         let v = client.api("POST", "/v1/missions", Some(&body)).map_err(msg)?;
         audit("mission", "started");
         mission_view(&v).ok_or("the gateway's answer could not be read".into())
     })
     .await
+}
+
+/// Reads the project copy's tool listing; `None` when the gateway does not answer it (fail open to the pre-I8c
+/// behaviour only for that case; an answer that lists no command tool is respected).
+fn tools_lane(client: &Client, pid: &str) -> Option<ToolLane> {
+    if !id_ok(pid) {
+        return None;
+    }
+    client.api("GET", &format!("/v1/projects/{pid}/workspace/tools"), None).ok().map(|v| long_run::tool_lane(&v))
+}
+
+/// What starting a mission of `kind` would need on the linked project (I8c): `ready`, `needs_ack` or `no_tools`,
+/// plus the tool lane when the gateway lists it.
+#[derive(Serialize)]
+pub struct ToolPlanView {
+    pub plan: ToolPlan,
+    pub lane: Option<ToolLane>,
+}
+
+#[tauri::command]
+pub async fn mission_tool_plan(app: AppHandle, state: State<'_, AppState>, kind: String) -> Result<ToolPlanView, String> {
+    if !matches!(kind.as_str(), "autopilot" | "improve") {
+        return Err("a mission is Autopilot or Auto Improve".into());
+    }
+    let (client, pid, _) = linked(&app, &state)?;
+    let public = active_is_public(&app)?;
+    let lane = blocking(move || Ok(tools_lane(&client, &pid))).await?;
+    let assumed = ToolLane { exec: true, ..Default::default() };
+    let plan = long_run::tool_plan(&kind, lane.as_ref().unwrap_or(&assumed), public);
+    Ok(ToolPlanView { plan, lane })
+}
+
+/// The long-run view of one mission (I8d): goal, steps, last test result and next action.
+#[tauri::command]
+pub async fn mission_plan(app: AppHandle, id: String) -> Result<RunPlan, String> {
+    if !id_ok(&id) {
+        return Err("that is not a mission id".into());
+    }
+    let (client, _, _) = active_gateway(&app)?;
+    blocking(move || {
+        long_run::run_plan(&client.api("GET", &format!("/v1/missions/{id}"), None).map_err(msg)?)
+            .ok_or("the gateway's answer could not be read".into())
+    })
+    .await
+}
+
+/// Events of a mission after the last one this computer saw (I8d), so a reconnect resumes the log. With
+/// `from_start` the whole kept log is read again; the saved cursor never moves backwards.
+#[tauri::command]
+pub async fn mission_events(app: AppHandle, id: String, from_start: bool) -> Result<EventPage, String> {
+    let store = CursorStore::new(&data_dir(&app)?);
+    let after = if from_start { 0 } else { store.get(&id) };
+    let path = long_run::events_path(&id, after).ok_or("that is not a mission id")?;
+    let (client, _, _) = active_gateway(&app)?;
+    let page = blocking(move || Ok(long_run::event_page(&client.api("GET", &path, None).map_err(msg)?, after))).await?;
+    store.set(&id, page.cursor).map_err(|e| e.message().to_string())?;
+    Ok(page)
 }
 
 /// Pauses, resumes or stops a mission (stop is final).

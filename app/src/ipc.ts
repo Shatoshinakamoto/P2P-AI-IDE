@@ -323,8 +323,23 @@ export const projectPull = () => call<PullReport>("project_pull");
 export const switchesSet = (autopilot: boolean, autoImprove: boolean) => call<Switches>("switches_set", { autopilot, autoImprove });
 export const missionsList = () => call<MissionView[]>("missions_list");
 export const missionGet = (id: string) => call<MissionView>("mission_get", { id });
-export const missionStart = (kind: "autopilot" | "improve", goal: string, model: string, checks: CheckInput[]) =>
-  call<MissionView>("mission_start", { kind, goal, model, checks });
+/** `confirmPublicSandbox`: the person's per-mission yes for a public gateway's sandbox (I8c); never stored. */
+export const missionStart = (kind: "autopilot" | "improve", goal: string, model: string, checks: CheckInput[], confirmPublicSandbox = false) =>
+  call<MissionView>("mission_start", { kind, goal, model, checks, confirmPublicSandbox });
+
+// ---- Tool lane (I8c) and long-run view (I8d), core/src/long_run.rs. Text fields are cleaned in Rust.
+export interface ToolLane { exec: boolean; read: boolean; oses: string[] }
+export interface ToolPlanView { plan: { lane: "ready" | "needs_ack" | "no_tools"; message: string }; lane: ToolLane | null }
+export interface RunPlan {
+  id: string; goal: string; state: string; cycle: number; max_cycles: number;
+  steps: { title: string; state: string }[];
+  last_test: { passed: number; total: number; tests_failed: number; first_failure: string; first_failure_exit: number } | null;
+  next_action: "approve" | "wait" | "resume" | "review" | "start_new" | "none"; next_text: string; environment: string;
+}
+export interface EventPage { events: { seq: number; kind: string; text: string }[]; cursor: number; chain_ok: boolean }
+export const missionToolPlan = (kind: "autopilot" | "improve") => call<ToolPlanView>("mission_tool_plan", { kind });
+export const missionPlan = (id: string) => call<RunPlan>("mission_plan", { id });
+export const missionEvents = (id: string, fromStart: boolean) => call<EventPage>("mission_events", { id, fromStart });
 export const missionControl = (id: string, action: "pause" | "resume" | "stop") => call<void>("mission_control", { id, action });
 export const approvalsList = (runId: string) => call<ApprovalView[]>("approvals_list", { runId });
 export const approvalDecide = (runId: string, approvalId: string, decision: "approve" | "reject", argumentsSha256: string) =>

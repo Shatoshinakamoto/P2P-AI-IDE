@@ -4,6 +4,16 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-05 — Mission tool lane and public-sandbox confirmation (I8c), long-run view (I8d)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-862, CWE-20, CWE-117, CWE-400, CWE-59
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/long_run.rs`, `app/src-tauri/src/{missions,net,main}.rs`, `app/src/components/{MissionsView,LongRunPanel}.tsx`, `app/src/ipc.ts`, `vscode-extension/src/{missionsView.ts,missions/longRun.ts}`
+- **What changed:** an Autopilot mission starts only where the project copy lists an available `exec` tool; on a gateway picked from the public list it needs the person's confirmation for that mission (never stored). Gateway text in the new plan view is stripped of control, bidi and zero-width characters and capped; events must have growing sequence numbers; the per-mission cursor file is capped, re-validated and written atomically with mode 0600.
+- **Why it is secure now:** no project copy or check command goes to a stranger's sandbox node without an explicit, per-mission decision (NIST AC-3, OWASP ASVS V4.1.3); shown text cannot reorder or hide content (CWE-117).
+- **Accepted risk:** a gateway that does not answer the tools listing keeps the old start behaviour (no lane check), so older gateways keep working; the public-sandbox confirmation still applies.
+- **Verification:** `HistoryTest/runs/2026-12-05_151811Z_core_7b6b144` (core 157 pass / 0 fail / 4 ignored), `HistoryTest/runs/2026-12-05_151835Z_webview_7b6b144` (app 8 pass, build, Tauri check), `HistoryTest/runs/2026-12-05_151846Z_vscode-ext_7b6b144` (extension 58 pass, build)
+
 ## 2026-12-05 — Strict routing headers to P2P-AI gateways (I8a) and HistoryTest record restore (AUD-IDE-03)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-113, CWE-20, CWE-400, CWE-209, CWE-117, CWE-354

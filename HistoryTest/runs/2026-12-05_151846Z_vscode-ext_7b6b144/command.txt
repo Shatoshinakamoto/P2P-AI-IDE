@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+sh -c cd vscode-extension && npm test 2>&1 | tail -8 && npm run -s build && echo BUILD_OK

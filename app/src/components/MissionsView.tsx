@@ -14,12 +14,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Download, Link2, Pause, Play, RefreshCw, Rocket, Send, Sparkles, Square, Unlink, X } from "lucide-react";
 import {
-  approvalDecide, approvalsList, gatewayCheck, missionControl, missionProject, missionStart, missionsList, projectCollect,
+  approvalDecide, approvalsList, gatewayCheck, missionControl, missionProject, missionStart, missionsList, missionToolPlan, projectCollect,
   projectCreate, projectLink, projectPull, projectPush, projectsList, proposalAct, proposalsList, switchesSet,
   type ApprovalView, type CheckInput, type GatewayView, type MissionView, type ProjectState, type ProjectView,
-  type ProposalView, type PushReport, type Switches,
+  type ProposalView, type PushReport, type Switches, type ToolPlanView,
 } from "../ipc.ts";
 import { Tip } from "./Tip.tsx";
+import { LongRunPanel } from "./LongRunPanel.tsx";
 
 interface Props {
   gateway: GatewayView | null;
@@ -58,6 +59,11 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
   const [model, setModel] = useState("");
   const [checks, setChecks] = useState<CheckRow[]>([{ id: "tests", kind: "tests", framework: "pytest", command: "" }]);
   const [stopArmed, setStopArmed] = useState<string | null>(null);
+  // I8c: where the mission's checks would run, and the person's per-mission yes for a public sandbox (never stored).
+  const [toolPlan, setToolPlan] = useState<ToolPlanView | null>(null);
+  const [sandboxAck, setSandboxAck] = useState(false);
+  // I8d: missions whose plan panel is open.
+  const [openPlans, setOpenPlans] = useState<Record<string, boolean>>({});
 
   const fail = useCallback((e: unknown) => onNotice((e as Error).message), [onNotice]);
 
@@ -96,6 +102,15 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
       setModel((m) => (r.models.includes(m) ? m : (r.models[0] ?? "")));
     }).catch(() => undefined);
   }, [gateway?.id, supportsMissions]);
+
+  // I8c: re-check the tool lane when the kind, gateway or project changes; the confirmation resets each time.
+  const linkedProject = st?.project_id ?? null;
+  useEffect(() => {
+    setToolPlan(null);
+    setSandboxAck(false);
+    if (!supportsMissions || !linkedProject) return;
+    missionToolPlan(kind).then(setToolPlan).catch(() => undefined);
+  }, [kind, gateway?.id, linkedProject, supportsMissions]);
 
   // While a mission runs, refresh its state every 10 seconds.
   const running = missions.some((m) => m.state === "running");
@@ -181,9 +196,10 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
     const list: CheckInput[] = kind === "autopilot"
       ? checks.map((c) => (c.kind === "tests" ? { id: c.id, kind: "tests", framework: c.framework } : { id: c.id, kind: "command", argv: words(c.command) }))
       : [];
-    const m = await missionStart(kind, goal, model, list);
+    const m = await missionStart(kind, goal, model, list, sandboxAck);
     onNotice(`${m.kind === "autopilot" ? "Autopilot" : "Auto Improve"} started`);
     setGoal("");
+    setSandboxAck(false); // per mission: the next one asks again
     await refresh();
   });
 
@@ -266,7 +282,20 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
             {!copyReady ? <span className="text-xs text-ide-dim">Autopilot works on the node copy; send the folder first and wait until the copy is ready.</span> : null}
           </div>
         ) : null}
-        <button type="button" className={primary} disabled={!!busy || goal.trim().length < 3 || !model || (kind === "autopilot" ? !sw?.autopilot : !sw?.auto_improve)} onClick={start}>
+        {toolPlan?.plan.lane === "no_tools" ? (
+          <div aria-label="Tool lane" className="flex flex-col gap-1 text-xs text-[#f48771]">
+            <span>{toolPlan.plan.message}</span>
+            <button type="button" className={btn} onClick={onOpenGateways}>Find a gateway that runs tools</button>
+          </div>
+        ) : null}
+        {toolPlan?.plan.lane === "needs_ack" ? (
+          <label aria-label="Tool lane" className="flex items-start gap-2 text-xs">
+            <input type="checkbox" aria-label="Confirm public sandbox for this mission" checked={sandboxAck} onChange={(e) => setSandboxAck(e.target.checked)} />
+            <span>{toolPlan.plan.message}</span>
+          </label>
+        ) : null}
+        {toolPlan?.lane && toolPlan.lane.oses.length ? <span className="text-xs text-ide-dim">Checks can run on: {toolPlan.lane.oses.join(", ")}</span> : null}
+        <button type="button" className={primary} disabled={!!busy || goal.trim().length < 3 || !model || (kind === "autopilot" ? !sw?.autopilot : !sw?.auto_improve) || toolPlan?.plan.lane === "no_tools" || (toolPlan?.plan.lane === "needs_ack" && !sandboxAck)} onClick={start}>
           <Play size={14} aria-hidden />Start {kind === "autopilot" ? "Autopilot" : "Auto Improve"}
         </button>
       </div>
@@ -296,7 +325,9 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
                     : <button type="button" className={btn} onClick={() => setStopArmed(m.id)}><Square size={12} aria-hidden />Stop</button>
                 ) : null}
                 {m.waiting_approval && m.run_id ? <button type="button" className={primary} onClick={() => showApprovals(m)}>Review approval</button> : null}
+                <button type="button" className={btn} aria-expanded={!!openPlans[m.id]} onClick={() => setOpenPlans((x) => ({ ...x, [m.id]: !x[m.id] }))}>{openPlans[m.id] ? "Hide plan" : "Plan and log"}</button>
               </div>
+              {openPlans[m.id] ? <LongRunPanel id={m.id} onNotice={onNotice} /> : null}
               {(approvals[m.id] ?? []).map((a) => (
                 <div key={a.id} aria-label={`Approval ${a.tool}`} className="flex flex-col gap-1 rounded bg-ide-bg p-1">
                   <span className="text-xs">The mission wants to run <b>{a.tool}</b> ({a.access}):</span>

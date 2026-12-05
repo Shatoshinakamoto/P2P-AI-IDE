@@ -1,0 +1,11 @@
+id: 2026-12-05_151835Z_webview_7b6b144
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 7.3
+commit: 7b6b144ea6e29fe66dbb40357ca44df68219a205
+machine: cloud

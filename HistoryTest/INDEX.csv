@@ -198,3 +198,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-05_150048Z_core_0efd22b,2026-12-05T15:00:48Z,core,0efd22b,,cloud container,pass,,,,I8a routing: core tests (cargo test)
 2026-12-05_150108Z_webview_0efd22b,2026-12-05T15:01:08Z,webview,0efd22b,,cloud container,pass,8,0,0,"I8a routing: app type check, tests, build, Tauri shell build"
 2026-12-05_150115Z_vscode-ext_0efd22b,2026-12-05T15:01:15Z,vscode-ext,0efd22b,,cloud container,pass,53,0,0,I8a routing: VS Code extension tests and build
+2026-12-05_151811Z_core_7b6b144,2026-12-05T15:18:11Z,core,7b6b144,,cloud container,pass,,,,"IDE core tests incl. long_run (I8c tool lane, I8d run view)"
+2026-12-05_151835Z_webview_7b6b144,2026-12-05T15:18:35Z,webview,7b6b144,,cloud container,pass,,,,"IDE app: type check, tests, build, Tauri shell check (I8c/I8d UI)"
+2026-12-05_151846Z_vscode-ext_7b6b144,2026-12-05T15:18:46Z,vscode-ext,7b6b144,,cloud container,pass,,,,VS Code extension tests and build (I8c/I8d shared vectors)

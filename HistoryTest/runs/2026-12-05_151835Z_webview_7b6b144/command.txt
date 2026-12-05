@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+sh -c cd app && npm run -s check && npm test 2>&1 | tail -8 && npm run -s build 2>&1 | tail -3 && cd src-tauri && cargo check -q && echo TAURI_CHECK_OK

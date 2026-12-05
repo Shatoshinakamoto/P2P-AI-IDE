@@ -3,13 +3,13 @@ Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_i
 Source documents: 3; problems: 0
 
 ENTRIES_TOTAL = 48
-DONE = 30
-PARTIAL = 3
-OPEN = 13
+DONE = 35
+PARTIAL = 4
+OPEN = 7
 DEFERRED = 2
 UNMARKED = 0
-NOT_DONE = 18
-DONE_PERCENT_OF_ENTRIES = 62.5
+NOT_DONE = 13
+DONE_PERCENT_OF_ENTRIES = 72.9
 CHECKBOX_ENTRIES = 34
 TABLE_STATUS_ROWS = 14
 
@@ -19,11 +19,11 @@ Entries can overlap across documents, be nested, recurring or blocked on hardwar
 Regenerate with: python3 scripts/universal_roadmap_inventory.py
 
 BY CATEGORY
-Owner goals 2026-12-05: total=11; done=3; partial=2; open=5; deferred=1; unmarked=0
-Repository roadmap: total=31; done=23; partial=1; open=6; deferred=1; unmarked=0
+Owner goals 2026-12-05: total=11; done=5; partial=3; open=2; deferred=1; unmarked=0
+Repository roadmap: total=31; done=26; partial=1; open=3; deferred=1; unmarked=0
 Security: total=6; done=4; partial=0; open=2; deferred=0; unmarked=0
 
 BY SOURCE DOCUMENT
-docs/ROADMAP.md: total=31; done=23; partial=1; open=6; deferred=1; unmarked=0
-docs/roadmap/OWNER-GOALS-2026-12-05.md: total=11; done=3; partial=2; open=5; deferred=1; unmarked=0
+docs/ROADMAP.md: total=31; done=26; partial=1; open=3; deferred=1; unmarked=0
+docs/roadmap/OWNER-GOALS-2026-12-05.md: total=11; done=5; partial=3; open=2; deferred=1; unmarked=0
 docs/security-audit-2026-12-05.md: total=6; done=4; partial=0; open=2; deferred=0; unmarked=0
