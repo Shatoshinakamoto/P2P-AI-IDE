@@ -4,6 +4,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 
 | Document | Description |
 |---|---|
+| [features/project-memory-snapshot.md](./features/project-memory-snapshot.md) | Project memory snapshot: the Claude project's memory, instructions and standing workflow rules copied into [`project-memory/`](./project-memory/README.md); refreshed with [`commands/sync-project-memory.md`](./commands/sync-project-memory.md). |
 | [ROADMAP.md](ROADMAP.md) | Roadmap and checklist: where each phase (I0 to I9, side track X) stands, with the PR that shipped it |
 | [roadmap/UNIVERSAL-ROADMAP.md](roadmap/UNIVERSAL-ROADMAP.md) | Universal roadmap index with generated totals, and the 2026-12-05 owner goals for the IDE |
 | [commands/universal-roadmap-inventory.md](commands/universal-roadmap-inventory.md) | The census script and its `--check` |
