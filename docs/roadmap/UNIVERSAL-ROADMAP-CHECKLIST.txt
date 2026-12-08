@@ -38,8 +38,8 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:116 (table) HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:117 (table) HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:118 (table) HX-6 | Extension detail page and install preview in the Extensions view
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:119 (table) HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:120 (table) HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:119 (table) HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:120 (table) HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display
 [~] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:121 (table) HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25)
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:122 (table) HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:123 (table) HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace

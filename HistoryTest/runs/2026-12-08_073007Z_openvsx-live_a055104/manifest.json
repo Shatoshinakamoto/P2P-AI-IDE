@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4bd9bf99388f186b707e8c0cfcde070c717a18e078f0a5bb096f4df12ca907f4",
+   "size": 1483
+  },
+  "command.txt": {
+   "sha256": "007cf16b011849512314b124380561ca97f02f841d00dd2c35e6c3a1f80adced",
+   "size": 187
+  },
+  "environment.md": {
+   "sha256": "419d1b621fe5e48d1e84474bd270c24b2bc752beb29fe16aa70b300f573ce8e2",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "04d48dffc710b2b6bbdeb41cfb96aea31be294678ebff54d90d01cb8bdbc99b9",
+   "size": 1835
+  },
+  "results/summary.txt": {
+   "sha256": "f78d34924b2e3d3f5239a2affc5edfaafb90a0050de059478f8d4395f5c1817d",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8ac05bb441bb9b98eeab0800fd603b2fb291a52ac8b89034b3e7b7957d449201",
+  "run_id": "2026-12-08_072939Z_ui-smoke_a055104"
+ },
+ "run": {
+  "area": "openvsx-live",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a055104",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:30:07Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_073007Z_openvsx-live_a055104",
+  "kind": "manual",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Live Open VSX API check: browse params and detail fields used by HX-5/HX-7",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

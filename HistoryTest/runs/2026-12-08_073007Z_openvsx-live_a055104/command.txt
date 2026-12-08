@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+curl -s --max-time 15 https://open-vsx.org/api/-/search?size=2&offset=0&sortBy=downloadCount&sortOrder=desc&category=Themes

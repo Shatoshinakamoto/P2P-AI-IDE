@@ -3,6 +3,20 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Extensions: category browse, folder suggestions, install from .vsix (HX-7, HX-8)
+
+### Added
+- `ext_detail::browse` (category, sort, pages of 20) and `ext_detail::recommend` (offline, from file types); Tauri
+  `ext_browse`, `ext_recommend`; Category/Sort selects, **More results** and "For this folder" chips.
+- `ExtStore::install_local` + Tauri `ext_install_local` (OS file dialog): same checks as a registry install, marked
+  `local` / "from file, not verified"; code extensions need **I trust this file to run code**.
+
+### Changed
+- `ExtStore::install` now shares its manifest check and unpack with `install_local` (`place`); behaviour unchanged.
+- Evidence: [`core`](../HistoryTest/runs/2026-12-08_072924Z_core_a055104/RUN.md),
+  [`ui-smoke`](../HistoryTest/runs/2026-12-08_072939Z_ui-smoke_a055104/RUN.md),
+  [`openvsx-live`](../HistoryTest/runs/2026-12-08_073007Z_openvsx-live_a055104/RUN.md) (live API shape check).
+
 ## 2026-12-08 - Run Agent workspace checks (HX-10)
 
 ### Added

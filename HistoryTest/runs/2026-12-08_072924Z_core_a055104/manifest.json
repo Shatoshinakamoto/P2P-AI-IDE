@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c5ff3c6746b31372526309d6403887bf251f6f8eca1a7c9956bb18b2d61f2029",
+   "size": 1366
+  },
+  "command.txt": {
+   "sha256": "3e081600b6528f9477013af52a9a2969b3c417e7d65f163a758d688f8a4e8e07",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "147a5cde369168b4609b70fa0e5964ce529a4bc474cfb03281a9ebb82a1c466a",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "bea762e1dc2f95e58c262e51fa8b0a40beacfd203c4eff234df971c3e7c8dfa8",
+   "size": 13179
+  },
+  "results/summary.txt": {
+   "sha256": "f80e4e618f351542a30b5a9c3565e36ebfed7c3036874664cd95eb44a298f0e8",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7fdda8b8adada30803ce222419e7593d22c12e085555c077b9cd1303efe0888f",
+  "run_id": "2026-12-08_072449Z_ui-smoke_523ae45"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a055104",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:29:24Z",
+  "dirty": false,
+  "duration_s": 14.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_072924Z_core_a055104",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core tests incl. Open VSX browse and local .vsix install (HX-7, HX-8)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

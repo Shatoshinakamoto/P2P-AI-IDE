@@ -942,6 +942,7 @@ mod tests {
             verified_publisher: false,
             folder: format!("{id}-1.0.0"),
             network: false,
+            local: false,
         };
         let list = vec![
             entry("acme.on", Kind::Node, true),

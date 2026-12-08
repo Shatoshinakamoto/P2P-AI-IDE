@@ -391,6 +391,8 @@ export interface ExtInstalled {
   id: string; namespace: string; name: string; version: string; display_name: string; description: string;
   kind: "declarative" | "web" | "node"; enabled: boolean; installed_at: number; sha256: string; verified_publisher: boolean; folder: string;
   network?: boolean;
+  /** HX-8: installed from a local .vsix file; no registry hash or signature was checked. */
+  local?: boolean;
 }
 
 export const extSearch = (query: string, offset = 0) => call<ExtSummary[]>("ext_search", { query, offset });
@@ -495,3 +497,10 @@ export const setAdeEnabled = (on: boolean) => {
 export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });
 /** HX-10: runs an approved check on `runner` and records pass or fail. Only call on the person's click. */
 export const adeCheckRun = (id: string, runner: string, image: string) => call<RunResult>("ade_check_run", { id, runner, image });
+/** HX-7: Open VSX browse (text and/or category, sort, page offset in steps of 20). */
+export const EXT_CATEGORIES = ["Programming Languages", "Snippets", "Linters", "Themes", "Debuggers", "Formatters", "Keymaps", "SCM Providers", "Other", "Extension Packs", "Language Packs", "Data Science", "Machine Learning", "Visualization", "Notebooks", "Education", "Testing", "AI"] as const;
+export const extBrowse = (query: string, category: string, sort: string, offset = 0) => call<ExtSummary[]>("ext_browse", { query, category, sort, offset });
+/** HX-7: offline search suggestions from the open folder's file types. */
+export const extRecommend = () => call<string[]>("ext_recommend");
+/** HX-8: opens the OS file dialog and installs the picked .vsix; `allowCode` is the person's "I trust this file". */
+export const extInstallLocal = (allowCode: boolean) => call<ExtInstalled | null>("ext_install_local", { allowCode });

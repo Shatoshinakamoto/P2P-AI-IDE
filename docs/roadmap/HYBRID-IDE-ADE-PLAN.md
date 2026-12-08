@@ -116,8 +116,8 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Done 2026-12-08 (applied on the person's click) |
 | HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Done 2026-12-08 |
 | HX-6 | Extension detail page and install preview in the Extensions view | Done 2026-12-08 |
-| HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline | Planned |
-| HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display | Planned |
+| HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline | Done 2026-12-08 |
+| HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display | Done 2026-12-08 (code needs a second confirmation) |
 | HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Partial: refusals + receipts 2026-12-08 |
 | HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Done 2026-12-08 (gateway, local sandbox or container) |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Planned |
@@ -146,7 +146,8 @@ because no dependency changed).
 
 ## 8. PC pass list (checks that need the owner's computer)
 
-1. I6a live Open VSX install on Windows; HX-6 detail page look in the desktop webview.
+1. I6a live Open VSX install on Windows; HX-6 detail page, HX-7 category browse and HX-8 install from a `.vsix` file
+   (OS file dialog) in the desktop window.
 2. I6b webview extension check; I6c click-through (existing I8g row).
 3. Agent workspace view click-through in the Tauri app on Windows: add, approve and **Run** a check in the local sandbox
    (AppContainer) and the gateway sandbox; licence messages against a gateway with licence routing on.

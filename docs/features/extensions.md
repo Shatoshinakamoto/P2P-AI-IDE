@@ -273,3 +273,30 @@ host, in a folder you trusted (Extensions view > **Node extensions**, see
   the answer, Not now, Allow and Stop internet, request carried with its headers, no-extension-frame call refused,
   forged channel ignored) [2026-11-21_231813Z_ui_caf40d4](../HistoryTest/runs/2026-11-21_231813Z_ui_caf40d4/RUN.md); app unit tests
   [2026-11-21_231829Z_app-unit_caf40d4](../HistoryTest/runs/2026-11-21_231829Z_app-unit_caf40d4/RUN.md); static checks [2026-11-21_231829Z_security-scan_caf40d4](../HistoryTest/runs/2026-11-21_231829Z_security-scan_caf40d4/RUN.md).
+
+## Browse, suggestions and install from file (HX-7, HX-8; 2026-12-08)
+
+Part of the hybrid IDE + ADE plan ([roadmap/HYBRID-IDE-ADE-PLAN.md](../roadmap/HYBRID-IDE-ADE-PLAN.md)).
+
+* **Browse (HX-7):** the Extensions view has a **Category** filter (Open VSX's categories, allow-listed in
+  `core/src/ext_detail.rs` `CATEGORIES`), a **Sort** (relevance, most downloads, rating, newest) and **More results**
+  (pages of 20, up to offset 10,000). A category alone is enough to browse. Command `ext_browse(query, category, sort,
+  offset)`; the core builds the URL from allow-listed parts only (CWE-74), and still contacts only open-vsx.org.
+* **Suggestions (HX-7):** "For this folder" chips come from the file types in the folder's root and first-level folders
+  (`ext_recommend`, names only, nothing sent). Clicking one searches Open VSX.
+* **Details (HX-6):** the (i) button shows licence, publisher, verified flag, rating, categories, VS Code range,
+  dependencies, pack members and links as text ([ade-board.md](ade-board.md)).
+* **Install from file (HX-8):** **Install from .vsix file…** opens the OS file dialog (the path never comes from the
+  webview). The file (≤ 50 MiB, regular file) goes through the same archive, manifest, proposed-API and unpack checks
+  as a registry install, but there is **no Open VSX hash or signature** to check, so the entry is marked
+  `local: true` and shown as "from file, not verified". An extension that runs code (web or Node) installs only when
+  the person ticks **I trust this file to run code**; the tick resets after each install.
+
+| Threat | Control | Standard |
+|---|---|---|
+| Tampered or malicious local file | no code without a second explicit confirmation; same zip-slip and manifest checks; marked unverified | CWE-494, NIST CM-11, SI-7 |
+| Query-string injection via category or sort | closed lists; text is percent-encoded | CWE-74, CWE-20 |
+| Folder contents leaking to the registry | suggestions use file-type names only, offline | NIST AC-4 |
+
+Marketplace note: the IDE never contacts the Visual Studio Marketplace (its terms limit use to Microsoft products);
+a `.vsix` downloaded elsewhere by the person is their choice and is labelled unverified.

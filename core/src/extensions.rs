@@ -165,6 +165,10 @@ pub struct Installed {
     /// Off by default and for lists saved before this field existed (deny by default).
     #[serde(default)]
     pub network: bool,
+    /// HX-8: installed by the person from a local `.vsix` file, not from Open VSX: no registry hash or signature was
+    /// checked. Shown as "from file, not verified" in the view.
+    #[serde(default)]
+    pub local: bool,
 }
 
 /// The network seam: GET a URL, return at most `max` bytes. Tests pass a fake; [`real_get`] is the real one.
@@ -245,7 +249,7 @@ pub fn version_ok(s: &str) -> bool {
 }
 
 /// Percent-encodes search text for a query string (unreserved characters stay).
-fn query_escape(s: &str) -> String {
+pub(crate) fn query_escape(s: &str) -> String {
     s.bytes()
         .map(|b| {
             if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
@@ -270,7 +274,12 @@ pub fn search(get: Get, query: &str, offset: usize) -> Result<Vec<Summary>, ExtE
         return Err(ExtError::BadInput);
     }
     let url = format!("{OPEN_VSX}/api/-/search?query={}&size={PAGE}&offset={offset}", query_escape(q));
-    let body = get(&url, MAX_META)?;
+    search_url(get, &url)
+}
+
+/// Fetches an Open VSX search URL built by this crate and parses its rows (shared with `ext_detail::browse`).
+pub(crate) fn search_url(get: Get, url: &str) -> Result<Vec<Summary>, ExtError> {
+    let body = get(url, MAX_META)?;
     let v: serde_json::Value = serde_json::from_slice(&body).map_err(|_| ExtError::BadPackage)?;
     let list = v.get("extensions").and_then(|x| x.as_array()).ok_or(ExtError::BadPackage)?;
     Ok(list
@@ -444,10 +453,52 @@ impl ExtStore {
             return Err(ExtError::HashMismatch);
         }
         verify_signature(&vsix, &get(&sig, MAX_SIG)?, &get(&key, MAX_KEY)?)?;
+        let verified = meta.get("verified").and_then(|v| v.as_bool()).unwrap_or(false);
+        self.place(&vsix, namespace, name, Some(&real_version), got, verified, false)
+    }
 
+    /// Installs a `.vsix` the person picked on this computer (roadmap HX-8). There is no registry hash or signature
+    /// to check, so the entry is marked `local` and never `verified_publisher`.
+    ///
+    /// Security: same archive, manifest and proposed-API checks and the same unpack as a registry install. An
+    /// extension that runs code (web or Node) is refused unless `allow_code` is true, which the shell sets only after
+    /// the person confirms a second time that they trust the file (CWE-494, NIST CM-11, SI-7). At most 50 MiB.
+    pub fn install_local(&self, vsix: &[u8], allow_code: bool) -> Result<Installed, ExtError> {
+        if vsix.len() as u64 > MAX_VSIX {
+            return Err(ExtError::TooLarge);
+        }
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
+                .map_err(|_| ExtError::BadPackage)?;
+        let namespace = text(&manifest, "publisher", 100);
+        let name = text(&manifest, "name", 100);
+        let version = text(&manifest, "version", 64);
+        if !name_ok(&namespace) || !name_ok(&name) || !version_ok(&version) || version == "latest" {
+            return Err(ExtError::BadPackage);
+        }
+        if kind_of(&manifest) != Kind::Declarative && !allow_code {
+            return Err(ExtError::BadInput);
+        }
+        let got: String = Sha256::digest(vsix).iter().map(|b| format!("{b:02x}")).collect();
+        self.place(vsix, &namespace, &name, Some(&version), got, false, true)
+    }
+
+    /// Checks the manifest of an already verified (or person-picked) `.vsix`, unpacks it and records it.
+    #[allow(clippy::too_many_arguments)]
+    fn place(
+        &self,
+        vsix: &[u8],
+        namespace: &str,
+        name: &str,
+        version: Option<&str>,
+        got: String,
+        verified: bool,
+        local: bool,
+    ) -> Result<Installed, ExtError> {
+        let real_version = version.unwrap_or("").to_string();
         // The manifest decides the kind and must name what was asked for.
         let manifest: serde_json::Value =
-            serde_json::from_slice(&zip_entry(&vsix, "extension/package.json", MAX_META)?)
+            serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
                 .map_err(|_| ExtError::BadPackage)?;
         let publisher = text(&manifest, "publisher", 100);
         let mname = text(&manifest, "name", 100);
@@ -468,7 +519,7 @@ impl ExtStore {
         let folder = format!("{id}-{real_version}");
         store::ensure_dir(&self.dir)?;
         let staging = self.dir.join(format!(".staging-{}", store::random_id()));
-        let result = unpack(&vsix, &staging);
+        let result = unpack(vsix, &staging);
         if let Err(e) = result {
             let _ = std::fs::remove_dir_all(&staging);
             return Err(e);
@@ -495,10 +546,11 @@ impl ExtStore {
             enabled: true,
             installed_at: store::now_s(),
             sha256: got,
-            verified_publisher: meta.get("verified").and_then(|v| v.as_bool()).unwrap_or(false),
+            verified_publisher: verified,
             folder,
             // SECURITY: a new or reinstalled copy starts without internet; the person is asked again (deny by default).
             network: false,
+            local,
         };
         list.retain(|e| e.id != id);
         list.push(entry.clone());
@@ -810,6 +862,27 @@ mod tests {
             let left: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).collect();
             assert!(left.is_empty(), "{bad}: something was written");
         }
+    }
+
+    #[test]
+    fn installs_a_local_vsix_marked_unverified_hx8() {
+        let theme = zip_of(&[("extension/package.json", THEME.as_bytes()), ("extension/themes/x.json", b"{}")]);
+        let store = ExtStore::new(tmp());
+        let e = store.install_local(&theme, false).unwrap();
+        assert!(e.local && !e.verified_publisher && e.enabled && !e.network);
+        assert_eq!(e.kind, Kind::Declarative);
+        assert_eq!(e.sha256.len(), 64);
+        // Code from a file needs the person's second confirmation.
+        let web = br#"{"publisher":"acme","name":"web-x","version":"1.0.0","browser":"./b.js","engines":{"vscode":"^1.80.0"}}"#;
+        let webx = zip_of(&[("extension/package.json", web), ("extension/b.js", b"1")]);
+        assert_eq!(store.install_local(&webx, false), Err(ExtError::BadInput));
+        assert!(store.install_local(&webx, true).unwrap().local);
+        // Zip-slip and bad manifests are refused as for the registry.
+        let slip = zip_of(&[("extension/package.json", THEME.as_bytes()), ("extension/../evil", b"x")]);
+        assert_eq!(store.install_local(&slip, false), Err(ExtError::UnsafePath));
+        let noname = zip_of(&[("extension/package.json", br#"{"publisher":"../x","name":"y","version":"1.0.0"}"#)]);
+        assert_eq!(store.install_local(&noname, false), Err(ExtError::BadPackage));
+        assert_eq!(store.install_local(b"not a zip", false), Err(ExtError::BadPackage));
     }
 
     #[test]

@@ -644,3 +644,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** a check runs only when its approval equals the digest of its current argv + workdir; the result is recorded with the digest of the command that ran, so a check edited mid-run is refused; runs reuse Run and test's checked request, runners and one-at-a-time flag
 - **Why it is secure now:** NIST SA-11 evidence, AC-6 least privilege; no shell (CWE-78)
 - **Verification:** `cargo test --lib ade` and UI smoke 143/143 (see changelog entry for the runs)
+
+## 2026-12-08 — Install from a local .vsix (accepted risk with explicit confirmation)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-494, CWE-22, CWE-400
+- **Severity:** not scored; KEV: not applicable
+- **Affected:** `core/src/extensions.rs` (`install_local`, `place`), `app/src-tauri/src/ade.rs` (`ext_install_local`), `ExtensionsView.tsx`
+- **What changed:** a person-picked `.vsix` installs without a registry signature (none exists for a file). Controls kept: OS file dialog only, ≤ 50 MiB regular file, zip-slip and manifest checks, proposed-API refusal; code extensions need a second explicit tick; entries marked `local` and shown "from file, not verified"; web extensions still start without internet
+- **Why it is acceptable:** the person chooses the file deliberately (NIST CM-11 user-installed software); declarative-only by default (deny by default)
+- **Verification:** `installs_a_local_vsix_marked_unverified_hx8`, UI smoke 147/147 — `HistoryTest/runs/2026-12-08_072924Z_core_a055104`, `..._072939Z_ui-smoke_a055104`

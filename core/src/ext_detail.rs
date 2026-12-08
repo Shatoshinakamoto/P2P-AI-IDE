@@ -154,6 +154,60 @@ pub fn fetch(get: Get, namespace: &str, name: &str) -> Result<Detail, ExtError> 
     Ok(parse(&v))
 }
 
+/// Open VSX categories the browse filter allows (the registry's own list, as VS Code names them). Allow-list, so a
+/// category can never add other query parameters (CWE-20, CWE-74).
+pub const CATEGORIES: [&str; 18] = [
+    "Programming Languages", "Snippets", "Linters", "Themes", "Debuggers", "Formatters", "Keymaps", "SCM Providers",
+    "Other", "Extension Packs", "Language Packs", "Data Science", "Machine Learning", "Visualization", "Notebooks",
+    "Education", "Testing", "AI",
+];
+/// Sort orders the registry accepts.
+pub const SORTS: [&str; 4] = ["relevance", "downloadCount", "averageRating", "timestamp"];
+
+/// Browses Open VSX (roadmap HX-7): optional text, optional category from [`CATEGORIES`], a sort from [`SORTS`],
+/// and a page offset (multiple of `extensions::PAGE`, at most 10,000). Text may be empty when a category is chosen.
+pub fn browse(get: Get, query: &str, category: &str, sort: &str, offset: usize) -> Result<Vec<crate::extensions::Summary>, ExtError> {
+    use crate::extensions::{query_escape, search_url, PAGE};
+    let q = query.trim();
+    let bad_q = q.chars().count() > 100 || q.chars().any(char::is_control);
+    let cat_ok = category.is_empty() || CATEGORIES.contains(&category);
+    if bad_q || !cat_ok || !SORTS.contains(&sort) || offset > 10_000 || offset % PAGE != 0 || (q.is_empty() && category.is_empty()) {
+        return Err(ExtError::BadInput);
+    }
+    let mut url = format!("{OPEN_VSX}/api/-/search?size={PAGE}&offset={offset}&sortBy={sort}&sortOrder=desc");
+    if !q.is_empty() {
+        url.push_str(&format!("&query={}", query_escape(q)));
+    }
+    if !category.is_empty() {
+        url.push_str(&format!("&category={}", query_escape(category)));
+    }
+    search_url(get, &url)
+}
+
+/// Offline suggestions for an open folder (roadmap HX-7): from the file extensions seen in the folder's top levels,
+/// the search words worth trying. Nothing is sent anywhere until the person clicks one.
+pub fn recommend(exts: &[&str]) -> Vec<&'static str> {
+    const MAP: [(&str, &str); 22] = [
+        ("rs", "rust"), ("go", "go"), ("py", "python"), ("ts", "typescript"), ("tsx", "react"), ("js", "javascript"),
+        ("java", "java"), ("kt", "kotlin"), ("cs", "csharp"), ("cpp", "c++"), ("c", "c/c++"), ("rb", "ruby"),
+        ("php", "php"), ("swift", "swift"), ("lua", "lua"), ("toml", "toml"), ("yaml", "yaml"), ("yml", "yaml"),
+        ("md", "markdown"), ("dockerfile", "docker"), ("tf", "terraform"), ("sh", "shellcheck"),
+    ];
+    let mut out: Vec<&'static str> = vec![];
+    for e in exts {
+        let e = e.trim_start_matches('.').to_ascii_lowercase();
+        if let Some((_, q)) = MAP.iter().find(|(k, _)| *k == e) {
+            if !out.contains(q) {
+                out.push(q);
+            }
+        }
+        if out.len() >= 8 {
+            break;
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -202,5 +256,31 @@ mod tests {
         };
         let d = fetch(&ok, "a", "b").unwrap();
         assert_eq!(d.rating, -1.0);
+    }
+
+    #[test]
+    fn browse_builds_safe_urls() {
+        let seen = std::sync::Mutex::new(String::new());
+        let get = |u: &str, _: u64| -> Result<Vec<u8>, ExtError> {
+            *seen.lock().unwrap() = u.to_string();
+            Ok(br#"{"extensions":[{"namespace":"a","name":"b","version":"1.0.0"}]}"#.to_vec())
+        };
+        let r = browse(&get, "dark theme&x=1", "Themes", "downloadCount", 20).unwrap();
+        assert_eq!(r.len(), 1);
+        let u = seen.lock().unwrap().clone();
+        assert!(u.starts_with("https://open-vsx.org/api/-/search?size=20&offset=20&sortBy=downloadCount"), "{u}");
+        assert!(u.contains("query=dark%20theme%26x%3D1") && u.contains("category=Themes"), "{u}");
+        browse(&get, "", "Programming Languages", "relevance", 0).unwrap();
+        assert!(seen.lock().unwrap().ends_with("category=Programming%20Languages"));
+        for (q, c, s, o) in [("", "", "relevance", 0), ("x", "Evil&a=1", "relevance", 0), ("x", "", "name; drop", 0), ("x", "", "relevance", 7), ("x", "", "relevance", 20_000), ("a\u{7}", "", "relevance", 0)] {
+            assert_eq!(browse(&get, q, c, s, o).err(), Some(ExtError::BadInput), "{q} {c} {s} {o}");
+        }
+    }
+
+    #[test]
+    fn recommend_is_offline_and_capped() {
+        assert_eq!(recommend(&["rs", ".PY", "rs", "unknown"]), vec!["rust", "python"]);
+        let many = ["rs", "go", "py", "ts", "tsx", "js", "java", "kt", "cs", "cpp"];
+        assert_eq!(recommend(&many).len(), 8);
     }
 }

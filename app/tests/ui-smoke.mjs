@@ -396,6 +396,11 @@ exports.activate = async (ctx) => {
           for (const [rel, t] of files) t.split("\n").forEach((l, i) => { if (l.toLowerCase().includes(q)) matches.push({ rel, line: i + 1, preview: l.trim() }); });
           return { matches, truncated: false };
         }
+        case "ext_recommend": return opened ? ["python"] : [];
+        case "ext_browse": if (!args.query && !args.category) throw "that name or search text is not allowed";
+          if (args.offset > 0) return [{ namespace: "smoke", name: "page-two", version: "1.0.0", display_name: "Page Two", description: "second page", downloads: 1 }];
+          if (args.category === "Themes") return Array.from({ length: 20 }, (_, i) => ({ namespace: "smoke", name: `theme-${i}`, version: "1.0.0", display_name: `Theme ${i}`, description: "a theme", downloads: 100 - i }));
+          // falls through to the same rows as a text search
         case "ext_search": return [
           { namespace: "smoke", name: "night-theme", version: "1.0.0", display_name: "Night Theme", description: "<img src=x onerror=window.__xss6=1> a dark theme", downloads: 1234 },
           { namespace: "smoke", name: "runs-code", version: "2.0.0", display_name: "Runs Code", description: "needs a host", downloads: 5 },
@@ -410,6 +415,11 @@ exports.activate = async (ctx) => {
           ext.installed = [...ext.installed.filter((x) => x.id !== e.id), e]; return e;
         }
         case "ext_list": return ext.installed;
+        case "ext_install_local": {
+          if (!args.allowCode) throw "this extension runs code; tick \"I trust this file\" to install it";
+          const l = { id: "local.tool", namespace: "local", name: "tool", version: "0.1.0", display_name: "Local Tool", description: "", kind: "web", enabled: true, installed_at: 3, sha256: "e".repeat(64), verified_publisher: false, folder: "local.tool-0.1.0", local: true };
+          ext.installed = [...ext.installed.filter((x) => x.id !== l.id), l]; return l;
+        }
         case "ade_get": return JSON.parse(JSON.stringify(ade));
         case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
@@ -1273,6 +1283,29 @@ try {
   check("Develop export shows it_/ck_ ids and no approvals (I8e)", /"it_[0-9a-f]{16}"/.test(exp) && /"approvedDigest": null/.test(exp), exp.slice(0, 120));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
+  await page.getByLabel("Search Open VSX").fill("night");
+  await page.getByLabel("Search Open VSX").press("Enter");
+  await page.getByRole("button", { name: "Details of Night Theme" }).click();
+  // HX-8: install from a .vsix file; code needs the second confirmation, and the entry says it is not verified.
+  await page.getByRole("button", { name: "Install from .vsix file…" }).click();
+  await page.getByText(/tick "I trust this file"/).waitFor();
+  check("a code extension from a file is refused without the trust tick (HX-8)", true);
+  await page.getByLabel("I trust this file to run code (web or Node extensions)").check();
+  await page.getByRole("button", { name: "Install from .vsix file…" }).click();
+  await page.getByText("from file, not verified").first().waitFor();
+  check("an extension from a file is listed as not verified (HX-8)", !(await page.getByLabel("I trust this file to run code (web or Node extensions)").isChecked()));
+  // HX-7: category browse with paging, and the offline suggestion for this folder.
+  await page.getByLabel("Category").selectOption("Themes");
+  await page.getByLabel("Sort").selectOption("downloadCount");
+  await page.getByLabel("Search Open VSX").fill("");
+  await page.locator("form").filter({ has: page.getByLabel("Search Open VSX") }).getByRole("button").click();
+  await page.getByRole("button", { name: "Install Theme 19" }).waitFor();
+  await page.getByRole("button", { name: "More results" }).click();
+  await page.getByRole("button", { name: "Install Page Two" }).waitFor();
+  const browseCalls = (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "ext_browse");
+  check("extensions browse by category and sort, with a second page (HX-7)", browseCalls.some((c) => c.args.category === "Themes" && c.args.sort === "downloadCount" && c.args.offset === 20), JSON.stringify(browseCalls.at(-1)?.args));
+  check("the folder's file types suggest searches, offline (HX-7)", (await page.getByLabel("Suggested for this folder").innerText()).includes("python"));
+  await page.getByLabel("Category").selectOption("");
   await page.getByLabel("Search Open VSX").fill("night");
   await page.getByLabel("Search Open VSX").press("Enter");
   await page.getByRole("button", { name: "Details of Night Theme" }).click();

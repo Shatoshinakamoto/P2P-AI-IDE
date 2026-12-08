@@ -184,3 +184,95 @@ pub async fn ade_check_run(
     .await
     .map_err(|_| "internal error".to_string())?
 }
+
+/// Browses Open VSX by text, category and sort, one page at a time (roadmap HX-7). Arguments are allow-listed in the
+/// core (`ext_detail::browse`); only open-vsx.org is contacted.
+#[tauri::command]
+pub async fn ext_browse(query: String, category: String, sort: String, offset: usize) -> Result<Vec<extensions::Summary>, String> {
+    tauri::async_runtime::spawn_blocking(move || ext_detail::browse(&extensions::real_get(), &query, &category, &sort, offset))
+        .await
+        .map_err(|_| "internal error".to_string())?
+        .map_err(|e| e.message())
+}
+
+/// Offline search suggestions for the open folder from the file types in its root and first-level folders
+/// (roadmap HX-7). Reads names only, through the workspace handle (no content, nothing sent).
+#[tauri::command]
+pub fn ext_recommend(state: State<AppState>) -> Result<Vec<&'static str>, String> {
+    let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
+    let Some(ws) = guard.as_ref() else { return Ok(vec![]) };
+    let mut exts: Vec<String> = vec![];
+    let visit = |rel: &str, depth: u8, exts: &mut Vec<String>, dirs: &mut Vec<String>| {
+        if let Ok(l) = ws.list_dir(rel) {
+            for e in l.entries.iter().take(500) {
+                match e.kind {
+                    p2p_ide_core::EntryKind::Dir if depth == 0 && !e.name.starts_with('.') && e.name != "node_modules" && e.name != "target" => dirs.push(e.rel.clone()),
+                    p2p_ide_core::EntryKind::File => {
+                        let low = e.name.to_ascii_lowercase();
+                        let ext = if low == "dockerfile" { "dockerfile".to_string() } else { low.rsplit_once('.').map(|(_, x)| x.to_string()).unwrap_or_default() };
+                        if !ext.is_empty() && exts.len() < 2000 {
+                            exts.push(ext);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    };
+    let mut dirs = vec![];
+    visit("", 0, &mut exts, &mut dirs);
+    for d in dirs.iter().take(50) {
+        visit(d, 1, &mut exts, &mut vec![]);
+    }
+    // Most common types first.
+    let mut counts: std::collections::BTreeMap<String, usize> = Default::default();
+    for e in exts {
+        *counts.entry(e).or_default() += 1;
+    }
+    let mut by: Vec<(String, usize)> = counts.into_iter().collect();
+    by.sort_by(|a, b| b.1.cmp(&a.1));
+    let names: Vec<&str> = by.iter().map(|(e, _)| e.as_str()).collect();
+    Ok(ext_detail::recommend(&names))
+}
+
+/// Installs a `.vsix` the person picks in the OS file dialog (roadmap HX-8). The path never comes from the webview.
+/// `allow_code` is the person's second confirmation that they trust a file whose extension runs code; without it
+/// only declarative extensions (themes, grammars, snippets) install. One install at a time, shared with Open VSX
+/// installs. Audit: fixed words only.
+#[tauri::command]
+pub async fn ext_install_local(app: AppHandle, state: State<'_, AppState>, allow_code: bool) -> Result<Option<extensions::Installed>, String> {
+    use std::io::Read;
+    use std::sync::atomic::Ordering;
+    use tauri_plugin_dialog::DialogExt;
+    let Some(picked) = app.dialog().file().set_title("Install extension from file").add_filter("VS Code extension", &["vsix"]).blocking_pick_file() else {
+        return Ok(None);
+    };
+    let path = picked.into_path().map_err(|_| "that file cannot be read".to_string())?;
+    // SECURITY: one install at a time (CWE-400).
+    if state.ext_busy.swap(true, Ordering::SeqCst) {
+        return Err("another extension is being installed; wait for it to finish".into());
+    }
+    let dir = crate::net::data_dir(&app).map(|d| d.join("extensions"));
+    let r = tauri::async_runtime::spawn_blocking(move || -> Result<extensions::Installed, String> {
+        let dir = dir?;
+        // SECURITY: a regular file of at most 50 MiB, read through a capped reader (CWE-400, CWE-59).
+        let meta = std::fs::symlink_metadata(&path).map_err(|_| "that file cannot be read".to_string())?;
+        if !meta.is_file() || meta.len() > 50 << 20 {
+            return Err("pick a .vsix file of at most 50 MiB".into());
+        }
+        let mut bytes = vec![];
+        std::fs::File::open(&path)
+            .and_then(|f| f.take((50 << 20) + 1).read_to_end(&mut bytes))
+            .map_err(|_| "that file cannot be read".to_string())?;
+        extensions::ExtStore::new(dir).install_local(&bytes, allow_code).map_err(|e| match e {
+            extensions::ExtError::BadInput => "this extension runs code; tick \"I trust this file\" to install it".to_string(),
+            other => other.message(),
+        })
+    })
+    .await
+    .map_err(|_| "internal error".to_string());
+    state.ext_busy.store(false, Ordering::SeqCst);
+    let r = r?;
+    audit("extension", if r.is_ok() { "installed_from_file" } else { "refused_from_file" });
+    r.map(Some)
+}
