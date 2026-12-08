@@ -160,6 +160,19 @@ fn write_file(
     with_ws(&state, |ws| ws.write_text(&rel, &text, base_version.as_deref()))
 }
 
+/// HX-19 "Explain this folder": a local overview of the open folder and a draft prompt for Chat.
+///
+/// Security: names and README text only, capped and fenced as data; secret-like file names are counted, never named;
+/// nothing is sent: the webview puts the draft in the chat box and the person presses Send (core/src/folder_explain.rs).
+#[tauri::command]
+fn folder_explain(state: State<AppState>) -> Result<serde_json::Value, String> {
+    with_ws(&state, |ws| {
+        let o = p2p_ide_core::folder_explain::overview(ws);
+        let prompt = p2p_ide_core::folder_explain::prompt(&o);
+        Ok(serde_json::json!({ "overview": o, "prompt": prompt }))
+    })
+}
+
 /// Plain-text search across the workspace.
 #[tauri::command]
 fn search(state: State<AppState>, query: String) -> Result<SearchResult, String> {
@@ -189,6 +202,7 @@ fn main() {
             read_file,
             write_file,
             search,
+            folder_explain,
             net::gateways_list,
             account::accounts_list,
             account::account_sign_in,

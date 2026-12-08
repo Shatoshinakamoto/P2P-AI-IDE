@@ -18,7 +18,7 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, estimateTokens } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, estimateTokens, folderExplain } from "../ipc.ts";
 import { ContextRing } from "./ContextRing.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
@@ -346,6 +346,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
                 ? "Ask about your code. With Tools on, the assistant can read and search this folder and propose edits; nothing is saved until you review and accept it."
                 : "Ask about your code. With Tools off (or no folder open) the model sees only what you paste here."}
             </p>
+          ) : null}
+          {chat.messages.length === 0 && hasFolder && !draft.trim() ? (
+            <button
+              type="button"
+              className="self-start rounded border border-ide-line px-2 py-1 text-xs hover:bg-ide-hover"
+              // HX-19: puts a draft in the box; nothing is sent until the person presses Send (OWASP LLM06).
+              onClick={() => void folderExplain().then((r) => { setDraft(r.prompt); onNotice(`Draft ready: ${r.overview.files} files looked at. Review it, then Send.`); }).catch((e) => onNotice((e as Error).message ?? String(e)))}
+            >Explain this folder</button>
           ) : null}
           {chat.messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "self-end rounded bg-[#264f78] px-2 py-1 text-white" : m.role === "error" ? "text-xs text-[#f48771]" : m.role === "tool" ? "flex items-center gap-1 font-mono text-xs text-ide-dim" : "text-ide-bright"}>

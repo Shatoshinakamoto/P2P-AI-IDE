@@ -269,6 +269,8 @@ exports.activate = async (ctx) => {
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
         // HX-13: tiny-model reports a 100-token window (so a short chat fills it), others say nothing.
+        case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
+          prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
         case "chat_send": {
           const cb = callbacks.get(args.onEvent.id);
@@ -738,6 +740,12 @@ try {
   await ring.waitFor();
   await page.waitForFunction(() => /of 100 tokens/.test(document.querySelector("[data-testid=context-ring]")?.getAttribute("aria-label") ?? ""));
   const ring0 = await ring.getAttribute("aria-label");
+  // HX-19: "Explain this folder" only fills the draft; nothing is sent until Send.
+  const callsBefore = (await page.evaluate(() => window.__calls)).filter((c) => /^(agent_send|chat_send)$/.test(c.cmd ?? c[0] ?? "")).length;
+  await page.getByRole("button", { name: "Explain this folder" }).click();
+  await page.waitForFunction(() => /Explain this project folder/.test(document.querySelector("textarea[aria-label=Message]")?.value ?? ""));
+  const callsAfter = (await page.evaluate(() => window.__calls)).filter((c) => /^(agent_send|chat_send)$/.test(c.cmd ?? c[0] ?? "")).length;
+  check("HX-19 Explain this folder puts a draft in the box and sends nothing", callsBefore === callsAfter, `${callsBefore} -> ${callsAfter}`);
   await page.getByLabel("Message", { exact: true }).fill("Explain the timeout\nplease");
   await page.waitForFunction((before) => document.querySelector("[data-testid=context-ring]")?.getAttribute("aria-label") !== before, ring0);
   check("HX-13 context ring shows window share and grows with the draft (estimate)", /about 0 of 100 tokens \(0%, estimate\)/.test(ring0 ?? "") &&

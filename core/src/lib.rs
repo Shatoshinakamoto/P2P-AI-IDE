@@ -22,6 +22,7 @@ pub mod electron_host;
 pub mod ext_detail;
 pub mod ext_net;
 pub mod extensions;
+pub mod folder_explain;
 pub mod gateways;
 pub mod gwapi;
 pub mod licence;
