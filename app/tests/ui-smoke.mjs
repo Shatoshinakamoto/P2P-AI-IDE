@@ -327,7 +327,8 @@ exports.activate = async (ctx) => {
           cb({ index: evs.length, end: true });
           pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return [\"<b>fixed</b>\"]\n", created: false });
           pending.set("src/new_util.py", { before: "", after: "x = 1\n", created: true });
-          return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop" };
+          // I8b: a tools turn reports every distinct licence its steps were served under.
+          return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }] };
         }
         case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
@@ -782,6 +783,9 @@ try {
   check("with a folder open and Tools on, the turn runs with tools and carries the model and message", sent?.model === "tiny-model" && sent.messages.at(-1).content.startsWith("Explain the timeout"), JSON.stringify(sent ?? {}).slice(0, 120));
   // ---- Phase I3: tool steps and the review of proposed changes.
   check("tool steps are shown in the chat (name and target only)", /read_file src\/orders\.py/.test(shown) && /failed: read_file \.env/.test(shown), shown.replace(/\s+/g, " ").slice(0, 160));
+  // I8b: the tools turn's licence receipts (two distinct ones here) are shown in the chat footer, as text.
+  await page.getByText("model licences Apache-2.0 · attribution; MIT").waitFor();
+  check("a tools turn shows every distinct served model licence (I8b)", true);
   const changesBox = page.getByRole("list", { name: "Pending changes" });
   await changesBox.getByText("src/orders.py").waitFor();
   check("proposed edits are listed under Changes and not written yet", (await page.evaluate(() => window.__file("src/orders.py"))) === "def orders():\n    return []\n");

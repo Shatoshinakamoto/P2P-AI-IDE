@@ -265,7 +265,15 @@ pub struct TurnEnd {
     /// Files with a pending change after the turn.
     pub pending: usize,
     pub finish_reason: Option<String>,
+    /// I8b / HX-9: the model licences the gateway reported across this turn's steps, distinct, in the order first
+    /// seen, at most [`MAX_TURN_LICENCES`]. A tools turn makes several model calls, and a swarm gateway may serve
+    /// them from different nodes, so the turn keeps every distinct receipt rather than only the last one.
+    /// Display only: the receipts were already allow-listed by `licence::receipt_from`.
+    pub licences: Vec<crate::licence::Receipt>,
 }
+
+/// The most distinct licence receipts one turn keeps (bounded memory and display; CWE-400).
+pub const MAX_TURN_LICENCES: usize = 8;
 
 /// The model seam: sends the messages (with the tool definitions) and streams text to the callback.
 pub type StepFn<'a> =
@@ -611,7 +619,7 @@ pub fn run_turn(
     crate::client::check_messages(history)?;
     let mut msgs: Vec<Value> = vec![json!({"role": "system", "content": system_prompt(runner.is_some())})];
     msgs.extend(history.iter().map(|m| json!({"role": m.role, "content": m.content})));
-    let mut end = TurnEnd { steps: 0, tool_calls: 0, pending: 0, finish_reason: None };
+    let mut end = TurnEnd { steps: 0, tool_calls: 0, pending: 0, finish_reason: None, licences: Vec::new() };
     let mut budget = MAX_TURN_RESULT_BYTES;
     let mut stopped = false;
     while end.steps < MAX_STEPS {
@@ -627,6 +635,12 @@ pub fn run_turn(
             }
         })?;
         end.finish_reason = se.finish_reason;
+        // I8b: keep each distinct receipt once (bounded), so the chat can show what licensed this turn's output.
+        if let Some(r) = se.licence {
+            if !end.licences.contains(&r) && end.licences.len() < MAX_TURN_LICENCES {
+                end.licences.push(r);
+            }
+        }
         let mut calls: Vec<ToolCall> = calls.into_iter().filter(|c| !c.name.is_empty()).collect();
         if calls.is_empty() {
             // Some local models (qwen2.5-coder through Ollama, seen on the PC 2026-11-23) write the call as the whole
@@ -895,6 +909,39 @@ mod tests {
         // The JSON shown while it streamed is taken back before the tool line (PC recheck 2026-11-23).
         let call_len = r#"{"name": "read_file", "arguments": {"path": "src/app.py"}}"#.chars().count();
         assert_eq!(events[1], AgentEvent::Retract { chars: call_len });
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_turn_keeps_distinct_licence_receipts_i8b() {
+        // Three steps: two served under Apache-2.0, one under MIT (e.g. different swarm nodes). The turn keeps each
+        // distinct receipt once, in the order first seen; a step with no receipt adds nothing.
+        let (w, d) = ws();
+        let mut p = Pending::default();
+        let mut n = 0;
+        let rec = |spdx: &str, ob: &[&str]| crate::licence::Receipt {
+            spdx: spdx.into(),
+            obligations: ob.iter().map(|o| o.to_string()).collect(),
+        };
+        let mut step =
+            |_m: &[Value], _on: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+                n += 1;
+                let licence = match n {
+                    1 | 3 => Some(rec("Apache-2.0", &["attribution"])),
+                    2 => Some(rec("MIT", &[])),
+                    _ => None,
+                };
+                let calls = if n < 4 {
+                    vec![ToolCall { id: format!("c{n}"), name: "list_dir".into(), arguments: r#"{"path":"."}"#.into() }]
+                } else {
+                    vec![]
+                };
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence }, calls))
+            };
+        let hist = vec![Msg { role: "user".into(), content: "look".into() }];
+        let end = run_turn(&w, &mut p, &hist, &mut step, None, &mut |_| true).unwrap();
+        assert_eq!(end.steps, 4);
+        assert_eq!(end.licences, vec![rec("Apache-2.0", &["attribution"]), rec("MIT", &[])]);
         let _ = fs::remove_dir_all(d);
     }
 

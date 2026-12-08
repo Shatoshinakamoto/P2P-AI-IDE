@@ -70,6 +70,12 @@ export interface GatewayCheck { latency_ms: number; models: string[] }
 export interface Msg { role: "system" | "user" | "assistant"; content: string }
 /** I8b: the model licence a gateway reported for a served answer (allow-listed SPDX and obligation words). */
 export interface LicenceReceipt { spdx: string; obligations: string[] }
+/** I8b: the label for one or more licence receipts, as plain text (React escapes it). Empty when none was reported. */
+export function licenceText(rs: LicenceReceipt[]): string {
+  if (rs.length === 0) return "";
+  const one = (r: LicenceReceipt) => `${r.spdx}${r.obligations.length ? ` · ${r.obligations.join(", ")}` : ""}`;
+  return `${rs.length === 1 ? "model licence" : "model licences"} ${rs.map(one).join("; ")}`;
+}
 export interface StreamEnd { finish_reason: string | null; chars: number; licence?: LicenceReceipt }
 export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number }
 export interface Chat { id: string; title: string; gateway: string; model: string; created: number; updated: number; messages: ChatMessage[] }
@@ -237,7 +243,7 @@ export type AgentEvent =
   | { kind: "tool"; name: string; target: string; ok: boolean }
   | { kind: "approval"; id: string; summary: string; runner: string }
   | { kind: "run"; id: string; result: RunResult };
-export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null }
+export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; licences?: LicenceReceipt[] }
 /** A file the assistant wants to change, waiting for review. */
 export interface ChangeView { rel: string; created: boolean; added: number; removed: number }
 export interface ChangeText { rel: string; before: string; after: string; created: boolean }

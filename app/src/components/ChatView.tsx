@@ -18,7 +18,7 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, type ModelFit } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, type ModelFit } from "../ipc.ts";
 import { ContextRing } from "./ContextRing.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
@@ -196,7 +196,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     let failed: string | null = null;
     try {
       if (useTools) {
-        await agentSend(model, wire, (e) => {
+        const tend = await agentSend(model, wire, (e) => {
           if (e.kind === "delta") {
             const last = turn[turn.length - 1];
             if (last.role === "assistant") turn[turn.length - 1] = { ...last, content: last.content + e.text, at: now() };
@@ -225,12 +225,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           }
           show();
         }, useRuns, runner, image);
+        // I8b: a tools turn makes several model calls; show every distinct licence the gateway reported for them.
+        setLicenceLabel(licenceText(tend.licences ?? []));
       } else {
         const end = await chatSend(model, wire, (t) => {
           turn[0] = { ...turn[0], content: turn[0].content + t, at: now() };
           show();
         });
-        setLicenceLabel(end.licence ? `model licence ${end.licence.spdx}${end.licence.obligations.length ? ` · ${end.licence.obligations.join(", ")}` : ""}` : "");
+        setLicenceLabel(licenceText(end.licence ? [end.licence] : []));
       }
     } catch (e) {
       failed = (e as Error).message;
