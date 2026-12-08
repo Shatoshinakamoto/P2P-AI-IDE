@@ -3,6 +3,11 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - The agent can use read-only NEXUS tools (HX-17 done)
+### Added
+- Chat bar **NEXUS** toggle (off by default): with Tools on, the agent is offered the local NEXUS Proxy's read-only MCP-NX tools. Every call shows a "NEXUS tool request" card with the tool id and arguments; nothing runs before **Allow tool**. Calls go through NEXUS `POST /nexus/tools/execute`, so NEXUS policy, approvals and guardrail still apply. Page: [features/mcp-nx-tools.md](features/mcp-nx-tools.md).
+- Runs: [core](../HistoryTest/runs/2026-12-08_094022Z_core_7309812/RUN.md) 207 passed, [real proxy](../HistoryTest/runs/2026-12-08_094042Z_mcp-nx-real_7309812/RUN.md) list 3/3 + execute, [UI smoke](../HistoryTest/runs/2026-12-08_094044Z_ui-smoke_7309812/RUN.md) 164 passed, [Tauri check](../HistoryTest/runs/2026-12-08_094040Z_tauri-check_7309812/RUN.md).
+
 ## 2026-12-08 - MCP tools in NEXUS Proxy, read-only list (HX-17)
 ### Added
 - **Network → NEXUS Engine → MCP tools in NEXUS Proxy**: lists the MCP-NX tool catalogue of the local NEXUS Proxy (server, tool, purpose, class, parameter names) with a class filter. Read only; nothing runs. Needs nexus-engine e79c9bb3+ with `NEXUS_MCP_NX=1`. Page: [features/mcp-nx-tools.md](features/mcp-nx-tools.md).

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b0ce8369e76bb1539b3927b3d255258ddad400588f9761b46fb53a6e4f419274",
+   "size": 1691
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "4e5b9d1b1650b4b56891d41f69a6ef8c22aa66b87a5142a062fd118ac00d4e25",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "75bbbf961541473114fe2230e1ecbe98beccc6011ecabb96939ab524e9d4897b",
+   "size": 16674
+  },
+  "results/summary.txt": {
+   "sha256": "7d84258fe50fc4209697ca13caf99bbfe84b8f347b44e99bf22534a652bc4725",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3a45703f9b44918c0c50a7564f05ed34708d4287a8939b451a5658adc319b5a1",
+  "run_id": "2026-12-08_094042Z_mcp-nx-real_7309812"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7309812545bfeb2f65ee992a30c1b699dc1a9652",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:40:44Z",
+  "dirty": true,
+  "duration_s": 28.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_094044Z_ui-smoke_7309812",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke with NEXUS tools approval card (HX-17)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -55,7 +55,10 @@ Development tests, not shipped. Both run as a normal user (no privileges needed)
 - **What it does:** starts the proxy on `127.0.0.1:18435` with a temp `--db-path` so it creates its schema, adds three
   test tool cards with a parameterized SQLite insert, then runs `cargo test --lib real_proxy_listing_hx17`
   (`P2PIDE_REAL_MCP_URL`, `P2PIDE_REAL_MCP_EXPECT`) with `NEXUS_MCP_NX=1` (list), without it (off) and with a random
-  throwaway `NEXUS_MANAGEMENT_TOKEN` (needs NEXUS Desktop).
+  throwaway `NEXUS_MANAGEMENT_TOKEN` (needs NEXUS Desktop). Then, with a fresh database holding a read-only
+  `virtual:memory.recall` card, a read-only `fs:read_file` card and a destructive card, runs
+  `real_proxy_execute_hx17` (`P2PIDE_REAL_MCP_EXEC=1`): only read-only tools are offered, the virtual tool runs
+  through `/nexus/tools/execute`, and the gateway tool is refused (no MCP gateway configured).
 - **Security:** loopback only; the token is made with `secrets.token_hex` and never printed; `mktemp` folder removed;
   no upstream model is contacted; no GPU work.
 - **Output / exit codes:** `PASS`/`FAIL` per case; exit 1 when any case fails or the proxy does not start.

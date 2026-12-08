@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Agent use of NEXUS tools: read-only only, approved per call, no grant fields (HX-17)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-20, CWE-285, CWE-400, CWE-639 addressed; OWASP LLM06 excessive agency)
+- **Severity:** none; new opt-in capability with deny-by-default controls
+- **Affected:** core/src/mcp_tools.rs, core/src/agent.rs, app/src-tauri/src/agent.rs, app/src/components/ChatView.tsx, app/src/ipc.ts
+- **What changed:** an opt-in extra-tools seam lets the agent call the proxy's read-only MCP-NX tools. Write and destructive tools are never offered; the IDE's own tool names can't be shadowed; each call needs the person's Allow (random id, timeout = decline); the execute request carries only tool_name, args and a fixed session id; args, answers and model text are capped.
+- **Why it is secure now:** least agency (OWASP LLM06, NIST AC-6) with human approval per call (NIST AC-3); NEXUS keeps enforcing its own registry, trusted levels and guardrail on the server side.
+- **Verification:** core 207 passed, real nexus-proxy list 3/3 + execute (virtual tool ran, gateway tool refused, destructive not offered), UI smoke 164 passed: [HistoryTest/runs/2026-12-08_094042Z_mcp-nx-real_7309812](../HistoryTest/runs/2026-12-08_094042Z_mcp-nx-real_7309812/RUN.md)
+
 ## 2026-12-08 — MCP-NX tool list is read-only, loopback-only and allow-listed (HX-17)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (CWE-20, CWE-74, CWE-79, CWE-117, CWE-400, CWE-522, CWE-918 addressed)

@@ -126,7 +126,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-14 | Network-training opt-in status (read-only, never enables) | Done (81a0456; features/nexus-node-status.md) |
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
-| HX-17 | MCP-NX tool listing as an optional agent tool source | Partial 2026-12-08: read-only list done (5a1c336) on nexus-engine e79c9bb3 `GET /v1/nexus/mcp/tools`. Open: agent use of MCP-NX tools needs a NEXUS call route with approval (none yet) |
+| HX-17 | MCP-NX tool listing as an optional agent tool source | Done 2026-12-08: read-only list (5a1c336) on nexus-engine e79c9bb3, and agent use of READ-ONLY tools with per-call approval via NEXUS `/nexus/tools/execute` (7309812). Write/destructive tools are not offered by design |
 | HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch. Last refresh 2026-12-08 (run 2026-12-08_092043Z_security-audit_0c6ad12): 0 vulnerabilities, 6 Tauri warnings, picomatch exception removed |
 | HX-19 | Native documenter "explain this folder" action | Done (f510371; features/explain-folder.md) |
 | HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Planned, needs PC |

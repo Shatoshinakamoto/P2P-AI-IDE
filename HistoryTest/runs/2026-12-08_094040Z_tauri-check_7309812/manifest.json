@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0493c8bc4c97f4dd00b48f81d4a7536950f4230cd23c8d1b5661f8c71330a1a8",
+   "size": 1526
+  },
+  "command.txt": {
+   "sha256": "6dff0323d87985a0d87f61ca9a94ccc3fb81ebcbd13659bf9978b42065a622fe",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "c0f031220979330fe711ea60e082089155c7c27ee7881acb878ee46ce0173595",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "1cd2a9f0d8442f241ccff2020f71221c3c9c63e6f5234686bb9bf9074ac64c4f",
+   "size": 138
+  },
+  "results/summary.txt": {
+   "sha256": "34acbbc2357cbecf94f0ee93ffad8c54662642885b25e11933c23f2511012e72",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f7f7c132acd3c94fb06c616f96fc124a6fc7ad10624ecded5fd02c1f1b1c37f0",
+  "run_id": "2026-12-08_094022Z_core_7309812"
+ },
+ "run": {
+  "area": "tauri-check",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7309812545bfeb2f65ee992a30c1b699dc1a9652",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:40:40Z",
+  "dirty": false,
+  "duration_s": 2.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_094040Z_tauri-check_7309812",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Tauri shell cargo check after NEXUS tools wiring (HX-17)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

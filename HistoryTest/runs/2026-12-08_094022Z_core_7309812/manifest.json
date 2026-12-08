@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "eb484517bcceba8a8f964e350cf685377ef8a6a496d30915c68faa1eeca5c0ae",
+   "size": 1516
+  },
+  "command.txt": {
+   "sha256": "3e081600b6528f9477013af52a9a2969b3c417e7d65f163a758d688f8a4e8e07",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "4a4aa3194ccc647e67ee577ab951a559703ba4802b1b81dc8a91ef1c14f1ff71",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "27f58f4f61d16d570db96570215dfed66f176b0f69860690d93f6eb41e00aa85",
+   "size": 15687
+  },
+  "results/summary.txt": {
+   "sha256": "5161301a87424acea143d92c21943c56c888f83f49620a6114274b1d573076e4",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d14cbe41433a8192cf2e712dfcf3f1b974517f62c8707f8fd0131b7e32a39cf9",
+  "run_id": "2026-12-08_093331Z_ui-smoke_5a1c336"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7309812545bfeb2f65ee992a30c1b699dc1a9652",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:40:22Z",
+  "dirty": false,
+  "duration_s": 17.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_094022Z_core_7309812",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core tests with NEXUS tools for the agent (HX-17 part 2)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

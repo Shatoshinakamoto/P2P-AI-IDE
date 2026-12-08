@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c59ba30066553fbe074021b254ab1e4b256893d01af80e0b785f13182894c1a7",
+   "size": 1659
+  },
+  "command.txt": {
+   "sha256": "bfe6eb71739ee9c99b8557bc3c3519c16357563c8401345d1e7046fc3aaa0cc3",
+   "size": 147
+  },
+  "environment.md": {
+   "sha256": "e53e36790b2a4100eb74ed596cbf1cb4df813abfe6c336f3010949a40b0faf78",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "c7ce21ec2aef1bd7c679988012bdc2020288e444156709aa6c50e0bd9f472157",
+   "size": 1285
+  },
+  "results/summary.txt": {
+   "sha256": "68ef05cb2cd3172e29267440dbeb4faef32f3da1c028b7e7561594794d27b742",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eb7bb087f63f0b1609548665d51f10783fc346b6da73412f0484766943500ab6",
+  "run_id": "2026-12-08_094040Z_tauri-check_7309812"
+ },
+ "run": {
+  "area": "mcp-nx-real",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7309812545bfeb2f65ee992a30c1b699dc1a9652",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:40:42Z",
+  "dirty": false,
+  "duration_s": 1.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_094042Z_mcp-nx-real_7309812",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "HX-17 list + agent execute against a real nexus-proxy (nexus-engine e79c9bb3)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
