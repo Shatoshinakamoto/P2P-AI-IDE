@@ -20,7 +20,9 @@ re-implement it.
 | Agent run | IDE chat agent mode, future CLI | `POST /v1/agents/runs` | The gateway |
 | One chat turn | `p2pai chat` today, IDE chat | `POST /v1/chat/completions` | The gateway (no loop) |
 
-`p2pai chat` is a single turn today. A terminal agent loop must use missions or agent runs, not a client-side loop.
+`p2pai chat` is a single turn. A terminal agent loop uses missions: since P2P-AI 8e9c2a05,
+`p2pai mission start|list|get|events [--follow]|dossier|pause|resume|stop` drives the same `/v1/missions` loop as the
+IDE and the VS Code extension (P2P-AI `docs/commands/p2pai.md`), so there is still one loop, on the gateway.
 
 ### 2.2 What every client sends
 
@@ -69,7 +71,7 @@ None (documentation only).
 
 ## 6. Limitations and known risks
 
-- `p2pai` has no mission or agent-run command yet; adding one is P2P-AI work, not IDE work.
+- `p2pai` has mission commands (8e9c2a05) but no agent-run command; the NEXUS CLI follows the same contract.
 - The gateway does not report which engine served an answer, so clients show what they asked for (engine-routing.md).
 
 ## 7. Troubleshooting

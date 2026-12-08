@@ -10,6 +10,12 @@ IDE part of the maintainer's goals G-07 and G-16 (P2P-AI `docs/roadmap/OWNER-GOA
 
 **Default: nothing is sent and nothing changes.** The gateway, not the IDE, decides where a request runs.
 
+**Served engine (HX-12, 2026-12-08):** since P2P-AI 8e9c2a05 the gateway reports `served_model_engine` (engine kind
+only: `ollama`, `nexus-proxy`, `nexus-native`; never a node name) on the last stream chunk, the one with
+`finish_reason`. The IDE chat footer and the VS Code chat view show it as "served by NEXUS Proxy" (a tools turn lists
+each distinct engine its steps used). Code: `core/src/client.rs` (`served_engine_of`, `StreamEnd.served_engine`),
+`core/src/agent.rs` (`TurnEnd.served_engines`), `vscode-extension/src/gateway/client.ts` (`servedEngineOf`).
+
 ## 2. How it works
 
 | Header | Values the IDE accepts (same as the gateway) |
@@ -46,6 +52,7 @@ command `p2pAi.setRouting` and the chat header label. Both clients run the share
 | Oversized values or files | 256-byte route, 8 steps, 32-character tiers; `routing.json` 64 KiB and 256 entries; error bodies read up to 4 KiB | CWE-400, CWE-770 |
 | A gateway's error text is shown or logged (markup, misleading text) | Only an exact match against a fixed table of the gateway's refusal sentences is used, and the IDE shows its own words; any other 400 is status-only | CWE-209, CWE-117, CWE-79 |
 | The IDE silently changes where work runs | Opt-in per gateway; nothing sent by default; the label says it was *asked*, and applies only when the gateway has engine routing on | NIST AC-4, CISA Secure by Design |
+| A gateway names a node or sends markup as the served engine | Only the three engine kinds are accepted; anything else is dropped; shown as React/`textContent` text | CWE-200, CWE-20, CWE-79 |
 | Secrets in the choice | None: the file holds only the two values per gateway id; keys stay in the keychain | CWE-312 |
 
 ## 4. How to use it
@@ -62,8 +69,10 @@ No new dependency: serde / serde_json and ureq in Rust, Node built-ins in the ex
 
 ## 6. Limitations and known risks
 
-- The gateway does not yet report which lane served an answer; the IDE shows the request, not the outcome. When the
-  gateway adds a response field for it, show it read-only from the same module.
+- The served engine is the gateway's own claim from its job record; the IDE cannot check it. The ladder rung (tier)
+  that served is not reported (the gateway reports the engine kind only), and missions show no served engine.
+- Checked against unit tests and the contract in P2P-AI `docs/api/gateway.md`; a live check against a gateway with a
+  real node is on the PC pass list.
 - Tier names are the operator's; the IDE checks only their shape. A wrong name is refused by the gateway and shown as
   "it has no tier with that name".
 - Gateways without engine routing ignore the headers.
@@ -79,4 +88,7 @@ No new dependency: serde / serde_json and ureq in Rust, Node built-ins in the ex
 ## 8. Test evidence
 
 See the I8a runs listed in [../CHANGELOG.md](../CHANGELOG.md) (2026-12-05 entry): core unit and vector tests, the
-app type check, tests and build, and the extension tests.
+app type check, tests and build, and the extension tests. Served engine (HX-12):
+[`2026-12-08_110459Z_core_7c5657f`](../../HistoryTest/runs/2026-12-08_110459Z_core_7c5657f/RUN.md) core 209 passed,
+[`2026-12-08_110523Z_ui-smoke_7c5657f`](../../HistoryTest/runs/2026-12-08_110523Z_ui-smoke_7c5657f/RUN.md) UI smoke 166 passed,
+[`2026-12-08_110552Z_vscode-extension_7c5657f`](../../HistoryTest/runs/2026-12-08_110552Z_vscode-extension_7c5657f/RUN.md) extension 64 passed.

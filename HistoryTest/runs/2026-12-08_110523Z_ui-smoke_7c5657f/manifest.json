@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8279a707a95f05393ed7f9c460207bdf902c05042161d14e431b6091ceda1bad",
+   "size": 1607
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "ca26b7436055c85339fb8cd11d7225bacdc7f5267c034aa837d35eb9d8ab0e41",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "2942743f2d94c71e246be4213652b5c4480b3f1e0d560581f8ffcdd6ef67e3bf",
+   "size": 16786
+  },
+  "results/summary.txt": {
+   "sha256": "c3f9a7eebd6c5d88106c7a441620ca7cc658ad1a5dfe8678bf8e26c5d1a2ecdb",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ece0e424c6201f31c660d22f62198be1680a5e349cd2653e7b57cd97892d646",
+  "run_id": "2026-12-08_110459Z_core_7c5657f"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7c5657fa7b872ae0e8ac7aac5b3f1de197ae7ab0",
+  "count_unit": "",
+  "date_utc": "2026-12-08T11:05:23Z",
+  "dirty": true,
+  "duration_s": 28.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_110523Z_ui-smoke_7c5657f",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke with served-engine label (HX-12)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

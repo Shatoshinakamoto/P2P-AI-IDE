@@ -1,0 +1,11 @@
+id: 2026-12-08_110552Z_vscode-extension_7c5657f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 64
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 1.0
+commit: 7c5657fa7b872ae0e8ac7aac5b3f1de197ae7ab0
+machine: cloud

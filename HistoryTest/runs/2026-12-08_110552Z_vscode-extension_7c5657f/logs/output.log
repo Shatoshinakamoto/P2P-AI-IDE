@@ -1,0 +1,398 @@
+
+> p2p-ai@0.4.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: address and gateway id rules match the IDE core
+ok 1 - address and gateway id rules match the IDE core
+  ---
+  duration_ms: 2.627944
+  type: 'test'
+  ...
+# Subtest: sign-in link: our client, S256, loopback return, URL-safe
+ok 2 - sign-in link: our client, S256, loopback return, URL-safe
+  ---
+  duration_ms: 0.930593
+  type: 'test'
+  ...
+# Subtest: callback: state, iss, path, method and repeated parameters
+ok 3 - callback: state, iss, path, method and repeated parameters
+  ---
+  duration_ms: 1.454895
+  type: 'test'
+  ...
+# Subtest: token errors map to fixed messages
+ok 4 - token errors map to fixed messages
+  ---
+  duration_ms: 0.289371
+  type: 'test'
+  ...
+# Subtest: sign in, token cache and rotation, sign out
+ok 5 - sign in, token cache and rotation, sign out
+  ---
+  duration_ms: 60.100935
+  type: 'test'
+  ...
+# Subtest: one-time password: no gateway token until changed; short one refused before sending
+ok 6 - one-time password: no gateway token until changed; short one refused before sending
+  ---
+  duration_ms: 34.634244
+  type: 'test'
+  ...
+# Subtest: a token for another audience is refused; a dead session forgets the token
+ok 7 - a token for another audience is refused; a dead session forgets the token
+  ---
+  duration_ms: 17.758761
+  type: 'test'
+  ...
+# Subtest: sign-in: cancel stops the wait; a browser that cannot open fails; wrong requests do not finish it
+ok 8 - sign-in: cancel stops the wait; a browser that cannot open fails; wrong requests do not finish it
+  ---
+  duration_ms: 55.264965
+  type: 'test'
+  ...
+# Subtest: an edited state file cannot point a secret at another home
+ok 9 - an edited state file cannot point a secret at another home
+  ---
+  duration_ms: 0.65158
+  type: 'test'
+  ...
+# Subtest: shared: tool definitions and system prompt
+ok 10 - shared: tool definitions and system prompt
+  ---
+  duration_ms: 1.421313
+  type: 'test'
+  ...
+# Subtest: shared: path rules
+ok 11 - shared: path rules
+  ---
+  duration_ms: 0.355755
+  type: 'test'
+  ...
+# Subtest: shared: deny list and path normalising
+ok 12 - shared: deny list and path normalising
+  ---
+  duration_ms: 0.316518
+  type: 'test'
+  ...
+# Subtest: shared: edits, line ranges and line counts
+ok 13 - shared: edits, line ranges and line counts
+  ---
+  duration_ms: 20.27719
+  type: 'test'
+  ...
+# Subtest: shared: argument checks
+ok 14 - shared: argument checks
+  ---
+  duration_ms: 0.788826
+  type: 'test'
+  ...
+# Subtest: workspace refuses links, drive roots and escapes
+ok 15 - workspace refuses links, drive roots and escapes
+  ---
+  duration_ms: 15.691561
+  type: 'test'
+  ...
+# Subtest: workspace caps, binary files and the lost-update check
+ok 16 - workspace caps, binary files and the lost-update check
+  ---
+  duration_ms: 7.930333
+  type: 'test'
+  ...
+# Subtest: edits stay pending until accepted; secrets stay hidden
+ok 17 - edits stay pending until accepted; secrets stay hidden
+  ---
+  duration_ms: 2.709895
+  type: 'test'
+  ...
+# Subtest: a turn runs tools, keeps budgets and stops
+ok 18 - a turn runs tools, keeps budgets and stops
+  ---
+  duration_ms: 3.540465
+  type: 'test'
+  ...
+# Subtest: a turn caps tool results at 1 MiB in total
+ok 19 - a turn caps tool results at 1 MiB in total
+  ---
+  duration_ms: 11.982931
+  type: 'test'
+  ...
+# Subtest: streamed tool calls are assembled by index with caps
+ok 20 - streamed tool calls are assembled by index with caps
+  ---
+  duration_ms: 1.503904
+  type: 'test'
+  ...
+# Subtest: I8b: a turn collects each step's licence receipt once
+ok 21 - I8b: a turn collects each step's licence receipt once
+  ---
+  duration_ms: 0.926955
+  type: 'test'
+  ...
+# Subtest: models: key only in Authorization, sorted ids
+ok 22 - models: key only in Authorization, sorted ids
+  ---
+  duration_ms: 18.64192
+  type: 'test'
+  ...
+# Subtest: chat streams text and sends only checked fields
+ok 23 - chat streams text and sends only checked fields
+  ---
+  duration_ms: 6.223046
+  type: 'test'
+  ...
+# Subtest: stop aborts a turn
+ok 24 - stop aborts a turn
+  ---
+  duration_ms: 7.24003
+  type: 'test'
+  ...
+# Subtest: a redirect is not followed and the key goes nowhere else
+ok 25 - a redirect is not followed and the key goes nowhere else
+  ---
+  duration_ms: 3.259334
+  type: 'test'
+  ...
+# Subtest: status codes map to fixed errors without the key or address
+ok 26 - status codes map to fixed errors without the key or address
+  ---
+  duration_ms: 7.756152
+  type: 'test'
+  ...
+# Subtest: caps: a huge model list and an endless stream are cut off
+ok 27 - caps: a huge model list and an endless stream are cut off
+  ---
+  duration_ms: 102.413075
+  type: 'test'
+  ...
+# Subtest: bad inputs are refused before any request
+ok 28 - bad inputs are refused before any request
+  ---
+  duration_ms: 0.637032
+  type: 'test'
+  ...
+# Subtest: an unreachable gateway is a fixed connect error
+ok 29 - an unreachable gateway is a fixed connect error
+  ---
+  duration_ms: 3.484278
+  type: 'test'
+  ...
+# Subtest: webview messages are allow-listed and capped
+ok 30 - webview messages are allow-listed and capped
+  ---
+  duration_ms: 1.421282
+  type: 'test'
+  ...
+# Subtest: I8a: routing headers only when chosen; a routing refusal is a fixed message
+ok 31 - I8a: routing headers only when chosen; a routing refusal is a fixed message
+  ---
+  duration_ms: 5.161453
+  type: 'test'
+  ...
+# Subtest: moves the old globalState values once, then reads and writes the file
+ok 32 - moves the old globalState values once, then reads and writes the file
+  ---
+  duration_ms: 7.22619
+  type: 'test'
+  ...
+# Subtest: broken, oversized or hostile files read as empty
+ok 33 - broken, oversized or hostile files read as empty
+  ---
+  duration_ms: 6.752855
+  type: 'test'
+  ...
+# Subtest: licence refusals map codes to fixed text only
+ok 34 - licence refusals map codes to fixed text only
+  ---
+  duration_ms: 0.832636
+  type: 'test'
+  ...
+# Subtest: licence receipts are allow-listed
+ok 35 - licence receipts are allow-listed
+  ---
+  duration_ms: 0.968992
+  type: 'test'
+  ...
+# Subtest: I8b: chat answers carry the receipt headers; bad values are dropped
+ok 36 - I8b: chat answers carry the receipt headers; bad values are dropped
+  ---
+  duration_ms: 64.908707
+  type: 'test'
+  ...
+# Subtest: I8b: a turn keeps distinct receipts in order, at most 8, and labels them
+ok 37 - I8b: a turn keeps distinct receipts in order, at most 8, and labels them
+  ---
+  duration_ms: 0.347412
+  type: 'test'
+  ...
+# Subtest: HX-12: the served engine comes from the last chunk and is allow-listed
+ok 38 - HX-12: the served engine comes from the last chunk and is allow-listed
+  ---
+  duration_ms: 6.260086
+  type: 'test'
+  ...
+# Subtest: tool lanes
+ok 39 - tool lanes
+  ---
+  duration_ms: 1.414228
+  type: 'test'
+  ...
+# Subtest: plans and per-mission confirmation
+ok 40 - plans and per-mission confirmation
+  ---
+  duration_ms: 0.213845
+  type: 'test'
+  ...
+# Subtest: run plans
+ok 41 - run plans
+  ---
+  duration_ms: 0.50699
+  type: 'test'
+  ...
+# Subtest: events resume after the cursor
+ok 42 - events resume after the cursor
+  ---
+  duration_ms: 0.187993
+  type: 'test'
+  ...
+# Subtest: safe text
+ok 43 - safe text
+  ---
+  duration_ms: 0.095095
+  type: 'test'
+  ...
+# Subtest: shared: path grammar, ids, encoding and upload names
+ok 44 - shared: path grammar, ids, encoding and upload names
+  ---
+  duration_ms: 2.074576
+  type: 'test'
+  ...
+# Subtest: shared: gateway error codes
+ok 45 - shared: gateway error codes
+  ---
+  duration_ms: 0.957253
+  type: 'test'
+  ...
+# Subtest: shared: push and pull plans
+ok 46 - shared: push and pull plans
+  ---
+  duration_ms: 0.985553
+  type: 'test'
+  ...
+# Subtest: shared: view shapes
+ok 47 - shared: view shapes
+  ---
+  duration_ms: 0.866124
+  type: 'test'
+  ...
+# Subtest: shared: acceptance checks
+ok 48 - shared: acceptance checks
+  ---
+  duration_ms: 0.387322
+  type: 'test'
+  ...
+# Subtest: push sends changes, keeps secrets home and commits with the base version
+ok 49 - push sends changes, keeps secrets home and commits with the base version
+  ---
+  duration_ms: 228.465837
+  type: 'test'
+  ...
+# Subtest: pull brings changes back for review only, checking digests
+ok 50 - pull brings changes back for review only, checking digests
+  ---
+  duration_ms: 4.527122
+  type: 'test'
+  ...
+# Subtest: client: JSON calls, multipart upload and download against a fake gateway
+ok 51 - client: JSON calls, multipart upload and download against a fake gateway
+  ---
+  duration_ms: 28.140734
+  type: 'test'
+  ...
+# Subtest: nexusUrlForPort and isNexusLoopbackUrl allow canonical loopback unprivileged ports only
+ok 52 - nexusUrlForPort and isNexusLoopbackUrl allow canonical loopback unprivileged ports only
+  ---
+  duration_ms: 0.961009
+  type: 'test'
+  ...
+# Subtest: discoverNexusEndpoints reads studio-settings.json and refuses symlinks
+ok 53 - discoverNexusEndpoints reads studio-settings.json and refuses symlinks
+  ---
+  duration_ms: 188.879619
+  type: 'test'
+  ...
+# Subtest: probeNexusEndpoint verifies service identity and cleans telemetry
+ok 54 - probeNexusEndpoint verifies service identity and cleans telemetry
+  ---
+  duration_ms: 18.026408
+  type: 'test'
+  ...
+# Subtest: GatewayClient keyless mode works solely for nexus loopback URLs and sends no Authorization
+ok 55 - GatewayClient keyless mode works solely for nexus loopback URLs and sends no Authorization
+  ---
+  duration_ms: 5.359295
+  type: 'test'
+  ...
+# Subtest: engine policies
+ok 56 - engine policies
+  ---
+  duration_ms: 1.012204
+  type: 'test'
+  ...
+# Subtest: chat routes
+ok 57 - chat routes
+  ---
+  duration_ms: 0.526656
+  type: 'test'
+  ...
+# Subtest: headers and labels
+ok 58 - headers and labels
+  ---
+  duration_ms: 0.953031
+  type: 'test'
+  ...
+# Subtest: refusals map to fixed text only
+ok 59 - refusals map to fixed text only
+  ---
+  duration_ms: 0.283933
+  type: 'test'
+  ...
+# Subtest: a pinned CA is trusted; no pin or another CA is refused
+ok 60 - a pinned CA is trusted; no pin or another CA is refused
+  ---
+  duration_ms: 150.821951
+  type: 'test'
+  ...
+# Subtest: SSE lines
+ok 61 - SSE lines
+  ---
+  duration_ms: 1.779366
+  type: 'test'
+  ...
+# Subtest: model lists and ids
+ok 62 - model lists and ids
+  ---
+  duration_ms: 0.319471
+  type: 'test'
+  ...
+# Subtest: HTTP status
+ok 63 - HTTP status
+  ---
+  duration_ms: 0.245307
+  type: 'test'
+  ...
+# Subtest: URLs, names and keys
+ok 64 - URLs, names and keys
+  ---
+  duration_ms: 0.51738
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 886.084149

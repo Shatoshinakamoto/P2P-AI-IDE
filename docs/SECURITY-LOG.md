@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Served engine label is allow-listed text (HX-12)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-20, CWE-79, CWE-200 addressed)
+- **Severity:** none; display-only
+- **Affected:** core/src/client.rs, core/src/agent.rs, app/src/components/ChatView.tsx, vscode-extension/src/gateway/client.ts, vscode-extension/src/chatView.ts
+- **What changed:** `served_model_engine` is read only from the last stream chunk and kept only when it is `ollama`, `nexus-proxy` or `nexus-native`; anything else (a node name, markup) is dropped; shown as text.
+- **Why it is secure now:** no node identity can reach the screen through this field (CWE-200), and the value cannot become markup (CWE-79).
+- **Verification:** core 209 passed, UI smoke 166 passed, extension 64 passed: [HistoryTest/runs/2026-12-08_110459Z_core_7c5657f](../HistoryTest/runs/2026-12-08_110459Z_core_7c5657f/RUN.md)
+
 ## 2026-12-08 — Agent use of NEXUS tools: read-only only, approved per call, no grant fields (HX-17)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (CWE-20, CWE-285, CWE-400, CWE-639 addressed; OWASP LLM06 excessive agency)

@@ -3,6 +3,13 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Which engine served each answer (HX-12 / I8a done); G-19 done
+### Added
+- The chat footer (app) and the VS Code chat view show "served by NEXUS Proxy" / "Ollama" / "NEXUS Runtime (native)" from the gateway's `served_model_engine` (P2P-AI 8e9c2a05); a tools turn lists each distinct engine. Engine kinds only, allow-listed. Page: [features/engine-routing.md](features/engine-routing.md).
+### Changed
+- Owner goals G-07, G-16 (I8a) and G-19 (I8f, `p2pai mission` in P2P-AI 8e9c2a05) are Done.
+- Runs: [core](../HistoryTest/runs/2026-12-08_110459Z_core_7c5657f/RUN.md) 209 passed, [UI smoke](../HistoryTest/runs/2026-12-08_110523Z_ui-smoke_7c5657f/RUN.md) 166 passed, [extension](../HistoryTest/runs/2026-12-08_110552Z_vscode-extension_7c5657f/RUN.md) 64 passed.
+
 ## 2026-12-08 - G-20 done: the private studio imports the IDE export
 ### Changed
 - Owner goal G-20 is Done: P2P-AI-Private Boards can import the IDE's "Share with NEXUS Develop" file with the same `it_` ids (private main f8fed64; tests archived in that repo, HistoryTest/runs/2026-12-08_105210Z_web-boards_f8fed64). [develop-parity-contract.md](features/develop-parity-contract.md) updated.

@@ -252,3 +252,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_094040Z_tauri-check_7309812,2026-12-08T09:40:40Z,tauri-check,7309812,,cloud container,pass,,,,Tauri shell cargo check after NEXUS tools wiring (HX-17)
 2026-12-08_094042Z_mcp-nx-real_7309812,2026-12-08T09:40:42Z,mcp-nx-real,7309812,,cloud container,pass,,,,HX-17 list + agent execute against a real nexus-proxy (nexus-engine e79c9bb3)
 2026-12-08_094044Z_ui-smoke_7309812,2026-12-08T09:40:44Z,ui-smoke,7309812,,cloud container,pass,,,,UI smoke with NEXUS tools approval card (HX-17)
+2026-12-08_110459Z_core_7c5657f,2026-12-08T11:04:59Z,core,7c5657f,,cloud container,pass,,,,core tests with served engine (HX-12)
+2026-12-08_110523Z_ui-smoke_7c5657f,2026-12-08T11:05:23Z,ui-smoke,7c5657f,,cloud container,pass,,,,UI smoke with served-engine label (HX-12)
+2026-12-08_110552Z_vscode-extension_7c5657f,2026-12-08T11:05:52Z,vscode-extension,7c5657f,,cloud container,pass,64,0,0,Extension tests with served engine (HX-12)

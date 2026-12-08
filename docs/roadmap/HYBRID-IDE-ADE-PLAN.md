@@ -121,7 +121,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Done 2026-12-08: refusals + receipts + project accepted set (cb21eb9); agent-turn and extension receipts (cded9fb, f9e9394) |
 | HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Done 2026-12-08 (gateway, local sandbox or container) |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Done 2026-12-08 |
-| HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |
+| HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Done 2026-12-08 (7c5657f): `served_model_engine` from P2P-AI 8e9c2a05 shown in the app and the VS Code extension |
 | HX-13 | Context ring and fit prediction from the NEXUS runtime | Done: ring (3c76ad8) + fit verdict from NEXUS `GET /v1/nexus/fit` (5b7ef6d, real runtime check); features/context-ring.md |
 | HX-14 | Network-training opt-in status (read-only, never enables) | Done (81a0456; features/nexus-node-status.md) |
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
@@ -156,8 +156,9 @@ because no dependency changed).
 6. HX-16 in the desktop window: Export/Import through the OS dialogs, and a share code made on one computer and opened
    on a second one through a gateway with `GATEWAY_SETTINGS_SHARES=keys` (cloud only tested `open` and `off`).
 7. HX-13 ring against a real P2P-AI gateway `/api/show`; HX-19 Explain this folder with a real model.
-8. HX-17 in the desktop window with NEXUS Proxy started by NEXUS Desktop (`NEXUS_MCP_NX=1`, real MCP servers).
-9. No GPU work is involved in any HX task.
+8. HX-12 against a P2P-AI gateway with real Ollama and NEXUS nodes: the footer names the engine that served.
+9. HX-17 in the desktop window with NEXUS Proxy started by NEXUS Desktop (`NEXUS_MCP_NX=1`, real MCP servers).
+10. No GPU work is involved in any HX task.
 
 ## 9. Test evidence
 
