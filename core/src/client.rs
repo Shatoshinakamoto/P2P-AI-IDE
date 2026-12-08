@@ -350,6 +350,36 @@ impl Client {
         Ok((parse_models(&body)?, ms))
     }
 
+    /// HX-13: NEXUS Runtime fit prediction for `model` at `ctx` (`GET /v1/nexus/fit`), only for a local NEXUS
+    /// Engine gateway. None when the gateway is not NEXUS, the route is off (404) or the answer is not understood.
+    ///
+    /// Security: loopback NEXUS URLs only (no request elsewhere, CWE-918); model name checked and percent-encoded
+    /// (CWE-74); answer capped at 64 KiB and allow-listed (`context::parse_fit`); display only.
+    pub fn nexus_fit(&self, model: &str, ctx: Option<u64>) -> Result<Option<crate::context::Fit>, NetError> {
+        if !crate::nexus::is_engine_url(&self.base) {
+            return Ok(None);
+        }
+        check_model(model)?;
+        let enc: String = model
+            .bytes()
+            .map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+            .collect();
+        let mut url = format!("{}/v1/nexus/fit?model={enc}", self.base);
+        if let Some(c) = ctx.filter(|c| (1..=crate::context::MAX_FIT_CTX).contains(c)) {
+            url.push_str(&format!("&ctx={c}"));
+        }
+        let resp = self.short.get(url).header("Accept", "application/json").call().map_err(map_ureq)?;
+        if !(200..300).contains(&resp.status().as_u16()) {
+            return Ok(None);
+        }
+        let mut buf = Vec::new();
+        resp.into_body().into_reader().take(64 * 1024 + 1).read_to_end(&mut buf).map_err(|_| NetError::BadAnswer)?;
+        if buf.len() > 64 * 1024 {
+            return Ok(None);
+        }
+        Ok(serde_json::from_slice::<serde_json::Value>(&buf).ok().as_ref().and_then(crate::context::parse_fit))
+    }
+
     /// HX-16: stores an encrypted settings envelope on this gateway's settings-share relay (P2P-AI
     /// `PUT /v1/settings-shares/{id}`). Only the lookup id, ciphertext and the revoke token's hash are sent.
     ///
@@ -816,6 +846,38 @@ mod tests {
         assert_eq!(c.context_window("tiny").unwrap_err(), NetError::Auth);
         h.join().unwrap();
         assert!(c.context_window("bad model\n").is_err());
+    }
+
+    #[test]
+    fn nexus_fit_only_for_local_nexus_hx13() {
+        // gw() URLs are loopback http, so the fake is asked; check encoding and parsing.
+        let body = r#"{"model":"a","basis":"file-size","fit":{"verdict":"fits","ram_needed_bytes":1,"ram_available_bytes":9,"ctx":4096}}"#;
+        let (url, h) = fake("200 OK", body.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        let f = c.nexus_fit("qwen2.5:0.5b/q4", Some(4096)).unwrap().unwrap();
+        let req = h.join().unwrap();
+        assert!(req.starts_with("GET /v1/nexus/fit?model=qwen2.5%3A0.5b%2Fq4&ctx=4096 "), "{req}");
+        assert_eq!(f.verdict, "fits");
+        // A gateway that is not a loopback NEXUS URL is never asked.
+        let mut remote = gw(&url);
+        remote.url = "https://gw.example.org".into();
+        let c = Client::new(&remote, Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.nexus_fit("qwen", None).unwrap(), None);
+    }
+
+    /// Real NEXUS Runtime (nexus-engine cfc4d35e+): `P2PIDE_REAL_FIT_URL=http://127.0.0.1:<port>` and
+    /// `P2PIDE_REAL_FIT_MODEL=<name from /v1/models>`, runtime started with `NEXUS_FIT_ROUTE=1`. Skipped otherwise.
+    #[test]
+    fn real_nexus_fit_hx13() {
+        let (Ok(url), Ok(model)) = (std::env::var("P2PIDE_REAL_FIT_URL"), std::env::var("P2PIDE_REAL_FIT_MODEL")) else { return };
+        let mut g = gw(&url);
+        g.kind = crate::gateways::Kind::Nexus;
+        let c = Client::new(&g, None).unwrap();
+        let f = c.nexus_fit(&model, Some(4096)).unwrap().expect("fit answer");
+        assert!(matches!(f.verdict.as_str(), "fits" | "tight" | "wont-fit") && f.ctx == 4096 && f.ram_available_bytes > 0);
+        println!("PASS real runtime fit: {} needs {} of {} bytes, basis {}", f.verdict, f.ram_needed_bytes, f.ram_available_bytes, f.basis);
+        assert_eq!(c.nexus_fit("not-a-listed-model", None).unwrap(), None);
+        println!("PASS unlisted model -> no fit shown (404)");
     }
 
     #[test]

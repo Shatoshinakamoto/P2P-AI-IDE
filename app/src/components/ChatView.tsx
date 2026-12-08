@@ -18,7 +18,7 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, estimateTokens, folderExplain } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, type ModelFit } from "../ipc.ts";
 import { ContextRing } from "./ContextRing.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
@@ -78,6 +78,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [licenceLabel, setLicenceLabel] = useState("");
   // HX-13: the model's context window (null = the gateway does not say) for the context ring.
   const [ctxWindow, setCtxWindow] = useState<number | null>(null);
+  // HX-13: NEXUS fit prediction (null unless the active gateway is a local NEXUS Runtime with the fit route on).
+  const [fit, setFit] = useState<ModelFit | null>(null);
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -154,7 +156,11 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   useEffect(() => {
     let live = true;
     setCtxWindow(null);
-    if (model) void chatContextWindow(model).then((w) => { if (live) setCtxWindow(w); }).catch(() => undefined);
+    setFit(null);
+    if (model) {
+      void chatContextWindow(model).then((w) => { if (live) setCtxWindow(w); }).catch(() => undefined);
+      void chatFit(model, null).then((f) => { if (live) setFit(f); }).catch(() => undefined);
+    }
     return () => { live = false; };
   }, [model, gateway?.id]);
 
@@ -293,6 +299,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           <ContextRing
             used={estimateTokens([...chat.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => m.content), ...(draft.trim() ? [draft] : [])])}
             window={ctxWindow}
+            fit={fit}
           />
         ) : null}
         <button

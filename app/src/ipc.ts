@@ -180,6 +180,9 @@ export interface FolderExplain {
 export const folderExplain = () => call<FolderExplain>("folder_explain");
 /** HX-13: the model's context window on the active gateway, or null when the gateway does not say. */
 export const chatContextWindow = (model: string) => call<number | null>("chat_context_window", { model });
+/** HX-13: NEXUS Runtime fit prediction (null unless the active gateway is a local NEXUS Engine with the fit route on). */
+export interface ModelFit { verdict: "fits" | "tight" | "wont-fit"; ram_needed_bytes: number; ram_available_bytes: number; ctx: number; basis: string }
+export const chatFit = (model: string, ctx: number | null) => call<ModelFit | null>("chat_fit", { model, ctx });
 /** HX-13: about 4 characters per token plus 4 per message (same rule as core/src/context.rs `estimate`). */
 export function estimateTokens(texts: string[]): number {
   return texts.reduce((acc, t) => acc + Math.ceil([...t].length / 4) + 4, 0);

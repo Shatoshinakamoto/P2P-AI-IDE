@@ -15,6 +15,7 @@
 //!   - The body is capped by the caller ([`MAX_SHOW_BYTES`]) before parsing (CWE-400).
 //!
 //! Dependencies: `serde_json` (already pinned).
+use serde::Serialize;
 use serde_json::Value;
 
 /// Largest answer read from `/api/show` (CWE-400). Ollama answers include the license text, so allow some room.
@@ -62,6 +63,44 @@ pub fn parse_show(body: &[u8]) -> Option<u64> {
         .max()
 }
 
+/// HX-13 fit prediction from NEXUS Runtime `GET /v1/nexus/fit` (nexus-engine cfc4d35e, `NEXUS_FIT_ROUTE=1`).
+/// A prediction, not a measurement: Need = resident x1.10 + KV at ctx + 256 MiB vs RAM available now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Fit {
+    /// "fits", "tight" or "wont-fit".
+    pub verdict: String,
+    pub ram_needed_bytes: u64,
+    pub ram_available_bytes: u64,
+    pub ctx: u64,
+    /// "gguf-header" or "file-size" (how the size was found).
+    pub basis: String,
+}
+
+/// Parses the fit answer. None for any other shape (untrusted; allow-listed words and plain numbers only).
+pub fn parse_fit(v: &Value) -> Option<Fit> {
+    let f = v.get("fit")?;
+    let verdict = f.get("verdict")?.as_str()?;
+    if !matches!(verdict, "fits" | "tight" | "wont-fit") {
+        return None;
+    }
+    let basis = match v.get("basis").and_then(Value::as_str) {
+        Some(b @ ("gguf-header" | "file-size")) => b,
+        _ => "unknown",
+    };
+    // SECURITY: numbers only, bounded (1 EiB) so a hostile answer cannot overflow display math (CWE-190).
+    let n = |k: &str| f.get(k).and_then(Value::as_u64).filter(|x| *x < 1 << 60);
+    Some(Fit {
+        verdict: verdict.to_string(),
+        ram_needed_bytes: n("ram_needed_bytes")?,
+        ram_available_bytes: n("ram_available_bytes")?,
+        ctx: n("ctx").filter(|c| (1..=MAX_FIT_CTX).contains(c))?,
+        basis: basis.to_string(),
+    })
+}
+
+/// Largest ctx the NEXUS fit route accepts.
+pub const MAX_FIT_CTX: u64 = 1_048_576;
+
 /// Rough token estimate for a conversation: about 4 characters per token plus 4 tokens per message for the chat
 /// template. Labelled "about" in the UI; never used to cut anything. Saturating so huge inputs cannot overflow.
 pub fn estimate<'a>(texts: impl IntoIterator<Item = &'a str>) -> u64 {
@@ -91,6 +130,24 @@ mod tests {
         assert_eq!(parse_show(b"not json"), None);
         let big = vec![b' '; (MAX_SHOW_BYTES + 1) as usize];
         assert_eq!(parse_show(&big), None);
+    }
+
+    #[test]
+    fn fit_answer_is_allow_listed() {
+        let v = json!({"model": "qwen", "source": "gguf", "basis": "gguf-header", "facts": null,
+            "fit": {"verdict": "tight", "ram_needed_bytes": 900, "ram_available_bytes": 1000, "resident_bytes": 500,
+            "kv_bytes_at_ctx": 100, "ctx": 4096}});
+        let f = parse_fit(&v).unwrap();
+        assert_eq!((f.verdict.as_str(), f.ctx, f.basis.as_str()), ("tight", 4096, "gguf-header"));
+        let mut bad = v.clone();
+        bad["fit"]["verdict"] = json!("<b>fits</b>");
+        assert!(parse_fit(&bad).is_none());
+        let mut bad = v.clone();
+        bad["fit"]["ctx"] = json!(0);
+        assert!(parse_fit(&bad).is_none());
+        let mut odd = v.clone();
+        odd["basis"] = json!("rm -rf");
+        assert_eq!(parse_fit(&odd).unwrap().basis, "unknown");
     }
 
     #[test]

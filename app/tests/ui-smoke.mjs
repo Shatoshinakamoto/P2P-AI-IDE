@@ -287,6 +287,7 @@ exports.activate = async (ctx) => {
           registry: [{ id: "apache-2.0", spdx: "Apache-2.0", flags: ["permissive", "attribution"] }] };
         case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
           prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
+        case "chat_fit": return args.model === "tiny-model" ? { verdict: "tight", ram_needed_bytes: 6 * 1024 ** 3, ram_available_bytes: 8 * 1024 ** 3, ctx: 4096, basis: "gguf-header" } : null;
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
         case "chat_send": {
           const cb = callbacks.get(args.onEvent.id);
@@ -756,6 +757,9 @@ try {
   await ring.waitFor();
   await page.waitForFunction(() => /of 100 tokens/.test(document.querySelector("[data-testid=context-ring]")?.getAttribute("aria-label") ?? ""));
   const ring0 = await ring.getAttribute("aria-label");
+  const fitLabel = await page.getByTestId("model-fit").getAttribute("aria-label");
+  check("HX-13 fit prediction shows a fixed verdict word with sizes, marked as a prediction",
+    fitLabel === "Memory: tight on this computer (needs about 6.0 GiB of 8.0 GiB free at 4.1k tokens; prediction)", fitLabel ?? "");
   // HX-19: "Explain this folder" only fills the draft; nothing is sent until Send.
   const callsBefore = (await page.evaluate(() => window.__calls)).filter((c) => /^(agent_send|chat_send)$/.test(c.cmd ?? c[0] ?? "")).length;
   await page.getByRole("button", { name: "Explain this folder" }).click();
