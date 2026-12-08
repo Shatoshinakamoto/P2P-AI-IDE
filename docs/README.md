@@ -13,6 +13,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/develop-parity-contract.md](features/develop-parity-contract.md) | I8e: how Agent workspace records map onto NEXUS Develop records and ids; approvals never travel |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
+| [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |

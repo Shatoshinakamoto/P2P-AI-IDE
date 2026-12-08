@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "311e1f792187bfd62941054c826cbe01f16cb9d78776644d6947c37a2081f752",
+   "size": 1510
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "3b5929c2334640953dc35fd5638ba9b463d3e6b66a8e3762d27db06cb880cdf9",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "d235fb98fc8aeb9c11c62efee83889b73a8004df69f5cbccc853a4093fc46d49",
+   "size": 14752
+  },
+  "results/summary.txt": {
+   "sha256": "bc2b82b3ff01c98488bd9d6a7e3b3e8e4397d4e57fd7657bdec68e1da73c3d36",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d254201472b637198523c15fbd2d1f0369b012709105c2680a8636e266722cdf",
+  "run_id": "2026-12-08_074321Z_nexus-node_81a0456"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "81a0456a46ddf85b9ef01dd8c420439c9feac03b",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:43:32Z",
+  "dirty": true,
+  "duration_s": 27.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_074332Z_ui-smoke_81a0456",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. HX-14/15 panel",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

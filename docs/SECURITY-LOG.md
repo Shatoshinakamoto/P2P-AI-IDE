@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — NEXUS node status panel is read-only by construction (HX-14, HX-15)
+- **Type:** hardening (new feature reading local runtime state)
+- **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-200, CWE-400, CWE-117, CWE-79, CWE-522
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/nexus_node.rs`, `core/src/nexus.rs` (`probe_agent` now crate-visible), `app/src-tauri/src/net.rs`, `app/src/components/NexusNodePanel.tsx`
+- **What changed:** the IDE reads `/v1/nexus/swarm/status` and `/v1/nexus/network/training` from the loopback NEXUS Runtime with GET only, keeps allow-listed fields (no public address or peer data), caps bodies at 64 KiB and lists at 32 models, and never sends a management token.
+- **Why it is secure now:** the IDE cannot switch sharing on (NIST AC-6); requests cannot leave the computer (SC-7); output is text-only.
+- **Verification:** core lib 175 passed (fake runtime asserts only GET is sent), UI smoke 150 passed; HistoryTest `2026-12-08_074321Z_nexus-node_81a0456`, `2026-12-08_074332Z_ui-smoke_81a0456`.
+
 ## 2026-12-07 — Project memory copy: redaction and integrity checks
 - **Type:** hardening (new published content)
 - **CVE / CWE / advisory:** none; controls for CWE-200, CWE-359, CWE-20, CWE-22, CWE-59, CWE-400

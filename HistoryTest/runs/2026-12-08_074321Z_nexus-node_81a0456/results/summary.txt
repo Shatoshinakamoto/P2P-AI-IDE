@@ -1,0 +1,11 @@
+id: 2026-12-08_074321Z_nexus-node_81a0456
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 11.0
+commit: 81a0456a46ddf85b9ef01dd8c420439c9feac03b
+machine: cloud

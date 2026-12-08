@@ -123,8 +123,8 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Done 2026-12-08 |
 | HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |
 | HX-13 | Context ring and fit prediction from the NEXUS runtime | Planned |
-| HX-14 | Network-training opt-in status (read-only, never enables) | Planned |
-| HX-15 | Peer swarm status (read-only) | Planned |
+| HX-14 | Network-training opt-in status (read-only, never enables) | Done (81a0456; features/nexus-node-status.md) |
+| HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Planned |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Planned |
 | HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch |
@@ -152,7 +152,8 @@ because no dependency changed).
 3. Agent workspace view click-through in the Tauri app on Windows: add, approve and **Run** a check in the local sandbox
    (AppContainer) and the gateway sandbox; licence messages against a gateway with licence routing on.
 4. I7 TandemForge side-by-side with a real model; Accounts desktop click-through.
-5. No GPU work is involved in any HX task.
+5. HX-14/HX-15 panel against a real NEXUS Runtime (swarm off, swarm on, management token set -> "open NEXUS Desktop").
+6. No GPU work is involved in any HX task.
 
 ## 9. Test evidence
 

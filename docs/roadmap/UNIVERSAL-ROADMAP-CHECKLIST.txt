@@ -45,8 +45,8 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:123 (table) HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:124 (table) HX-12 | Show the **served** lane when the gateway starts reporting it (I8a)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:125 (table) HX-13 | Context ring and fit prediction from the NEXUS runtime
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:126 (table) HX-14 | Network-training opt-in status (read-only, never enables)
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:127 (table) HX-15 | Peer swarm status (read-only)
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:126 (table) HX-14 | Network-training opt-in status (read-only, never enables)
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:127 (table) HX-15 | Peer swarm status (read-only)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:128 (table) HX-16 | Settings export/import with share codes
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:129 (table) HX-17 | MCP-NX tool listing as an optional agent tool source
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:130 (table) HX-18 | Dependency and audit refresh per batch; AUD-IDE-02

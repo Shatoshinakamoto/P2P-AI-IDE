@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - NEXUS node status: what this computer shares (HX-14, HX-15)
+
+### Added
+- Read-only panel *What this computer shares* under the NEXUS Engine card: peer-swarm state, peers, swarms and
+  network-training subscriptions from the local NEXUS Runtime (`core/src/nexus_node.rs`, command
+  `nexus_node_status`, `NexusNodePanel.tsx`). GET only; no switches. Page: [features/nexus-node-status.md](features/nexus-node-status.md).
+- Evidence: [`2026-12-08_074321Z_nexus-node_81a0456`](../HistoryTest/runs/2026-12-08_074321Z_nexus-node_81a0456/RUN.md), [`2026-12-08_074332Z_ui-smoke_81a0456`](../HistoryTest/runs/2026-12-08_074332Z_ui-smoke_81a0456/RUN.md).
+
 ## 2026-12-08 - Agent workspace credits ledger (HX-11)
 
 ### Added
