@@ -14,10 +14,13 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
-import { adeAct, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
+import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
   hasFolder: boolean;
+  /** HX-10: where checks run (the runner and container image chosen in Run and test). */
+  runner: string;
+  image: string;
   onNotice: (m: string) => void;
 }
 
@@ -28,7 +31,8 @@ const COLUMNS: { state: AdeState; label: string }[] = [
   { state: "done", label: "Done" },
 ];
 
-export function AgentWorkspaceView({ hasFolder, onNotice }: Props) {
+export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props) {
+  const [running, setRunning] = useState<string | null>(null);
   const [on, setOn] = useState(adeEnabled());
   const [board, setBoard] = useState<AdeBoard | null>(null);
   const [title, setTitle] = useState("");
@@ -137,6 +141,11 @@ export function AgentWorkspaceView({ hasFolder, onNotice }: Props) {
             <div className="mt-1 flex flex-wrap gap-1 text-xs">
               <span className="text-ide-dim">{c.approved ? "approved" : "not approved"}</span>
               {!c.approved && <button type="button" onClick={() => void act("checkApprove", { id: c.id }, `Approved ${c.title}`)} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Approve this command</button>}
+              {c.approved && (
+                <button type="button" disabled={running !== null} onClick={() => { setRunning(c.id); void adeCheckRun(c.id, runner, image).then((r) => onNotice(`${c.title}: ${r.exit_code === 0 && !r.error && !r.timed_out ? "passed" : "failed"} (exit ${r.exit_code ?? "none"})`)).catch((e: Error) => onNotice(e.message)).finally(() => { setRunning(null); void load(); }); }} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">
+                  {running === c.id ? "Running…" : `Run (${runner === "local-os" ? "local sandbox" : runner === "container" ? "container" : "gateway sandbox"})`}
+                </button>
+              )}
               {c.approved && <button type="button" onClick={() => void act("checkRecord", { id: c.id, passed: true })} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Record pass</button>}
               {c.approved && <button type="button" onClick={() => void act("checkRecord", { id: c.id, passed: false })} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Record fail</button>}
             </div>

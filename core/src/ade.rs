@@ -396,6 +396,13 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
             let id = id_field(p, "id")?;
             let passed = p.get("passed").and_then(Value::as_bool).ok_or(AdeError::BadInput)?;
             let c = b.checks.iter_mut().find(|c| c.id == id).ok_or(AdeError::NotFound)?;
+            // HX-10: the runner passes the digest of the command it actually ran; if the check changed meanwhile
+            // the result belongs to another command and is refused (CWE-367 TOCTOU, CWE-345).
+            if let Some(ran) = p.get("digest") {
+                if ran.as_str() != Some(digest(&c.argv, &c.workdir).as_str()) {
+                    return Err(AdeError::BadInput);
+                }
+            }
             c.last = if passed { "pass" } else { "fail" }.into();
             c.last_digest = digest(&c.argv, &c.workdir);
             json!({"id": id, "last": c.last})
@@ -757,5 +764,16 @@ mod tests {
         for bad in ["", "pj_xyz", "pj_0123456789ABCDEF", "it_0123456789abcdef", "pj_0123456789abcdef0"] {
             assert_eq!(export_develop(&b, bad).err(), Some(AdeError::BadInput), "{bad}");
         }
+    }
+
+    #[test]
+    fn record_with_stale_digest_is_refused() {
+        let mut b = Board::default();
+        let c = check(&mut b);
+        apply(&mut b, Actor::Person, "checkApprove", &json!({"id": c}), 1).unwrap();
+        let d = digest(&b.checks[0].argv, "");
+        assert_eq!(apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": "00"}), 2), Err(AdeError::BadInput));
+        apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": d}), 2).unwrap();
+        assert!(check_passed(&b.checks[0]));
     }
 }

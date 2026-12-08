@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c48cabd149e70c2a91609f86287d23523243956963e198d7199cbff3188117a3",
+   "size": 1299
+  },
+  "command.txt": {
+   "sha256": "f35a634fcc7be9fcf0a13a8f36acdebd4b943988d196291c2bba69f1b8532cbe",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "5411654a14c1dc708b8805ca2a9b51ff06ed317be2fd817dbc1bfaf763d43477",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "385ebb0c3e9d67696e372eb6405c1ce1554468d13a8ceb161a227dc1d53d4aa5",
+   "size": 1225
+  },
+  "results/summary.txt": {
+   "sha256": "bf5645ea3000a12bbbff5389052661483c995adc7088de411aafdde16369febf",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "99f3d61419107475a9189b87344b827af46768df2ab9e8239673cb46c2d3602c",
+  "run_id": "2026-12-08_072231Z_ui-smoke_79f804a"
+ },
+ "run": {
+  "area": "ade-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "523ae45",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:24:48Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_072448Z_ade-board_523ae45",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ADE board incl. stale-digest record refusal (HX-10)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

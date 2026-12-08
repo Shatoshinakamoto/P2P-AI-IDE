@@ -493,3 +493,5 @@ export const setAdeEnabled = (on: boolean) => {
 };
 /** I8e: the board in NEXUS Develop's record shape for a Develop project id (`pj_` + 16 hex). Approvals never travel. */
 export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });
+/** HX-10: runs an approved check on `runner` and records pass or fail. Only call on the person's click. */
+export const adeCheckRun = (id: string, runner: string, image: string) => call<RunResult>("ade_check_run", { id, runner, image });

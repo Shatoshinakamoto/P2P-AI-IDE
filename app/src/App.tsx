@@ -128,7 +128,7 @@ export function App() {
       case "extensions":
         return <ExtensionsView onNotice={onNotice} />;
       case "ade":
-        return <AgentWorkspaceView hasFolder={ws !== null} onNotice={onNotice} />;
+        return <AgentWorkspaceView hasFolder={ws !== null} runner={runner} image={runImage} onNotice={onNotice} />;
     }
   };
 

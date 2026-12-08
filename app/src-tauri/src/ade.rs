@@ -134,3 +134,53 @@ pub async fn ade_export_develop(app: AppHandle, state: State<'_, AppState>, proj
     audit("ade_export", if r.is_ok() { "develop" } else { "refused" });
     r.map_err(|e| e.message().to_string())
 }
+
+/// Runs one approved check of the Agent workspace on the runner the person picked (`gateway`, `local-os` or
+/// `container`, roadmap HX-10) and records pass or fail on the board. Started only by the person's click.
+///
+/// Security: refuses a check whose command does not match the digest the person approved (CWE-345); the run uses
+/// the same checked request, runners and one-at-a-time flag as Run and test (no shell, argv only, CWE-78); the result
+/// is recorded with the digest of the command that ran, so a check changed during the run is not marked passed
+/// (CWE-367). Audit lines name fixed words only.
+#[tauri::command]
+pub async fn ade_check_run(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+    runner: String,
+    image: Option<String>,
+) -> Result<p2p_ide_core::runner::RunResult, String> {
+    let (store, key) = store_and_key(&app, &state)?;
+    let board = {
+        let (s, k) = (AdeStore::new(store.dir().to_path_buf()), key.clone());
+        tauri::async_runtime::spawn_blocking(move || s.load(&k)).await.map_err(|_| "internal error".to_string())?
+    }
+    .map_err(|e| e.message().to_string())?;
+    let check = board.checks.iter().find(|c| c.id == id).ok_or("that record does not exist")?.clone();
+    let digest = ade::digest(&check.argv, &check.workdir);
+    if check.approved != digest {
+        audit("ade_check", "not_approved");
+        return Err("approve this check's command first".into());
+    }
+    let ws = state.workspace.lock().map_err(|_| "internal error".to_string())?.clone().ok_or("open a folder first")?;
+    let input = p2p_ide_core::runner::RunInput {
+        kind: "command".into(),
+        argv: check.argv.clone(),
+        cwd: check.workdir.clone(),
+        ..Default::default()
+    };
+    let req = p2p_ide_core::runner::check(&ws, &input).map_err(str::to_string)?;
+    let mut run = crate::run::run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"))?;
+    let busy = crate::run::RunBusy::take(&state.sync_busy)?;
+    audit("ade_check", "started");
+    tauri::async_runtime::spawn_blocking(move || {
+        let _busy = busy;
+        let result = run(&req, &mut |_| {})?;
+        let payload = serde_json::json!({"id": check.id, "passed": result.ok(), "digest": digest});
+        store.act(&key, Actor::Person, "checkRecord", &payload).map_err(|e| e.message().to_string())?;
+        audit("ade_check", if result.ok() { "passed" } else { "failed" });
+        Ok(result)
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?
+}

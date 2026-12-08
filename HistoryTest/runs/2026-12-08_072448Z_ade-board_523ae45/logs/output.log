@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/deps/p2p_ide_core-4df6cbd177f160f5)
+
+running 16 tests
+test ade::tests::digest_is_length_prefixed ... ok
+test ade::tests::changing_command_voids_approval ... ok
+test ade::tests::develop_export_maps_and_drops_approvals ... ok
+test ade::tests::model_cannot_approve_record_remove_or_set_instructions ... ok
+test ade::tests::model_blocks_are_parsed_and_capped ... ok
+test ade::tests::model_summary_has_titles_only ... ok
+test ade::tests::model_cannot_finish_without_evidence ... ok
+test ade::tests::record_with_stale_digest_is_refused ... ok
+test ade::tests::rejects_bad_input ... ok
+test ade::tests::store_roundtrip_and_path_safety ... ok
+test client::tests::stream_reader_collects_stops_and_caps ... ok
+test ext_net::tests::methods_and_headers_are_checked ... ok
+test routing::vectors::header_and_label_cases ... ok
+test client::tests::streams_a_chat_from_a_fake_gateway_with_the_key_in_the_header ... ok
+test ade::tests::caps_hold ... ok
+test client::tests::routing_headers_are_sent_only_when_chosen ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.01s
+

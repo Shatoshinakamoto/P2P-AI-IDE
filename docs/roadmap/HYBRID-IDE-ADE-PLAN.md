@@ -119,7 +119,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline | Planned |
 | HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display | Planned |
 | HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Partial: refusals + receipts 2026-12-08 |
-| HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Planned |
+| HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Done 2026-12-08 (gateway, local sandbox or container) |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Planned |
 | HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |
 | HX-13 | Context ring and fit prediction from the NEXUS runtime | Planned |
@@ -148,7 +148,8 @@ because no dependency changed).
 
 1. I6a live Open VSX install on Windows; HX-6 detail page look in the desktop webview.
 2. I6b webview extension check; I6c click-through (existing I8g row).
-3. Agent workspace view click-through in the Tauri app (after HX-3).
+3. Agent workspace view click-through in the Tauri app on Windows: add, approve and **Run** a check in the local sandbox
+   (AppContainer) and the gateway sandbox; licence messages against a gateway with licence routing on.
 4. I7 TandemForge side-by-side with a real model; Accounts desktop click-through.
 5. No GPU work is involved in any HX task.
 

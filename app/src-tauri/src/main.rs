@@ -265,6 +265,7 @@ fn main() {
             ade::ade_apply_reply,
             ade::ext_detail,
             ade::ade_export_develop,
+            ade::ade_check_run,
             ext::ext_search,
             ext::ext_install,
             ext::ext_list,

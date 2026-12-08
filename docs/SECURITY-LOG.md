@@ -635,3 +635,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** 403/503 bodies (≤4 KiB) are matched by error code against a fixed table; body text is never shown; `licence_conflict` is trusted only at 403 and other licence codes only at 503; receipt headers pass SPDX and obligation allow-lists
 - **Why it is secure now:** fixed error messages (ASVS V7.4), input validation (NIST SI-10), output encoding (ASVS V5.3)
 - **Verification:** core `cargo test`, extension `npm test`, UI smoke — `HistoryTest/runs/2026-12-08_071908Z_core_42eec38`, `..._071922Z_vscode-extension_42eec38`, `..._071923Z_ui-smoke_42eec38`
+
+## 2026-12-08 — Agent workspace check runs bound to the approved command
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-367, CWE-78
+- **Severity:** not scored (opt-in feature); KEV: not applicable
+- **Affected:** `app/src-tauri/src/ade.rs` (`ade_check_run`), `core/src/ade.rs` (`checkRecord` digest)
+- **What changed:** a check runs only when its approval equals the digest of its current argv + workdir; the result is recorded with the digest of the command that ran, so a check edited mid-run is refused; runs reuse Run and test's checked request, runners and one-at-a-time flag
+- **Why it is secure now:** NIST SA-11 evidence, AC-6 least privilege; no shell (CWE-78)
+- **Verification:** `cargo test --lib ade` and UI smoke 143/143 (see changelog entry for the runs)

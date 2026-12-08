@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Run Agent workspace checks (HX-10)
+
+### Added
+- Tauri `ade_check_run`: runs an approved check on the runner chosen in Run and test and records pass or fail; the
+  Agent workspace shows **Run (…)** on approved checks. `checkRecord` accepts the digest of the command that ran and
+  refuses a stale one.
+- Evidence: [`2026-12-08_072448Z_ade-board_523ae45`](../HistoryTest/runs/2026-12-08_072448Z_ade-board_523ae45/RUN.md), [`2026-12-08_072449Z_ui-smoke_523ae45`](../HistoryTest/runs/2026-12-08_072449Z_ui-smoke_523ae45/RUN.md).
+
 ## 2026-12-08 - Develop parity: shared ids with NEXUS Develop (I8e, IDE side)
 
 ### Added

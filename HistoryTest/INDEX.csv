@@ -210,3 +210,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_071923Z_ui-smoke_42eec38,2026-12-08T07:19:23Z,ui-smoke,42eec38,,cloud container,pass,,,,UI smoke incl. served-model licence label (I8b)
 2026-12-08_072231Z_ade-board_79f804a,2026-12-08T07:22:31Z,ade-board,79f804a,,cloud container,pass,,,,ADE board incl. Develop export (I8e)
 2026-12-08_072231Z_ui-smoke_79f804a,2026-12-08T07:22:31Z,ui-smoke,79f804a,,cloud container,pass,142,0,,UI smoke incl. Develop export (I8e)
+2026-12-08_072448Z_ade-board_523ae45,2026-12-08T07:24:48Z,ade-board,523ae45,,cloud container,pass,,,,ADE board incl. stale-digest record refusal (HX-10)
+2026-12-08_072449Z_ui-smoke_523ae45,2026-12-08T07:24:49Z,ui-smoke,523ae45,,cloud container,pass,143,0,,UI smoke incl. Agent workspace check run (HX-10)

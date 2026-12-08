@@ -46,8 +46,10 @@ Formal compliance with any framework needs an assessment; these are the controls
 ## 4. How to use it
 1. Open a folder, click **Agent workspace (opt-in)** in the activity bar, then **Turn on Agent workspace**.
 2. Add goals, plans or todos; move them between **Today's focus**, **Queue**, **Needs your review** and **Done**.
-3. Add a check (name + command, split on spaces exactly as shown, no shell). **Approve this command**, run it yourself
-   (Run and test), then **Record pass** or **Record fail**. Link the check to an item; the item can be done only after a pass.
+3. Add a check (name + command, split on spaces exactly as shown, no shell). **Approve this command**, then click
+   **Run (…)**: it runs on the runner chosen in Run and test (gateway sandbox, local sandbox or container) and records
+   pass or fail with the digest of the command that ran (HX-10). **Record pass/fail** stays for checks you run
+   elsewhere. Link the check to an item; the item can be done only after a pass.
 4. In Agent chat, ask the assistant to plan with blocks like
    ` ```ade {"action":"itemAdd","kind":"todo","title":"fix parser"} ``` `. Under its reply, click **Apply to Agent
    workspace**; the blocks run as the model (at most 8 per reply, 8 KiB each), so approvals, recording, removal and
@@ -56,6 +58,7 @@ Formal compliance with any framework needs an assessment; these are the controls
    before installing. Links are shown as text to copy, never opened by the view.
 
 Tauri commands: `ade_get()`, `ade_act(action, payload)` (person), `ade_apply_reply(reply)` (model, reply ≤ 256 KiB),
+`ade_check_run(id, runner, image)` (person; refuses an unapproved command), `ade_export_develop(project_id)`,
 `ext_detail(namespace, name)`. Board file: `<app data>/ade/<16-hex folder key>.json`. Setting: browser storage key
 `p2pide.agentWorkspace` = `on` (absent = off).
 
@@ -69,7 +72,7 @@ let d = p2p_ide_core::ext_detail::fetch(&real_get(), "dracula-theme", "theme-dra
 None new (serde, serde_json, sha2 already locked). CVE check: no dependency changed in this batch; lockfile audit of
 2026-12-05 stands. Re-run `cargo audit` (HX-18).
 ## 6. Limitations and known risks
-The check runner (HX-10) is not wired yet, so the person runs a check and records the result. The folder key is a hash
+A check runs with Run and test's limits (10 to 300 s, no network, snapshot of the folder). The folder key is a hash
 of the folder path, so moving a folder starts a new board. Review is only as good as the
 person's review. Extension licences are shown, not interpreted.
 ## 7. Troubleshooting

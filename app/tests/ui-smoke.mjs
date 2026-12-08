@@ -411,6 +411,7 @@ exports.activate = async (ctx) => {
         }
         case "ext_list": return ext.installed;
         case "ade_get": return JSON.parse(JSON.stringify(ade));
+        case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
         case "ade_act": return adeAct("person", args.action, args.payload);
         case "ade_apply_reply": return [...args.reply.matchAll(/```ade\n([\s\S]*?)```/g)].map((m) => { try { const o = JSON.parse(m[1]); adeAct("model", o.action, o); return { action: o.action, ok: true, message: "" }; } catch (e) { return { action: "x", ok: false, message: String(e) }; } });
@@ -1257,7 +1258,9 @@ try {
   await page.waitForTimeout(200);
   check("an item with an unapproved check cannot be finished", (await page.getByRole("region", { name: "Done" }).innerText()).includes("(0)"));
   await checksRegion.getByRole("button", { name: "Approve this command" }).click();
-  await checksRegion.getByRole("button", { name: "Record pass" }).click();
+  await checksRegion.getByRole("button", { name: /^Run \(/ }).click();
+  await page.getByText(/unit tests: passed \(exit 0\)/).waitFor();
+  check("an approved check runs on the chosen runner and records its result (HX-10)", window_calls(await page.evaluate(() => window.__calls), "ade_check_run")?.id !== undefined);
   await page.waitForTimeout(200);
   await queue.getByRole("button", { name: "Done" }).click();
   await page.getByRole("region", { name: "Done" }).getByText("fix orders").waitFor();
