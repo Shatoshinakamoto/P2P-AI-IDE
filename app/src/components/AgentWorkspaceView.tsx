@@ -14,7 +14,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
-import { adeAct, adeEnabled, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
+import { adeAct, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
   hasFolder: boolean;
@@ -36,6 +36,9 @@ export function AgentWorkspaceView({ hasFolder, onNotice }: Props) {
   const [checkTitle, setCheckTitle] = useState("");
   const [checkCmd, setCheckCmd] = useState("");
   const [instr, setInstr] = useState<string | null>(null);
+  // I8e: export to NEXUS Develop. The JSON is shown as text for the person to copy; nothing is sent anywhere.
+  const [pj, setPj] = useState("");
+  const [exported, setExported] = useState("");
 
   const load = useCallback(async () => {
     if (!on || !hasFolder) return;
@@ -160,6 +163,17 @@ export function AgentWorkspaceView({ hasFolder, onNotice }: Props) {
         <label htmlFor="ade-instr" className="sr-only">Instructions</label>
         <textarea id="ade-instr" rows={3} maxLength={16384} value={instr ?? board.instructions} onChange={(e) => setInstr(e.target.value)} className="rounded border border-ide-line bg-ide-bg p-1 text-ide-bright" />
         {instr !== null && instr !== board.instructions && <button type="button" onClick={() => void act("instructionsSet", { text: instr }, "Saved instructions").then(() => setInstr(null))} className="self-start rounded bg-ide-accent px-2 py-0.5 text-white">Save instructions</button>}
+      </section>
+
+      <section aria-label="Share with NEXUS Develop" className="flex flex-col gap-1">
+        <h2 className="text-xs uppercase tracking-wide text-ide-dim">Share with NEXUS Develop</h2>
+        <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); void adeExportDevelop(pj.trim()).then((v) => setExported(JSON.stringify(v, null, 1))).catch((er: Error) => onNotice(er.message)); }}>
+          <label htmlFor="ade-pj" className="sr-only">Develop project id</label>
+          <input id="ade-pj" value={pj} maxLength={19} onChange={(e) => setPj(e.target.value)} placeholder="pj_… project id" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 font-mono text-ide-bright" />
+          <button type="submit" disabled={!pj.trim()} className="rounded border border-ide-line px-2 hover:bg-ide-hover disabled:opacity-50">Export</button>
+        </form>
+        {exported && <textarea aria-label="Develop export" readOnly rows={6} value={exported} className="rounded border border-ide-line bg-ide-bg p-1 font-mono text-xs" />}
+        <p className="text-xs text-ide-dim">Ids keep their 16-hex core, so the same item is the same item in both apps. Check approvals are not exported: approve again where the command runs.</p>
       </section>
 
       <button type="button" onClick={() => { setAdeEnabled(false); setOn(false); }} className="self-start text-xs text-ide-dim underline">Turn off Agent workspace</button>

@@ -122,3 +122,15 @@ pub async fn ext_detail(namespace: String, name: String) -> Result<Detail, Strin
         .map_err(|_| "internal error".to_string())?
         .map_err(|e| e.message())
 }
+
+/// The open folder's board in NEXUS Develop's record shape for Develop project `project_id` (roadmap I8e). Read-only;
+/// approvals are never exported (see `p2p_ide_core::ade::export_develop`).
+#[tauri::command]
+pub async fn ade_export_develop(app: AppHandle, state: State<'_, AppState>, project_id: String) -> Result<Value, String> {
+    let (store, key) = store_and_key(&app, &state)?;
+    let r = tauri::async_runtime::spawn_blocking(move || store.load(&key).and_then(|b| ade::export_develop(&b, &project_id)))
+        .await
+        .map_err(|_| "internal error".to_string())?;
+    audit("ade_export", if r.is_ok() { "develop" } else { "refused" });
+    r.map_err(|e| e.message().to_string())
+}

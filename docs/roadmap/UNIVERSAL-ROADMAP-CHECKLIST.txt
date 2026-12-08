@@ -33,7 +33,7 @@ Format: [state] source:line (kind) text
 [-] docs/ROADMAP.md:56 (checkbox) **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer deci…
 [ ] docs/ROADMAP.md:57 (checkbox) **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:113 (table) HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests
-[~] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:114 (table) HX-2 | Share ids and schema with the Develop board (I8e contract page)
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:114 (table) HX-2 | Share ids and schema with the Develop board (I8e contract page)
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:115 (table) HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:116 (table) HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:117 (table) HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output
@@ -57,7 +57,7 @@ Format: [state] source:line (kind) text
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:11 (table) G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:12 (table) G-13 | Offer "run tools on a remote sandbox node" when the lane has no tools, with explicit confirmation | I8c
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:13 (table) G-04 | Long-horizon runs: plan, checkpoint, last test result, next action, resume after disconnect | I8d
-[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
+[~] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:15 (table) G-19 | Same agent-loop contract as `p2pai chat` and the future NEXUS CLI | I8f
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:16 (table) G-22 | The NEXUS desktop reserves an IDE/ADE tab; the IDE stays its own app until it drops in there | I8h
 [-] docs/roadmap/OWNER-GOALS-2026-12-05.md:17 (table) G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9

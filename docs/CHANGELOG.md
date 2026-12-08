@@ -3,6 +3,18 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Develop parity: shared ids with NEXUS Develop (I8e, IDE side)
+
+### Added
+- `ade::export_develop` / `ade::id_from_develop`, Tauri `ade_export_develop`, "Share with NEXUS Develop" in the Agent
+  workspace: Develop-shaped records with `it_`/`ck_`/`nt_` + the same 16 hex ids; approvals never exported.
+- Docs: `features/develop-parity-contract.md`.
+
+### Fixed
+- The board docs and module header claimed "same field names" as Develop; they now describe the actual one-to-one
+  mapping (camelCase, `focus`→`now`, `body`→`detail`).
+- Evidence: [`2026-12-08_072231Z_ade-board_79f804a`](../HistoryTest/runs/2026-12-08_072231Z_ade-board_79f804a/RUN.md), [`2026-12-08_072231Z_ui-smoke_79f804a`](../HistoryTest/runs/2026-12-08_072231Z_ui-smoke_79f804a/RUN.md).
+
 ## 2026-12-08 - Licence refusals and model-licence receipts (I8b, partial)
 
 ### Added

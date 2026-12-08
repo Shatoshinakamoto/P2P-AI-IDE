@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b57264d6986eb0bf9689c569f5b94b8812d95d10f74eed25aeef3de5f10b28bb",
+   "size": 1288
+  },
+  "command.txt": {
+   "sha256": "f35a634fcc7be9fcf0a13a8f36acdebd4b943988d196291c2bba69f1b8532cbe",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "806b8817dc72fecc11b7863d1ae9140b3e497e23950191c845edfd7d5a9a995a",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "10c1f46de63ef27c0d9c125111df9866f1d24c243f62e22928090c5529f23d57",
+   "size": 1165
+  },
+  "results/summary.txt": {
+   "sha256": "9d741bc9e3802bd8bb251ea9c34b57520721813220c01d9aa44c4a705421e1db",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c80d6e272388e54ff25a71008e29bb8d6c458cc63ba238376a439b6165eee2e9",
+  "run_id": "2026-12-08_071923Z_ui-smoke_42eec38"
+ },
+ "run": {
+  "area": "ade-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "79f804a",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:22:31Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_072231Z_ade-board_79f804a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ADE board incl. Develop export (I8e)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,55 @@
+# Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)
+
+* **Status:** IDE side built 2026-12-08 (owner goals G-20, G-22). The NEXUS side (an import action in nexus-engine
+  `develop.rs` / `nexus-develop`) is open and belongs to the NEXUS Develop work; until then the export is copied by hand.
+* **Code:** `core/src/ade.rs` (`export_develop`, `id_from_develop`), `app/src-tauri/src/ade.rs` (`ade_export_develop`),
+  "Share with NEXUS Develop" in `AgentWorkspaceView.tsx`.
+
+## 1. Overview
+One agent loop, two windows: the IDE's Agent workspace and NEXUS Desktop's Develop tab keep the same kinds of records
+(goals, plans, todos, checks, notes). This contract fixes how a record keeps its identity across both, so a run or
+artifact that names an item in one app names the same item in the other. The IDE does not run a second agent loop
+(agent loop contract: [agent-loop-contract.md](agent-loop-contract.md)).
+
+## 2. Mapping (IDE `ade/v1` -> Develop export `develop-export/v1`)
+| IDE | Develop | Rule |
+|---|---|---|
+| item id `0123…cdef` (16 hex) | `it_0123…cdef` | prefix only; the 16 hex are the shared identity |
+| check id | `ck_` + same hex | |
+| note id / item of kind `note` | `nt_` + same hex, Develop note kind `brainstorm` | |
+| kind `goal`/`plan`/`todo` | same | Develop's `roadmap` has no IDE twin yet |
+| state `queued`/`review`/`done` | same | |
+| state `focus` | `now` | |
+| `body` | `detail` (items) / `body` (notes) | |
+| `checks` | `checkIds` | prefixed |
+| `by` (`person`/`model`) | `author` | |
+| `at` (seconds) | `createdAt`/`updatedAt` (ms) | |
+| check `title` | `name` | |
+| check approval / last result | **not exported** | `approvedDigest: null`, no `lastRun` |
+| project | `projectId` = the Develop project id the person types (`pj_` + 16 hex) | |
+`id_from_develop("it_…")` gives the IDE id back, so a Develop run id or artifact can be matched on this board.
+
+## 3. How it is secure
+| Threat | Control | Standard |
+|---|---|---|
+| An approval made for one command form is trusted for another | approvals and results never travel; the person approves again where the command runs (the apps hash commands differently) | NIST AC-6, CWE-345 |
+| Bad ids used as paths or to address other projects | project id must be `pj_` + 16 lowercase hex; `id_from_develop` accepts only `it_`/`ck_`/`nt_` + 16 hex | CWE-20, CWE-22 |
+| Silent data sharing | export is shown as text in the IDE; nothing is sent to another app or network | NIST AC-4 |
+
+## 4. How to use it
+Agent workspace → **Share with NEXUS Develop** → type the Develop project id → **Export** → copy the JSON. On the NEXUS
+side, add the records with the Develop actions (or, once built, its import action).
+
+## 5. Dependencies
+None new.
+
+## 6. Limitations
+One-way and manual for now; no merge of concurrent edits. Develop's `triage`, `blocked` and `cancelled` states and
+priorities have no IDE twin and are not produced.
+
+## 7. Troubleshooting
+`that value is not allowed`: the project id is not `pj_` + 16 lowercase hex.
+
+## 8. Test evidence
+Core test `develop_export_maps_and_drops_approvals`; UI smoke check "Develop export shows it_/ck_ ids and no approvals".
+See the changelog entry for the HistoryTest runs.

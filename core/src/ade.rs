@@ -2,9 +2,10 @@
 //!
 //! Purpose: the IDE half of the "hybrid IDE and ADE". Next to the files, a person keeps goals, a queue, notes and
 //! validation checks for the agents' work; agents (models) may add and move items under limits, but cannot mark work
-//! done without evidence and cannot approve or run anything. The schema is a small subset of NEXUS Desktop's Develop
-//! board (same field names and id shape) so the two can share run and artifact ids later (roadmap I8e, goal G-20)
-//! without a second implementation. Plan: docs/roadmap/HYBRID-IDE-ADE-PLAN.md.
+//! done without evidence and cannot approve or run anything. The records map one-to-one onto NEXUS Desktop's Develop
+//! board (nexus-engine `develop.rs`): [`export_develop`] writes them in Develop's shape and id form (`it_`/`ck_`/`nt_` +
+//! the same 16 hex), so the two can share item, check and note ids (roadmap I8e, goal G-20) without a second agent
+//! loop. Mapping: docs/features/develop-parity-contract.md. Plan: docs/roadmap/HYBRID-IDE-ADE-PLAN.md.
 //!
 //! OPT-IN: nothing else in the crate calls this module. It is wired to the app only behind the "Agent workspace"
 //! setting (default off), so removing the feature is the one `pub mod ade;` line in lib.rs (owner rule 2026-12-05:
@@ -541,6 +542,52 @@ pub fn model_blocks(reply: &str) -> Vec<(String, Value)> {
     out
 }
 
+/// Exports the board in NEXUS Develop's record shape (camelCase, `it_`/`ck_`/`nt_` ids) for one Develop project id
+/// (roadmap I8e). Mapping: state `focus` -> `now`; kind `note` items become Develop notes of kind `brainstorm`;
+/// `body` -> `detail`; `checks` -> `checkIds`; `by` -> `author`.
+///
+/// Security: approvals are NOT exported (`approvedDigest` is null and `lastRun` is omitted): the two apps hash a
+/// command differently, and an approval must be given by the person in the app that runs the command (NIST AC-6,
+/// CWE-345). `project_id` must be a Develop project id (`pj_` + 16 hex) or the export is refused (CWE-20).
+pub fn export_develop(b: &Board, project_id: &str) -> R<Value> {
+    let ok = project_id.len() == 19
+        && project_id.starts_with("pj_")
+        && project_id[3..].bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c));
+    if !ok {
+        return Err(AdeError::BadInput);
+    }
+    let ms = |s: i64| (s.max(0) as f64) * 1000.0;
+    let mut items = vec![];
+    let mut notes = vec![];
+    for (order, i) in b.items.iter().enumerate() {
+        if i.kind == "note" {
+            notes.push(json!({"id": format!("nt_{}", i.id), "projectId": project_id, "kind": "brainstorm", "title": i.title,
+                "body": i.body, "format": "", "author": i.by, "createdAt": ms(i.at), "updatedAt": ms(i.at)}));
+            continue;
+        }
+        let state = if i.state == "focus" { "now" } else { i.state.as_str() };
+        items.push(json!({"id": format!("it_{}", i.id), "projectId": project_id, "kind": i.kind, "title": i.title,
+            "detail": i.body, "state": state, "priority": 1, "order": order as f64,
+            "checkIds": i.checks.iter().map(|c| format!("ck_{c}")).collect::<Vec<_>>(),
+            "author": i.by, "createdAt": ms(i.at), "updatedAt": ms(i.at)}));
+    }
+    for n in &b.notes {
+        notes.push(json!({"id": format!("nt_{}", n.id), "projectId": project_id, "kind": "brainstorm", "title": n.title,
+            "body": n.body, "format": "", "author": n.by, "createdAt": ms(n.at), "updatedAt": ms(n.at)}));
+    }
+    let checks: Vec<Value> = b.checks.iter().map(|c| json!({"id": format!("ck_{}", c.id), "projectId": project_id,
+        "name": c.title, "argv": c.argv, "workdir": c.workdir, "timeoutSecs": 600, "source": "person",
+        "approvedDigest": null, "createdAt": 0.0, "updatedAt": 0.0})).collect();
+    Ok(json!({"schema": "develop-export/v1", "from": SCHEMA, "items": items, "checks": checks, "notes": notes}))
+}
+
+/// The IDE-side id inside a Develop id (`it_`/`ck_`/`nt_` + 16 hex), or `None`. Lets a run or artifact that names a
+/// Develop id find the same record on this board.
+pub fn id_from_develop(s: &str) -> Option<&str> {
+    let (p, rest) = s.split_once('_')?;
+    (["it", "ck", "nt"].contains(&p) && store::id_ok(rest)).then_some(rest)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -685,5 +732,30 @@ mod tests {
         assert_eq!(apply(&mut board, Actor::Model, &b[1].0, &b[1].1, 1), Err(AdeError::Denied));
         let many: String = (0..20).map(|_| "```ade\n{\"action\":\"noteAdd\",\"title\":\"n\"}\n```\n").collect();
         assert_eq!(model_blocks(&many).len(), MAX_BLOCKS);
+    }
+
+    #[test]
+    fn develop_export_maps_and_drops_approvals() {
+        let mut b = Board::default();
+        let i = add(&mut b, Actor::Person, "goal", "ship");
+        apply(&mut b, Actor::Person, "itemMove", &json!({"id": i, "state": "focus"}), 2).unwrap();
+        let c = check(&mut b);
+        apply(&mut b, Actor::Person, "itemLinkCheck", &json!({"id": i, "check": c}), 2).unwrap();
+        apply(&mut b, Actor::Person, "checkApprove", &json!({"id": c}), 3).unwrap();
+        apply(&mut b, Actor::Model, "noteAdd", &json!({"title": "idea"}), 3).unwrap();
+        let pj = "pj_0123456789abcdef";
+        let v = export_develop(&b, pj).unwrap();
+        let it = &v["items"][0];
+        assert_eq!(it["state"], "now");
+        assert_eq!(it["id"], format!("it_{i}"));
+        assert_eq!(it["checkIds"][0], format!("ck_{c}"));
+        assert!(v["checks"][0]["approvedDigest"].is_null(), "approvals never travel");
+        assert_eq!(v["notes"][0]["author"], "model");
+        assert_eq!(id_from_develop(&format!("it_{i}")), Some(i.as_str()));
+        assert_eq!(id_from_develop("pj_0123456789abcdef"), None);
+        assert_eq!(id_from_develop("it_../../x"), None);
+        for bad in ["", "pj_xyz", "pj_0123456789ABCDEF", "it_0123456789abcdef", "pj_0123456789abcdef0"] {
+            assert_eq!(export_develop(&b, bad).err(), Some(AdeError::BadInput), "{bad}");
+        }
     }
 }

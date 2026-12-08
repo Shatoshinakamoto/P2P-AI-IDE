@@ -491,3 +491,5 @@ export const setAdeEnabled = (on: boolean) => {
   try { if (on) localStorage.setItem(ADE_KEY, "on"); else localStorage.removeItem(ADE_KEY); } catch { /* private mode */ }
   window.dispatchEvent(new Event("ide-ade-changed"));
 };
+/** I8e: the board in NEXUS Develop's record shape for a Develop project id (`pj_` + 16 hex). Approvals never travel. */
+export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });

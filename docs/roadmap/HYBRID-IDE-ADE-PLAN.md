@@ -90,8 +90,8 @@ and a `NOTICE` / CREDITS line are added, and the licence file is kept. Names bel
 
 * **File:** `core/src/ade.rs`, opt-in: not wired into any existing command; the shell adds it behind an "Agent
   workspace" setting (default off) in batch 2. Removing the module is one `pub mod` line.
-* **Schema:** a small subset of the Develop board (same field names, same id format `xx_` + 16 hex, same
-  `schema = "ade/v1"`) so a board can later be shared with NEXUS Desktop (G-20, I8e) without a second implementation.
+* **Schema:** `ade/v1`, a small board whose records map one-to-one onto the Develop board; `export_develop` writes
+  them in Develop's shape with `it_`/`ck_`/`nt_` + the same 16 hex ids (G-20, I8e; [contract](../features/develop-parity-contract.md)).
 * **One file per workspace:** `<app data>/ade/<workspace-id>.json`, written atomically, owner-only, size capped.
 * **Items:** kinds `goal | plan | todo | note`, states `queued | focus | review | done`, optional linked checks.
 * **Actors:** `person` and `model`. A model can add items, add notes, move an item to `focus` or `review`, and request
@@ -111,7 +111,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | Id | Task | Status |
 |---|---|---|
 | HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests | Done 2026-12-08 |
-| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Partial: schema documented in section 4; contract page open |
+| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Done (IDE side) 2026-12-08: export + contract page; NEXUS import action open |
 | HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting | Done 2026-12-08 |
 | HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Done 2026-12-08 (applied on the person's click) |
 | HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Done 2026-12-08 |

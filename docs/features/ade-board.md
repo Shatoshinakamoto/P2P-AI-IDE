@@ -11,7 +11,7 @@
 ## 1. Overview
 **ADE board.** A per-workspace board of goals, plans, todos and notes with validation checks, so agents' work is
 planned and verified next to the code. A model may add and move items but cannot finish work without evidence or
-approve anything. Schema `ade/v1` is a subset of NEXUS Develop's board so ids can be shared later (I8e).
+approve anything. Schema `ade/v1` maps one-to-one onto NEXUS Develop's records ([develop-parity-contract.md](develop-parity-contract.md)).
 **Extension detail.** One public extension's licence, categories, rating, publisher, links, dependencies and
 proposed-API flag from Open VSX, as plain text, before the person installs it.
 

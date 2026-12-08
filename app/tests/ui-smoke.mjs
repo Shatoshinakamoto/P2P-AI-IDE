@@ -411,6 +411,7 @@ exports.activate = async (ctx) => {
         }
         case "ext_list": return ext.installed;
         case "ade_get": return JSON.parse(JSON.stringify(ade));
+        case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
         case "ade_act": return adeAct("person", args.action, args.payload);
         case "ade_apply_reply": return [...args.reply.matchAll(/```ade\n([\s\S]*?)```/g)].map((m) => { try { const o = JSON.parse(m[1]); adeAct("model", o.action, o); return { action: o.action, ok: true, message: "" }; } catch (e) { return { action: "x", ok: false, message: String(e) }; } });
         case "ext_detail": return { namespace: args.namespace, name: args.name, version: "1.0.0", display_name: "Night Theme", description: "<img src=x onerror=window.__xss9=1>", publisher: "smoke", verified: true, license: "MIT", categories: ["Themes"], tags: [], downloads: 1234, rating: 4.5, review_count: 3, repository: "https://example.org/repo", homepage: "", readme_url: "", changelog_url: "", dependencies: [], bundled: [], engine: "^1.80.0", proposed_api: false };
@@ -1262,6 +1263,11 @@ try {
   await page.getByRole("region", { name: "Done" }).getByText("fix orders").waitFor();
   check("after approve + pass the person finishes the item", true);
   const modelRes = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("ade_apply_reply", { reply: "```ade\n{\"action\":\"checkApprove\",\"id\":\"x\"}\n```\n```ade\n{\"action\":\"noteAdd\",\"title\":\"from model\"}\n```" }));
+  await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  await page.getByLabel("Develop project id").fill("pj_0123456789abcdef");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const exp = await page.getByLabel("Develop export").inputValue();
+  check("Develop export shows it_/ck_ ids and no approvals (I8e)", /"it_[0-9a-f]{16}"/.test(exp) && /"approvedDigest": null/.test(exp), exp.slice(0, 120));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
   await page.getByLabel("Search Open VSX").fill("night");
