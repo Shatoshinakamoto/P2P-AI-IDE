@@ -268,6 +268,8 @@ exports.activate = async (ctx) => {
           if (g.kind === "nexus") return { latency_ms: 2, models: g.name.startsWith("NEXUS Runtime") ? ["nexus-native-3b"] : ["nexus-proxy-model"] };
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
+        // HX-13: tiny-model reports a 100-token window (so a short chat fills it), others say nothing.
+        case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
         case "chat_send": {
           const cb = callbacks.get(args.onEvent.id);
           const pieces = ["Hello ", "from the gateway. ", "<img src=x onerror=\"window.__xss=1\">", "\n```js\nconst a = 1;\n```"];
@@ -731,7 +733,15 @@ try {
   // ---- Phase I2: chat.
   await page.getByRole("button", { name: "Agent chat", exact: true }).click();
   await page.getByLabel("Model").locator("option", { hasText: "tiny-model" }).waitFor({ state: "attached" });
+  // HX-13: the context ring shows the window share of the (empty) chat plus the draft, as an estimate.
+  const ring = page.getByTestId("context-ring");
+  await ring.waitFor();
+  await page.waitForFunction(() => /of 100 tokens/.test(document.querySelector("[data-testid=context-ring]")?.getAttribute("aria-label") ?? ""));
+  const ring0 = await ring.getAttribute("aria-label");
   await page.getByLabel("Message", { exact: true }).fill("Explain the timeout\nplease");
+  await page.waitForFunction((before) => document.querySelector("[data-testid=context-ring]")?.getAttribute("aria-label") !== before, ring0);
+  check("HX-13 context ring shows window share and grows with the draft (estimate)", /about 0 of 100 tokens \(0%, estimate\)/.test(ring0 ?? "") &&
+    /about \d+ of 100 tokens/.test((await ring.getAttribute("aria-label")) ?? ""), `${ring0} -> ${await ring.getAttribute("aria-label")}`);
   await page.keyboard.press("Control+Enter");
   await page.getByRole("log", { name: "Messages" }).getByText(/from the gateway/).waitFor();
   const log = page.getByRole("log", { name: "Messages" });

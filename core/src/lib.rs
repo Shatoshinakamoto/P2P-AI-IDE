@@ -16,6 +16,7 @@ pub mod agent;
 pub mod chats;
 pub mod client;
 pub mod container;
+pub mod context;
 pub mod discovery;
 pub mod electron_host;
 pub mod ext_detail;

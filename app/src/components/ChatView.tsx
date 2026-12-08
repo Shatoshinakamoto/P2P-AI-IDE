@@ -18,7 +18,8 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, estimateTokens } from "../ipc.ts";
+import { ContextRing } from "./ContextRing.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
 export interface Review { change: ChangeText; accept: () => void; reject: () => void }
@@ -75,6 +76,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [routeLabel, setRouteLabel] = useState("");
   // I8b: the licence of the model that served the last plain-chat answer, as the gateway reported it (text only).
   const [licenceLabel, setLicenceLabel] = useState("");
+  // HX-13: the model's context window (null = the gateway does not say) for the context ring.
+  const [ctxWindow, setCtxWindow] = useState<number | null>(null);
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -147,6 +150,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   };
 
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [chat.messages]);
+  // HX-13: ask the gateway for the model's context window whenever the model changes; unknown on any error.
+  useEffect(() => {
+    let live = true;
+    setCtxWindow(null);
+    if (model) void chatContextWindow(model).then((w) => { if (live) setCtxWindow(w); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [model, gateway?.id]);
 
   /** The person's answer on the approval card. */
   const decide = async (allow: boolean) => {
@@ -279,6 +289,12 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           {models.length === 0 ? <option value="">{canUse ? "no models yet" : "add a key or link an account first"}</option> : null}
           {models.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
+        {model ? (
+          <ContextRing
+            used={estimateTokens([...chat.messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => m.content), ...(draft.trim() ? [draft] : [])])}
+            window={ctxWindow}
+          />
+        ) : null}
         <button
           type="button"
           aria-label="Tools"

@@ -339,6 +339,18 @@ pub async fn nexus_status(app: AppHandle) -> Result<NexusStatusView, String> {
     })
 }
 
+/// HX-13: the selected model's context window on the active gateway (`POST /api/show`), or null when unknown.
+///
+/// Security: same key/TLS path as chat; answer capped and allow-listed in core/src/context.rs; informational only.
+#[tauri::command]
+pub async fn chat_context_window(app: AppHandle, model: String) -> Result<Option<u64>, String> {
+    let client = active_client(&app)?;
+    tauri::async_runtime::spawn_blocking(move || client.context_window(&model))
+        .await
+        .map_err(|_| "internal error".to_string())?
+        .map_err(|e| e.message())
+}
+
 /// HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime.
 ///
 /// Security: GET only (the core module never calls a toggle route), loopback only, capped and allow-listed fields;

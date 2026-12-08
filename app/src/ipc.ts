@@ -162,6 +162,12 @@ export interface NexusStatusView {
   runtime: NexusServiceStatus;
 }
 export const nexusStatus = () => call<NexusStatusView>("nexus_status");
+/** HX-13: the model's context window on the active gateway, or null when the gateway does not say. */
+export const chatContextWindow = (model: string) => call<number | null>("chat_context_window", { model });
+/** HX-13: about 4 characters per token plus 4 per message (same rule as core/src/context.rs `estimate`). */
+export function estimateTokens(texts: string[]): number {
+  return texts.reduce((acc, t) => acc + Math.ceil([...t].length / 4) + 4, 0);
+}
 /** HX-15: peer swarm view (read-only; no addresses). */
 export interface NexusSwarmView {
   state: string;

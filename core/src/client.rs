@@ -350,6 +350,36 @@ impl Client {
         Ok((parse_models(&body)?, ms))
     }
 
+    /// HX-13: the model's context window from the gateway's Ollama-style `POST /api/show`, or None when the gateway
+    /// does not offer it (404 and other non-2xx answers are "unknown", not errors).
+    ///
+    /// Security: same key and TLS rules as every call; the body is capped at [`crate::context::MAX_SHOW_BYTES`]
+    /// and parsed by an allow-list ([`crate::context::parse_show`]); the value is informational only.
+    pub fn context_window(&self, model: &str) -> Result<Option<u64>, NetError> {
+        check_model(model)?;
+        let body = serde_json::json!({ "model": model }).to_string();
+        let resp = self
+            .authorize(self.short.post(format!("{}/api/show", self.base)))
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json")
+            .send(body.as_bytes())
+            .map_err(map_ureq)?;
+        let status = resp.status().as_u16();
+        if status == 401 || status == 403 {
+            return Err(check_status(status).err().unwrap_or(NetError::BadAnswer));
+        }
+        if !(200..300).contains(&status) {
+            return Ok(None);
+        }
+        let mut buf = Vec::new();
+        resp.into_body()
+            .into_reader()
+            .take(crate::context::MAX_SHOW_BYTES + 1)
+            .read_to_end(&mut buf)
+            .map_err(|_| NetError::BadAnswer)?;
+        Ok(crate::context::parse_show(&buf))
+    }
+
     /// Sends a conversation and calls `on_delta` with each piece of answer text as it arrives. `on_delta` returns
     /// `false` to stop (the person pressed Stop); the turn then ends with [`NetError::Stopped`].
     pub fn chat_stream(
@@ -697,6 +727,25 @@ mod tests {
         let r = end.licence.unwrap();
         assert_eq!(r.spdx, "Apache-2.0");
         assert_eq!(r.obligations, vec!["attribution", "notice"]);
+    }
+
+    #[test]
+    fn context_window_reads_api_show_hx13() {
+        let (url, h) = fake("200 OK", r#"{"model_info":{"llama.context_length":131072},"parameters":"num_ctx 4096"}"#.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.context_window("tiny").unwrap(), Some(4096));
+        let req = h.join().unwrap();
+        assert!(req.starts_with("POST /api/show") && req.contains(r#"{"model":"tiny"}"#), "{req}");
+        // A gateway without /api/show is "unknown", not an error; a bad key stays a key problem.
+        let (url, h) = fake("404 Not Found", "{}".to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.context_window("tiny").unwrap(), None);
+        h.join().unwrap();
+        let (url, h) = fake("401 Unauthorized", "{}".to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.context_window("tiny").unwrap_err(), NetError::Auth);
+        h.join().unwrap();
+        assert!(c.context_window("bad model\n").is_err());
     }
 
     #[test]
