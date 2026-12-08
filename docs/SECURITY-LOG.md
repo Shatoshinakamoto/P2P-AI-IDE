@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — IDE settings file carries no secrets; import validates like manual entry (HX-16)
+- **Type:** hardening (new untrusted input file)
+- **CVE / CWE / advisory:** none; CWE-312, CWE-522, CWE-20, CWE-918, CWE-295, CWE-113, CWE-602, CWE-494, CWE-400, CWE-22
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/settings_io.rs`, `app/src-tauri/src/settings_io.rs`, `app/src/components/SettingsMove.tsx`
+- **What changed:** export has no field for keys, accounts or ids; import re-runs the gateway/routing checks, refuses unknown fields, previews, adds only new URLs without keys, never installs extensions. Accepted risk: a hand-edited file can name any https gateway; the preview shows it before Apply.
+- **Why it is secure now:** secrets cannot be written by construction; untrusted entries pass the same allow-lists as typed ones (ASVS V5).
+- **Verification:** core lib 184 passed (hostile bundles test), UI smoke 154 passed, cargo audit core clean; HistoryTest `2026-12-08_075529Z_settings-io_92179f9`, `2026-12-08_075545Z_ui-smoke_92179f9`.
+
 ## 2026-12-08 — Explain this folder fences folder data and never sends on its own (HX-19)
 - **Type:** hardening (new feature handling untrusted folder text)
 - **CVE / CWE / advisory:** none; OWASP LLM01/LLM06, CWE-117, CWE-200, CWE-400, CWE-59

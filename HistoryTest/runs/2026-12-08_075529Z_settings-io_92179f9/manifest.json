@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4d31f3da609518d43b747f72a3717b12c8d2e563ff9d1af2b9006e9a3dae6825",
+   "size": 1368
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "b5a1d49a1d82cbf3de6f96a4d974fc31efe8f8b2a65e40d1253afc1f4a1f920a",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "9528fdcae1b0a6f017b5e8548a1a7b1e6d93144cb2a6f10534057e652f606f46",
+   "size": 12106
+  },
+  "results/summary.txt": {
+   "sha256": "8d298ebed20fe5b0c3a99750758058873b29570c0b509e9119d9087f99894464",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f719cadfe38d2c4181af01591566d954291a6216e9dd876523dbede22ed0bea0",
+  "run_id": "2026-12-08_075141Z_ui-smoke_f510371"
+ },
+ "run": {
+  "area": "settings-io",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "92179f9fdb32d215dc4f071c57b85caa0567dcde",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:55:29Z",
+  "dirty": false,
+  "duration_s": 11.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_075529Z_settings-io_92179f9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core lib tests incl. settings_io (HX-16)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

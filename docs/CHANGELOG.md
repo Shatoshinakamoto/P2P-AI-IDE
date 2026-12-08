@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Move settings: export and import (HX-16, part 1)
+
+### Added
+- Gateways side bar **Move settings**: export gateways (no keys), routing choices and Open VSX ids to a JSON file;
+  import with preview, adds gateways without keys. Pages: [features/settings-export.md](features/settings-export.md),
+  [files/ide-settings-v1.md](files/ide-settings-v1.md). Share codes not built yet.
+- Evidence: [`2026-12-08_075529Z_settings-io_92179f9`](../HistoryTest/runs/2026-12-08_075529Z_settings-io_92179f9/RUN.md), [`2026-12-08_075545Z_ui-smoke_92179f9`](../HistoryTest/runs/2026-12-08_075545Z_ui-smoke_92179f9/RUN.md).
+
 ## 2026-12-08 - Explain this folder (HX-19)
 
 ### Added

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9c42bb090fad6b10b121b8d4f9db8953dfe96ec8cc8b4ea7d7f5c51a543ce4d3",
+   "size": 1497
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "7bb63016106c3434a2b30bb8fc67a8b730b534dcd1bcd0c2d027222f653068bb",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "cd64f57cdf6320a61df31886b427a2c5f45bda47d4cb543cf6776e98eaccff25",
+   "size": 15332
+  },
+  "results/summary.txt": {
+   "sha256": "336d6766b0d1a2a7d39adf68b3c4966cc1d9b5c3cda9e2e6e7a6c0d8ba0190ac",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "737774a857656aa5bdc80af4a24243e8820fc53107e01be2060230afdf3f2556",
+  "run_id": "2026-12-08_075529Z_settings-io_92179f9"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "92179f9fdb32d215dc4f071c57b85caa0567dcde",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:55:45Z",
+  "dirty": true,
+  "duration_s": 27.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_075545Z_ui-smoke_92179f9",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. HX-16 Move settings",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
