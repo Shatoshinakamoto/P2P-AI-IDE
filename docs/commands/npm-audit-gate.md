@@ -49,9 +49,12 @@ needs exactly these keys:
 
 Current entries:
 
-| id | package | why | requested by | added | expires |
-|---|---|---|---|---|---|
-| GHSA-fc5q-39xc-vjpf | picomatch | ReDoS (CVE-2026-112366) with no fixed release; reached only through build and lint tools, with globs from our own config | project owner, via the picomatch ReDoS thread | 2026-11-17 | 2026-12-31 |
+None (2026-12-08). The only entry, GHSA-fc5q-39xc-vjpf (picomatch), was removed because GitHub withdrew that
+advisory on 2026-11-18 (OSV shows `withdrawn`), so `npm audit` no longer reports it. Removed entries:
+
+| id | package | added | removed | why removed |
+|---|---|---|---|---|
+| GHSA-fc5q-39xc-vjpf | picomatch | 2026-11-17 | 2026-12-08 | advisory withdrawn upstream 2026-11-18 |
 
 Changing entries: add or renew one only in a pull request that also adds a `docs/SECURITY-LOG.md` entry, and get the
 project owner's approval. Remove an entry as soon as a fixed version is in the lock file. Misconfiguration risk: an

@@ -1,0 +1,11 @@
+id: 2026-12-08_092043Z_security-audit_0c6ad12
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 4
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 4.3
+commit: 0c6ad1255136a51f84211e498d9a39b16f06b5f5
+machine: cloud

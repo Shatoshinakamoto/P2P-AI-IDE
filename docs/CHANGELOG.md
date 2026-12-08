@@ -3,6 +3,10 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Dependency audit refresh (HX-18)
+### Security
+- RustSec and npm audits re-run after the HX batch: no vulnerabilities. Removed the picomatch npm audit exception (GHSA-fc5q-39xc-vjpf was withdrawn upstream). Run: [HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12](../HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12/RUN.md).
+
 ## 2026-12-08 - Fit prediction beside the context ring (HX-13 done)
 
 ### Added

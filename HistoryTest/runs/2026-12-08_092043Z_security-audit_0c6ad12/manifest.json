@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "23cffd1385741cef3b43ab41010a8f847864c23bb941c4a5d03c5d13a3a76c37",
+   "size": 1830
+  },
+  "command.txt": {
+   "sha256": "9a882566295780c140adbad6249796d4908d97de3f56afc79cf31b8c6c4d2fa1",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "72ac7daac617071bd57b8ed54618681d1d9abd7f5741fc375b43b8ec54b6796d",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "2bda53504b0e74a030b07b9a573246f5cec49a3eb9d63ef2aa6784291f3baaaf",
+   "size": 1798
+  },
+  "results/summary.txt": {
+   "sha256": "5b00844cd5e99161432a29c96fe0e257901c471019ce6132f3129b1c9249a20b",
+   "size": 272
+  }
+ },
+ "previous": {
+  "manifest_sha256": "27a2de555061ed03b8df3527a4e1aa46bfa3309eee511e7422b96a454803a817",
+  "run_id": "2026-12-08_085647Z_nexus-fit_cacc3a1"
+ },
+ "run": {
+  "area": "security-audit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0c6ad1255136a51f84211e498d9a39b16f06b5f5",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:20:43Z",
+  "dirty": true,
+  "duration_s": 4.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_092043Z_security-audit_0c6ad12",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "HX-18 batch dependency audit refresh (core, Tauri shell, webview, extension)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

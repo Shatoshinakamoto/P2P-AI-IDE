@@ -127,7 +127,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Open (parked 2026-12-08): MCP-NX has no HTTP route; its owner thread is paused with fourth mode until the owner resumes it |
-| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch |
+| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch. Last refresh 2026-12-08 (run 2026-12-08_092043Z_security-audit_0c6ad12): 0 vulnerabilities, 6 Tauri warnings, picomatch exception removed |
 | HX-19 | Native documenter "explain this folder" action | Done (f510371; features/explain-folder.md) |
 | HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Planned, needs PC |
 

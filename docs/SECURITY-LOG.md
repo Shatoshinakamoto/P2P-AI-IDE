@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — HX-18 dependency audit refresh; picomatch exception removed
+- **Type:** hardening
+- **CVE / CWE / advisory:** GHSA-fc5q-39xc-vjpf (withdrawn upstream 2026-11-18); RustSec warnings RUSTSEC-2026-0543, RUSTSEC-2024-0370, RUSTSEC-2026-0370/0371/0372, RUSTSEC-2024-0429 (unmaintained/unsound, no vulnerabilities)
+- **Severity:** no vulnerability found; the six RustSec items are warnings in Tauri's Linux GTK/D-Bus stack with no fixed upgrade (glib needs a Tauri major upgrade)
+- **Affected:** app/npm-audit-exceptions.json, docs/commands/npm-audit-gate.md
+- **What changed:** the only npm audit exception was removed because OSV and GitHub mark the advisory withdrawn and npm audit no longer reports it. The gate now runs with no exceptions at all.
+- **Why it is secure now:** every high or critical advisory, dev tooling included, fails the gate again with no carve-out (NIST RA-5, SI-2; SSDF RV.2).
+- **Verification:** cargo audit (core: clean; Tauri: 0 vulnerabilities, 6 allowed warnings), npm audit gate passed for app and vscode-extension: [HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12](../HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12/RUN.md)
+
 ## 2026-12-08 — NEXUS fit request stays on this computer (HX-13)
 - **Type:** hardening (new local request + untrusted answer)
 - **CVE / CWE / advisory:** none; CWE-918, CWE-74, CWE-400, CWE-190, CWE-79
