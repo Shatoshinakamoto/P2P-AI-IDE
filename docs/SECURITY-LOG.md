@@ -653,3 +653,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** a person-picked `.vsix` installs without a registry signature (none exists for a file). Controls kept: OS file dialog only, ≤ 50 MiB regular file, zip-slip and manifest checks, proposed-API refusal; code extensions need a second explicit tick; entries marked `local` and shown "from file, not verified"; web extensions still start without internet
 - **Why it is acceptable:** the person chooses the file deliberately (NIST CM-11 user-installed software); declarative-only by default (deny by default)
 - **Verification:** `installs_a_local_vsix_marked_unverified_hx8`, UI smoke 147/147 — `HistoryTest/runs/2026-12-08_072924Z_core_a055104`, `..._072939Z_ui-smoke_a055104`
+
+## 2026-12-08 — serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** RUSTSEC-2026-0650 (stack overflow parsing untrusted `Value`), RUSTSEC-2026-0649 (`RawValue` from map skips validation); CWE-674, CWE-20
+- **Severity:** no CVSS in the RustSec entries as shown by cargo audit; EPSS n/a; KEV: not listed
+- **Affected:** `core` and `app/src-tauri` with serde_json 1.0.154
+- **What changed:** serde_json 1.0.157 in both lockfiles (core `Cargo.toml` floor raised); pin-project-lite 0.2.17 (yanked) -> 0.2.19
+- **Why it is secure now:** patched versions per the advisories (SSDF PW.4, RV.2)
+- **Verification:** `cargo audit` core: 0 findings; Tauri shell: 0 vulnerabilities, 6 allowed GTK3 warnings (AUD-IDE-02); core tests 171 pass — `HistoryTest/runs/2026-12-08_073457Z_security-sca_b0393a1`, `..._073458Z_security-sca_b0393a1`

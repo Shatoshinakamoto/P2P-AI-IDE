@@ -2,7 +2,7 @@
 # and is tested everywhere (docs/features/editor-shell.md). The Tauri shell in app/src-tauri links this crate.
 # SECURITY: a few widely used crates only (supply chain, NIST SP 800-161, SSDF PW.4):
 #   * serde -- the derive for the records the shell sends to the webview;
-#   * serde_json -- saved gateways and chats, gateway answers (phase I2);
+#   * serde_json 1.0.157 -- saved gateways and chats, gateway answers (phase I2); >= 1.0.157 for RUSTSEC-2026-0649/0650;
 #   * sha2 (RustCrypto) -- SHA-256 "version" of a file, so a save never overwrites a change made outside the IDE;
 #   * ureq 3 -- the HTTPS client for gateways (phase I2): rustls with the ring provider and the Mozilla roots
 #     (webpki-roots); default features off so no gzip. The same version the P2P-AI desktop app locks.
@@ -28,7 +28,7 @@ path = "src/lib.rs"
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 sha2 = "0.10.9"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 ed25519-dalek = "3.0.0"
 base64 = "0.22.1"

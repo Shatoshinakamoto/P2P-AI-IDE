@@ -215,3 +215,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_072924Z_core_a055104,2026-12-08T07:29:24Z,core,a055104,,cloud container,pass,,,,"Core tests incl. Open VSX browse and local .vsix install (HX-7, HX-8)"
 2026-12-08_072939Z_ui-smoke_a055104,2026-12-08T07:29:39Z,ui-smoke,a055104,,cloud container,pass,147,0,,"UI smoke incl. browse, suggestions, install from file (HX-7, HX-8)"
 2026-12-08_073007Z_openvsx-live_a055104,2026-12-08T07:30:07Z,openvsx-live,a055104,,cloud container,pass,,,,Live Open VSX API check: browse params and detail fields used by HX-5/HX-7
+2026-12-08_073457Z_security-sca_b0393a1,2026-12-08T07:34:57Z,security-sca,b0393a1,,cloud container,pass,,,,cargo audit core after serde_json 1.0.157
+2026-12-08_073458Z_security-sca_b0393a1,2026-12-08T07:34:58Z,security-sca,b0393a1,,cloud container,pass,,,,cargo audit Tauri shell after serde_json 1.0.157 and pin-project-lite 0.2.19

@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Security: serde_json 1.0.157 (RUSTSEC-2026-0649, -0650), pin-project-lite 0.2.19
+
+### Security
+- `serde_json` 1.0.154 -> 1.0.157 in `core` and the Tauri shell: fixes stack overflow when parsing untrusted `Value`
+  input (RUSTSEC-2026-0650) and skipped validation for `RawValue` from a map (RUSTSEC-2026-0649). The IDE parses
+  gateway, registry and board JSON, so the first applies.
+- Yanked `pin-project-lite` 0.2.17 -> 0.2.19 (AUD-IDE-02, partial).
+
 ## 2026-12-08 - Extensions: category browse, folder suggestions, install from .vsix (HX-7, HX-8)
 
 ### Added

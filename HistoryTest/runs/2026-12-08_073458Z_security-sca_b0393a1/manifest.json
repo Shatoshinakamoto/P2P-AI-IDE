@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9ffab6d8bc5016ba741924dff439f55e4b6291283d72c90fa21eaf0d5fd8a9a3",
+   "size": 1379
+  },
+  "command.txt": {
+   "sha256": "e82b62961296f68b0f230992efb44f352e4d65545b0a549ebc8eae870f917886",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "270c19565bbcf3a0c165ba13ab3291cc5fb2c2cdabc5af9fc75db499a80660b5",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "1d2b62179dfc5d631504f0054219344fd5ad0d29689151790eebed1dfb99734b",
+   "size": 1879
+  },
+  "results/summary.txt": {
+   "sha256": "3645db95e243312f26613a54606c4ed01ae019efe80fab5931a4750dce2a25fc",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "78a204603495abc2b5aac4d15111e7ce3dcff4fb4c95b3b83c94141c0eaf2bf6",
+  "run_id": "2026-12-08_073457Z_security-sca_b0393a1"
+ },
+ "run": {
+  "area": "security-sca",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b0393a1",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:34:58Z",
+  "dirty": false,
+  "duration_s": 1.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_073458Z_security-sca_b0393a1",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "cargo audit Tauri shell after serde_json 1.0.157 and pin-project-lite 0.2.19",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

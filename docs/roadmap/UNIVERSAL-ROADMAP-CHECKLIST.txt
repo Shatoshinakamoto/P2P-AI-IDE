@@ -64,8 +64,8 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:18 (table) G-28 | Universal roadmap with totals in this repository | UR-1
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:19 (table) G-29 | Security and source audit of this repository | AUD-IDE
 [x] docs/security-audit-2026-12-05.md:29 (table) AUD-IDE-01 | High | CWE-79
-[ ] docs/security-audit-2026-12-05.md:30 (table) AUD-IDE-02 | Low | CWE-1104
+[~] docs/security-audit-2026-12-05.md:30 (table) AUD-IDE-02 | Low | CWE-1104
 [x] docs/security-audit-2026-12-05.md:31 (table) AUD-IDE-03 | Low | CWE-354, CWE-345
 [x] docs/security-audit-2026-12-05.md:35 (checkbox) AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit (16 restored byte-exact with notes; 4 were alre…
-[ ] docs/security-audit-2026-12-05.md:36 (checkbox) AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite`
+[~] docs/security-audit-2026-12-05.md:36 (checkbox) AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite` (2026-12-08: `pin-project-lite` 0.2.17 -> 0.2.19 done; the six GTK3-stack …
 [x] docs/security-audit-2026-12-05.md:37 (checkbox) AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)

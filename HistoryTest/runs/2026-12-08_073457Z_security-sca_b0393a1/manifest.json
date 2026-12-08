@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3043e77d2da3b80c21886063011daaf2304f9889398dd958cb379936e8539b9a",
+   "size": 1255
+  },
+  "command.txt": {
+   "sha256": "a5d17d4876c8c93d460f3ddd0db036bcfccfd0b352400ca1f516731955c0b7e5",
+   "size": 101
+  },
+  "environment.md": {
+   "sha256": "51194b96502324c5d88b73fd49de3e35845cfef5fe5ea0b40a6deab5713dd507",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "d71cb43361aa7c29f3571ab871c73a15c3d309108ae462dce5896a62d333a45c",
+   "size": 249
+  },
+  "results/summary.txt": {
+   "sha256": "c644c5e73429bdde48acbdb1262d97276de94a481f9a1296b9333c6a5a47aeb2",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c85f86d9553c3830f74041659e3de977212b2f6ceeff48180f114509bf00f88e",
+  "run_id": "2026-12-08_073007Z_openvsx-live_a055104"
+ },
+ "run": {
+  "area": "security-sca",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b0393a1",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:34:57Z",
+  "dirty": false,
+  "duration_s": 0.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_073457Z_security-sca_b0393a1",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "cargo audit core after serde_json 1.0.157",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
