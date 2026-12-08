@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash scripts/nexus_fit_e2e.sh /home/user/nexus-engine/target/debug/nexus-runtime /tmp/fitmodels core

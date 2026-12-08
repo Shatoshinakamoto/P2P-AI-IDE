@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — NEXUS fit request stays on this computer (HX-13)
+- **Type:** hardening (new local request + untrusted answer)
+- **CVE / CWE / advisory:** none; CWE-918, CWE-74, CWE-400, CWE-190, CWE-79
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/context.rs` (`parse_fit`), `core/src/client.rs` (`nexus_fit`), `app/src-tauri/src/net.rs` (`chat_fit`), `app/src/components/ContextRing.tsx`
+- **What changed:** the IDE asks `GET /v1/nexus/fit` only when the active gateway URL is an exact loopback NEXUS URL; the model name is checked and percent-encoded; answer capped at 64 KiB; verdict allow-listed to three words; numbers bounded; display only.
+- **Why it is secure now:** no request to remote gateways (SC-7); untrusted text never rendered.
+- **Verification:** core 194 passed, UI smoke 158, real nexus-runtime 3/3; HistoryTest `2026-12-08_085143Z_context-ring_5b7ef6d`, `2026-12-08_085201Z_ui-smoke_5b7ef6d`, `2026-12-08_085647Z_nexus-fit_cacc3a1`.
+
 ## 2026-12-08 — Project licence view is read-only and allow-listed (HX-9 / I8b)
 - **Type:** hardening (new untrusted gateway answer)
 - **CVE / CWE / advisory:** none; CWE-20, CWE-400, CWE-79, CWE-74, CWE-639

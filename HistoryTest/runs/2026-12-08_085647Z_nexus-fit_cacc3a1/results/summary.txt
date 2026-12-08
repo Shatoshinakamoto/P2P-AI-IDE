@@ -1,0 +1,11 @@
+id: 2026-12-08_085647Z_nexus-fit_cacc3a1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.7
+commit: cacc3a130c670444db1877abda7355c35458b905
+machine: cloud

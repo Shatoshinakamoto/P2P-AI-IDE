@@ -1,0 +1,5 @@
+model listed: stories15M-q4_0
+PASS real runtime fit: fits needs 345243788 of 15858966528 bytes, basis gguf-header
+PASS unlisted model -> no fit shown (404)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 195 filtered out; finished in 0.03s
+PASS route off by default answers 404 (IDE shows no verdict)

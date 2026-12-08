@@ -1,4 +1,4 @@
-# Gateway check scripts (HX-16, HX-9)
+# Gateway and runtime check scripts (HX-16, HX-9, HX-13)
 
 Development tests, not shipped. Both run as a normal user (no privileges needed); loopback only.
 
@@ -36,3 +36,13 @@ Development tests, not shipped. Both run as a normal user (no privileges needed)
 - **Security:** loopback only; keys random per run, passed by environment only (never argv or output); `mktemp` folder
   removed on exit; sets `NO_PROXY=127.0.0.1`.
 - **Exit codes / output:** `PASS`/`FAIL` lines; non-zero when keys or the project cannot be created.
+
+## `scripts/nexus_fit_e2e.sh`
+
+- **Purpose:** real check of the fit verdict (HX-13) against nexus-runtime (nexus-engine cfc4d35e or newer).
+- **Synopsis:** `scripts/nexus_fit_e2e.sh <nexus-runtime-binary> <models-folder> <path-to-core>` (no flags).
+- **What it does:** starts `nexus-runtime serve --models-dir <folder> --port 18436` with `NEXUS_FIT_ROUTE=1`, takes the
+  first model `/v1/models` lists, runs `cargo test --lib real_nexus_fit_hx13` (`P2PIDE_REAL_FIT_URL`,
+  `P2PIDE_REAL_FIT_MODEL`), restarts with the route off and checks 404.
+- **Security:** loopback only, no keys, `mktemp` folder removed; reads model headers only (no GPU work).
+- **Output / exit codes:** `PASS`/`FAIL` lines; non-zero when the runtime does not start.

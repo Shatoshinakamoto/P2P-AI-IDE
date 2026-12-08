@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Fit prediction beside the context ring (HX-13 done)
+
+### Added
+- "· fits / tight / won't fit" next to the Chat context ring for local NEXUS Runtime models, from NEXUS
+  `GET /v1/nexus/fit` (nexus-engine cfc4d35e, `NEXUS_FIT_ROUTE=1`): `context::parse_fit`, `Client::nexus_fit`, Tauri
+  `chat_fit`. Real check script `scripts/nexus_fit_e2e.sh`.
+- Evidence: [`2026-12-08_085143Z_context-ring_5b7ef6d`](../HistoryTest/runs/2026-12-08_085143Z_context-ring_5b7ef6d/RUN.md), [`2026-12-08_085201Z_ui-smoke_5b7ef6d`](../HistoryTest/runs/2026-12-08_085201Z_ui-smoke_5b7ef6d/RUN.md), [`2026-12-08_085647Z_nexus-fit_cacc3a1`](../HistoryTest/runs/2026-12-08_085647Z_nexus-fit_cacc3a1/RUN.md).
+
 ## 2026-12-08 - Allowed model licences for the linked project (HX-9 / I8b done)
 
 ### Added

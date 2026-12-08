@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e2ab8f26b0b6a828432bf37e65dc6f9664ca9db9e8adccd05bdb5dbdd80374ea",
+   "size": 1773
+  },
+  "command.txt": {
+   "sha256": "c2dca62a19d6f981ca2c5b43de01301fdf3bfff394227f46cb92edf6d309082f",
+   "size": 164
+  },
+  "environment.md": {
+   "sha256": "6b1ef5de44ae8980e0fff7f81efaa807b60ef84ff480d0e33aa220cd58817aee",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "fc238e848f8f0553aa6befaec3de4ace6d2cc142855d8f5124bb2aefc7bdc7d9",
+   "size": 313
+  },
+  "results/summary.txt": {
+   "sha256": "ff79ae5e768f924e08b0eedfd46f89e3e793da2d15354fb1d6338d2e8016976c",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "423d62378430096c43a6435e81b2738e84bda7ece4dd1bb6d2316742ec2ece59",
+  "run_id": "2026-12-08_085201Z_ui-smoke_5b7ef6d"
+ },
+ "run": {
+  "area": "nexus-fit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cacc3a130c670444db1877abda7355c35458b905",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:56:47Z",
+  "dirty": false,
+  "duration_s": 0.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_085647Z_nexus-fit_cacc3a1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE fit display against a real nexus-runtime (cfc4d35e)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

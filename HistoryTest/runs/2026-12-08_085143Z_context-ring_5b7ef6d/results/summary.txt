@@ -1,0 +1,11 @@
+id: 2026-12-08_085143Z_context-ring_5b7ef6d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 11.3
+commit: 5b7ef6d621fda5564dcf255c6759d48154f8b4c8
+machine: cloud

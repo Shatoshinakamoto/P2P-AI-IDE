@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4f5b6871482c410043995ea8af09246af67d2eee39839ec1f56397a705aadc96",
+   "size": 1389
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "911746b44daeac307349ec26934c597a70b99bfce84779ad2cadb532bd5cbe91",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "4b98d4210f74c807ac51f454253d196c97ee557dea7d519600b688331fc02a0c",
+   "size": 12824
+  },
+  "results/summary.txt": {
+   "sha256": "5c5b08883321a4fcd5ada16c2d0414a5772c0b89eb620dffd39ffbfb775ec506",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0377798c90644bfd3954f1f3aad0acf6b94f7ec0972231f01ca1b2fe2a629160",
+  "run_id": "2026-12-08_082136Z_ui-smoke_cb21eb9"
+ },
+ "run": {
+  "area": "context-ring",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5b7ef6d621fda5564dcf255c6759d48154f8b4c8",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:51:43Z",
+  "dirty": false,
+  "duration_s": 11.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_085143Z_context-ring_5b7ef6d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core lib tests incl. NEXUS fit parser + client (HX-13)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

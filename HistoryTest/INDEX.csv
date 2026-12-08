@@ -236,3 +236,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_082129Z_vscode-extension_cb21eb9,2026-12-08T08:21:29Z,vscode-extension,cb21eb9,,cloud container,pass,60,0,0,VS Code extension tests incl. licence_unresolved vector
 2026-12-08_082130Z_licence-gateway_cb21eb9,2026-12-08T08:21:30Z,licence-gateway,cb21eb9,,cloud container,pass,,,,project licence view against a real P2P-AI gateway (58df9f76)
 2026-12-08_082136Z_ui-smoke_cb21eb9,2026-12-08T08:21:36Z,ui-smoke,cb21eb9,,cloud container,pass,,,,UI smoke incl. HX-9 Allowed model licences
+2026-12-08_085143Z_context-ring_5b7ef6d,2026-12-08T08:51:43Z,context-ring,5b7ef6d,,cloud container,pass,,,,core lib tests incl. NEXUS fit parser + client (HX-13)
+2026-12-08_085201Z_ui-smoke_5b7ef6d,2026-12-08T08:52:01Z,ui-smoke,5b7ef6d,,cloud container,pass,,,,UI smoke incl. HX-13 fit verdict
+2026-12-08_085647Z_nexus-fit_cacc3a1,2026-12-08T08:56:47Z,nexus-fit,cacc3a1,,cloud container,pass,,,,IDE fit display against a real nexus-runtime (cfc4d35e)

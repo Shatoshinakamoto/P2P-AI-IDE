@@ -122,7 +122,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Done 2026-12-08 (gateway, local sandbox or container) |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Done 2026-12-08 |
 | HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |
-| HX-13 | Context ring and fit prediction from the NEXUS runtime | Partial: ring done (3c76ad8; features/context-ring.md); fit prediction open, needs a read-only NEXUS runtime fit route (nexus-fit is CLI only) |
+| HX-13 | Context ring and fit prediction from the NEXUS runtime | Done: ring (3c76ad8) + fit verdict from NEXUS `GET /v1/nexus/fit` (5b7ef6d, real runtime check); features/context-ring.md |
 | HX-14 | Network-training opt-in status (read-only, never enables) | Done (81a0456; features/nexus-node-status.md) |
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
