@@ -153,7 +153,10 @@ because no dependency changed).
    (AppContainer) and the gateway sandbox; licence messages against a gateway with licence routing on.
 4. I7 TandemForge side-by-side with a real model; Accounts desktop click-through.
 5. HX-14/HX-15 panel against a real NEXUS Runtime (swarm off, swarm on, management token set -> "open NEXUS Desktop").
-6. No GPU work is involved in any HX task.
+6. HX-16 in the desktop window: Export/Import through the OS dialogs, and a share code made on one computer and opened
+   on a second one through a gateway with `GATEWAY_SETTINGS_SHARES=keys` (cloud only tested `open` and `off`).
+7. HX-13 ring against a real P2P-AI gateway `/api/show`; HX-19 Explain this folder with a real model.
+8. No GPU work is involved in any HX task.
 
 ## 9. Test evidence
 
