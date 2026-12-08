@@ -3,6 +3,13 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - CREDITS.md
+
+### Added
+- `CREDITS.md`: every inspiration of the hybrid IDE + ADE with licence notes (VS Code, VSCodium, Open VSX, Claude
+  Code / desktop, NEXUS Develop, Hermes Agent Kanban, FocusQueue, OpenClaw, Codex, OpenCode, Antigravity); NOTICE
+  points to it.
+
 ## 2026-12-08 - Security: serde_json 1.0.157 (RUSTSEC-2026-0649, -0650), pin-project-lite 0.2.19
 
 ### Security

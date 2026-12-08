@@ -18,3 +18,5 @@ copied into this repository (checked 2026-12-01).
 P2P-AI (github.com/Shatoshinakamoto/P2P-AI, Apache-2.0): the IDE speaks its
 gateway and discovery protocols; core/tests/vectors/discovery-vectors.json is
 an unchanged copy of its decentralized/protocol/vectors/vectors.json.
+
+Credits and inspirations (ideas only, no code copied) are listed in CREDITS.md.

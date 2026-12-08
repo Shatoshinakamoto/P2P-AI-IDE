@@ -1,0 +1,35 @@
+# Credits and inspirations
+
+P2P-AI IDE is a hybrid IDE and ADE (agent development environment). These projects shaped it. Unless a row says
+otherwise, **only ideas, layouts or workflows were taken; no source code or assets were copied**. Bundled third-party
+code keeps its own licence: see [NOTICE](NOTICE), `app/src-tauri/THIRD-PARTY-NOTICES.txt` and the lockfiles.
+
+Licence column: as stated by the source. Rows marked † were checked for NEXUS Engine on 2026-12-05 (nexus-engine
+`CREDITS.md`); the rest were added 2026-12-08 from the projects' own pages and package metadata. Re-check a licence
+at the source before reusing any code, and add an `Attribution:` header and a NOTICE line when you do.
+
+## Editor and extensions
+
+| Project | Licence | What informed the IDE | Link |
+|---|---|---|---|
+| **Visual Studio Code** (Microsoft) | MIT (the `vscode` source); Microsoft's builds and the Visual Studio Marketplace have their own terms | Workbench layout, extension API and contribution points, Dark Modern / Light Modern themes; the editor uses VS Code's services through `@codingame/monaco-vscode-api` (bundled, MIT) | <https://github.com/microsoft/vscode> |
+| **VSCodium** | MIT | Open-source VS Code build without Microsoft telemetry; Open VSX as the extension registry; the Node extension host is our own build of the open server (I6c) | <https://vscodium.com/> |
+| **Open VSX** (Eclipse Foundation) | Server EPL-2.0; each extension has its own licence | The only registry the IDE contacts; signature and hash checks before install; browse, categories and detail pages (I6a-I6d, HX-5..HX-8) | <https://open-vsx.org/> |
+| **Monaco Editor** / **monaco-vscode-api** (Microsoft / CodinGame) | MIT | The editor itself (bundled) | <https://github.com/CodinGame/monaco-vscode-api> |
+
+The IDE never contacts the Visual Studio Marketplace: its terms limit use of the Marketplace and its extensions to
+Microsoft's own products and services.
+
+## Agents and the ADE
+
+| Project | Licence | What informed the IDE | Link |
+|---|---|---|---|
+| **Claude Code** and **Claude desktop** (Anthropic) † | Proprietary | Ask / Plan / Auto style permission modes, per-run approval, plan-and-log views, project instructions that only the person edits; ideas only | <https://claude.com/claude-code> |
+| **NEXUS Engine Desktop, Develop tab** (same owner) | MIT OR Apache-2.0 | Agent workspace board, evidence-before-done rule, record shape and ids shared with Develop (HX-1..HX-4, I8e); no code copied, the IDE has its own implementation | <https://github.com/Shatoshinakamoto/nexus-engine> |
+| **Hermes Agent Kanban** (Nous Research) † | Hermes Agent is MIT | A model may request review but not finish work; board tools a model calls | <https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban> |
+| **FocusQueue** (haelyra) † | No licence stated on the repository page (so: ideas only) | "Today's focus" plus one ordered queue | <https://github.com/haelyra/FocusQueue> |
+| **OpenClaw** (OpenClaw Foundation) † | MIT | Reaching agents from chat channels (planned) | <https://github.com/openclaw/openclaw> |
+| **OpenAI Codex** and **OpenCode** † | Apache-2.0 / MIT | Sandbox design and agent workflow; the Windows sandbox code vendored in P2P-AI carries its LICENSE and NOTICE | <https://github.com/openai/codex>, <https://github.com/anomalyco/opencode> |
+| **Google Antigravity** † | Proprietary | Agent manager view (planned) | <https://antigravity.google/> |
+| **TandemForge** (same owner) | see its repository | Local OS sandbox ported from it (I5c), local engine pairing (I7) | <https://github.com/Shatoshinakamoto/TandemForge> |
+| **P2P-AI** (same owner) | Apache-2.0 | Gateway, discovery, missions, licence routing protocols | <https://github.com/Shatoshinakamoto/P2P-AI> |

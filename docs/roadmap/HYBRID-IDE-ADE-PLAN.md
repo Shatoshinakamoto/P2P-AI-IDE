@@ -70,7 +70,7 @@ extension that is not on Open VSX simply is not offered (the person can install 
 with the same signature or hash checks and a visible "unsigned, from file" warning).
 
 ### 3.5 Inspirations (ideas only; licences respected)
-Nothing below was copied as code. Before any code is reused its licence is read at the source, an `Attribution:` header
+Nothing below was copied as code. The maintained list is [CREDITS.md](../../CREDITS.md). Before any code is reused its licence is read at the source, an `Attribution:` header
 and a `NOTICE` / CREDITS line are added, and the licence file is kept. Names below are the owner's list.
 
 | Inspiration | What we borrow (idea) | Licence note |
