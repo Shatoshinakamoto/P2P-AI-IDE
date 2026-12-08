@@ -27,6 +27,7 @@ pub mod licence;
 pub mod localbox;
 pub mod long_run;
 pub mod nexus;
+pub mod nexus_node;
 pub mod node_host;
 pub mod projects;
 pub mod routing;

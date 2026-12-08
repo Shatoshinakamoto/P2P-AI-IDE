@@ -339,6 +339,15 @@ pub async fn nexus_status(app: AppHandle) -> Result<NexusStatusView, String> {
     })
 }
 
+/// HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime.
+///
+/// Security: GET only (the core module never calls a toggle route), loopback only, capped and allow-listed fields;
+/// see core/src/nexus_node.rs (NIST AC-6, SC-7; CWE-918, CWE-200, CWE-400).
+#[tauri::command]
+pub async fn nexus_node_status() -> Result<p2p_ide_core::nexus_node::NodeStatus, String> {
+    tauri::async_runtime::spawn_blocking(p2p_ide_core::nexus_node::read).await.map_err(|_| "internal error".to_string())
+}
+
 /// Verifies a running NEXUS Proxy or NEXUS Runtime service on `127.0.0.1` (default/studio port or explicit
 /// custom unprivileged port), checks `/v1/models`, saves it without an API key, and makes it active.
 #[tauri::command]

@@ -262,7 +262,7 @@ impl ProbeResult {
     }
 }
 
-fn probe_agent() -> ureq::Agent {
+pub(crate) fn probe_agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_global(Some(PROBE_TIMEOUT))
         .timeout_connect(Some(Duration::from_secs(1)))

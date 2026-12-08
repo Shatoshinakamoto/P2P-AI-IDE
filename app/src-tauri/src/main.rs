@@ -210,6 +210,7 @@ fn main() {
             net::tandemforge_connect,
             net::nexus_status,
             net::nexus_connect,
+            net::nexus_node_status,
             net::chat_send,
             net::chat_stop,
             net::chats_list,

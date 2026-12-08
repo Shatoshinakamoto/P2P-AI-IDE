@@ -517,6 +517,12 @@ exports.activate = async (ctx) => {
             id: gws.find((g) => g.kind === "nexus" && g.name.startsWith("NEXUS Runtime"))?.id ?? null,
           },
         };
+        case "nexus_node_status": return {
+          runtime_url: "http://127.0.0.1:11436", reachable: true,
+          swarm: { state: "on", networking: "running", kill_engaged: false, lan_listen: true, peers: 3, swarms: 2, node_id: "abcdef0123456789" },
+          training: { kind: "shown", loop_enabled: true, require_dp: true, more: false,
+            models: [{ model: "<b>m1</b>", enabled: true, publish: false }, { model: "m2", enabled: false, publish: false }] },
+        };
         case "nexus_connect": {
           if (args.role !== "proxy" && args.role !== "runtime") throw "bad input";
           const p = args.port ?? (args.role === "proxy" ? 11435 : 11436);
@@ -1073,6 +1079,15 @@ try {
   const nx = page.getByRole("region", { name: "NEXUS Engine on this computer" });
   await nx.getByText(/airlock 250 tok/).waitFor();
   check("NEXUS telemetry shows as text (no element from simd string)", (await nx.locator("b").count()) === 0 && /avx2<b>probe<\/b>/.test(await nx.innerText()));
+  // HX-14/HX-15: read-only swarm + network-training panel; no switches, names render as text.
+  const nn = nx.getByRole("region", { name: "What this computer shares" });
+  await nn.getByRole("button", { name: "Show" }).click();
+  await nn.getByText(/3 peers · 2 swarms/).waitFor();
+  const nnText = await nn.innerText();
+  check("HX-15 swarm status shows state, peers and swarms (read-only)", /Peer swarms: on/.test(nnText) && /Node id abcdef0123456789/.test(nnText), nnText.replace(/\s+/g, " "));
+  check("HX-14 network training lists models as text, privacy noise noted, no toggles",
+    /<b>m1<\/b>: learning/.test(nnText) && /privacy noise required/.test(nnText) && (await nn.locator("b").count()) === 0 &&
+    (await nn.locator("input, [role=switch]").count()) === 0 && (await nn.getByRole("button").count()) === 1);
   await nx.getByRole("button", { name: "Connect Proxy" }).click();
   const savedList = page.getByRole("list", { name: "Saved gateways" });
   const nxProxyRow = savedList.locator("li", { hasText: "NEXUS Proxy (this computer)" });

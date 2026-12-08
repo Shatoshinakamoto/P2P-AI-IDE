@@ -162,6 +162,29 @@ export interface NexusStatusView {
   runtime: NexusServiceStatus;
 }
 export const nexusStatus = () => call<NexusStatusView>("nexus_status");
+/** HX-15: peer swarm view (read-only; no addresses). */
+export interface NexusSwarmView {
+  state: string;
+  networking: string;
+  kill_engaged: boolean;
+  lan_listen: boolean;
+  peers: number;
+  swarms: number;
+  node_id: string | null;
+}
+/** HX-14: network-training view (read-only; the IDE never switches it on). */
+export type NexusTrainingView =
+  | { kind: "shown"; loop_enabled: boolean; require_dp: boolean; models: { model: string; enabled: boolean; publish: boolean }[]; more: boolean }
+  | { kind: "needs_desktop" }
+  | { kind: "unavailable" };
+export interface NexusNodeStatus {
+  runtime_url: string;
+  reachable: boolean;
+  swarm: NexusSwarmView | null;
+  training: NexusTrainingView;
+}
+/** Reads swarm + network-training status from the local NEXUS Runtime (GET only). */
+export const nexusNodeStatus = () => call<NexusNodeStatus>("nexus_node_status");
 /** Connects to a running local NEXUS Proxy or NEXUS Runtime instance (optional custom loopback port). */
 export const nexusConnect = (role: NexusRole, port: number | null = null) =>
   call<GatewayCheck>("nexus_connect", { role, port });
