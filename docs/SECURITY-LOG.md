@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Chat context ring reads /api/show with an allow-list (HX-13)
+- **Type:** hardening (new untrusted input)
+- **CVE / CWE / advisory:** none; controls for CWE-20, CWE-1284, CWE-400, CWE-79
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/context.rs`, `core/src/client.rs` (`context_window`), `app/src-tauri/src/net.rs`, `app/src/components/ContextRing.tsx`
+- **What changed:** the window number from the gateway is read only from `num_ctx` or `<arch>.context_length`, range 1..16 Mi, body capped at 512 KiB; the value is display-only. Accepted risk: a contributor node can report a wrong window (informational only).
+- **Why it is secure now:** untrusted numbers cannot change what is sent or drop messages; parsing is bounded.
+- **Verification:** core lib 179 passed, UI smoke 151 passed; HistoryTest `2026-12-08_074725Z_context-ring_3c76ad8`, `2026-12-08_074741Z_ui-smoke_3c76ad8`.
+
 ## 2026-12-08 — NEXUS node status panel is read-only by construction (HX-14, HX-15)
 - **Type:** hardening (new feature reading local runtime state)
 - **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-200, CWE-400, CWE-117, CWE-79, CWE-522

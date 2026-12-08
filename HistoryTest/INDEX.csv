@@ -221,3 +221,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_073845Z_ui-smoke_61ec8bf,2026-12-08T07:38:45Z,ui-smoke,61ec8bf,,cloud container,pass,148,0,,UI smoke incl. credits ledger (HX-11)
 2026-12-08_074321Z_nexus-node_81a0456,2026-12-08T07:43:21Z,nexus-node,81a0456,,cloud container,pass,,,,core lib tests incl. nexus_node (HX-14/15)
 2026-12-08_074332Z_ui-smoke_81a0456,2026-12-08T07:43:32Z,ui-smoke,81a0456,,cloud container,pass,,,,UI smoke incl. HX-14/15 panel
+2026-12-08_074725Z_context-ring_3c76ad8,2026-12-08T07:47:25Z,context-ring,3c76ad8,,cloud container,pass,,,,core lib tests incl. context window parser (HX-13)
+2026-12-08_074741Z_ui-smoke_3c76ad8,2026-12-08T07:47:41Z,ui-smoke,3c76ad8,,cloud container,pass,,,,UI smoke incl. HX-13 context ring

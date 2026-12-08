@@ -44,7 +44,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:122 (table) HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:123 (table) HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:124 (table) HX-12 | Show the **served** lane when the gateway starts reporting it (I8a)
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:125 (table) HX-13 | Context ring and fit prediction from the NEXUS runtime
+[~] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:125 (table) HX-13 | Context ring and fit prediction from the NEXUS runtime
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:126 (table) HX-14 | Network-training opt-in status (read-only, never enables)
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:127 (table) HX-15 | Peer swarm status (read-only)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:128 (table) HX-16 | Settings export/import with share codes

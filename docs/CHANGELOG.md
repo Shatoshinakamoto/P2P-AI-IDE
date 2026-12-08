@@ -3,6 +3,14 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Chat context ring (HX-13)
+
+### Added
+- Ring beside the model picker: the model's context window from the gateway's `POST /api/show` and an estimate of
+  how much the chat and draft use (`core/src/context.rs`, `Client::context_window`, command `chat_context_window`,
+  `ContextRing.tsx`). Page: [features/context-ring.md](features/context-ring.md). Fit prediction not built yet.
+- Evidence: [`2026-12-08_074725Z_context-ring_3c76ad8`](../HistoryTest/runs/2026-12-08_074725Z_context-ring_3c76ad8/RUN.md), [`2026-12-08_074741Z_ui-smoke_3c76ad8`](../HistoryTest/runs/2026-12-08_074741Z_ui-smoke_3c76ad8/RUN.md).
+
 ## 2026-12-08 - NEXUS node status: what this computer shares (HX-14, HX-15)
 
 ### Added
