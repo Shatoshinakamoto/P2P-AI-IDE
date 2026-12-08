@@ -1,0 +1,11 @@
+id: 2026-12-08_092423Z_ui-smoke_cded9fb
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 27.9
+commit: cded9fb06d9b9de457afad946dbf47a95e679a44
+machine: cloud

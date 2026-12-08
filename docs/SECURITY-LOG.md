@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Licence receipts on tools turns and in the extension stay bounded and text-only (I8b)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-20, CWE-79, CWE-113, CWE-400 addressed)
+- **Severity:** none; display-only change
+- **Affected:** core/src/agent.rs, app/src/components/ChatView.tsx, app/src/ipc.ts, vscode-extension/src/gateway/{client,licence}.ts, vscode-extension/src/agent/tools.ts, vscode-extension/src/chatView.ts, vscode-extension/media/chat.js
+- **What changed:** receipts from each tools step are kept distinct and capped at 8 per turn; the extension reads the two receipt headers through the same allow-list as the core (a repeated header is ignored) and shows the label with `textContent`.
+- **Why it is secure now:** gateway header text never becomes markup (CWE-79) or unbounded state (CWE-400); invalid values are dropped (CWE-20, CWE-113). Display only: the gateway enforces licences (NIST AC-3).
+- **Verification:** core 195 passed, UI smoke 159 passed, extension 63 passed, extension view smoke pass with a markup-bearing label: [HistoryTest/runs/2026-12-08_092614Z_vscode-extension_f9e9394](../HistoryTest/runs/2026-12-08_092614Z_vscode-extension_f9e9394/RUN.md), [HistoryTest/runs/2026-12-08_092615Z_vscode-extension-view_f9e9394](../HistoryTest/runs/2026-12-08_092615Z_vscode-extension-view_f9e9394/RUN.md)
+
 ## 2026-12-08 — HX-18 dependency audit refresh; picomatch exception removed
 - **Type:** hardening
 - **CVE / CWE / advisory:** GHSA-fc5q-39xc-vjpf (withdrawn upstream 2026-11-18); RustSec warnings RUSTSEC-2026-0543, RUSTSEC-2024-0370, RUSTSEC-2026-0370/0371/0372, RUSTSEC-2024-0429 (unmaintained/unsound, no vulnerabilities)

@@ -3,9 +3,11 @@
 * **Status:** built 2026-12-08 (owner goal G-25). Done: licence refusals as actionable messages in the app and the
   VS Code extension; the served model's licence shown after a plain chat answer in the app; the linked project's
   accepted licence set (**Missions → Allowed model licences**, from P2P-AI `GET /v1/projects/{id}/licence`, 58df9f76).
-  Still open (small): the receipt for agent (tools) turns and in the extension's chat view.
+  Receipts also show after agent (tools) turns and in the VS Code extension's chat view (2026-12-08): a tools turn
+  makes several model calls, so it lists every distinct licence its steps were served under (at most 8).
 * **Code:** `core/src/licence.rs`, `core/src/client.rs` (`check_chat_status`, `StreamEnd.licence`),
-  `vscode-extension/src/gateway/licence.ts` + `client.ts`, `app/src/components/ChatView.tsx` (footer label).
+  `vscode-extension/src/gateway/licence.ts` + `client.ts`, `app/src/components/ChatView.tsx` (footer label),
+  `core/src/agent.rs` + `vscode-extension/src/agent/tools.ts` (`TurnEnd.licences`), `vscode-extension/media/chat.js`.
   Shared cases: `core/tests/vectors/licence.json` (run by both clients).
 
 ## 1. Overview
@@ -42,6 +44,8 @@ answer_error`) now also map licence codes, so a 503 `licence_unresolved` from th
 |---|---|---|
 | Gateway text injected into the UI or logs | only the error **code** is matched; message text is never shown | CWE-209, CWE-117, CWE-79 |
 | Licence hint used to mask an auth failure (or the reverse) | `licence_conflict` counts only at 403; other licence codes only at 503 | CWE-345 |
+| Many receipts in one tools turn | distinct receipts only, at most 8 per turn (`MAX_TURN_LICENCES`) | CWE-400 |
+| Markup in a receipt label (extension view) | label set with `textContent`, never HTML; values already allow-listed | CWE-79 |
 | Header injection through receipts | SPDX characters only, ≤128 bytes; obligations `[a-z0-9-]` ≤40, ≤16 entries | CWE-20, CWE-113 |
 | Memory exhaustion | refusal bodies read up to 4 KiB | CWE-400 |
 | False legal assurance | the licence is shown as reported; the tooltip asks the person to check obligations | — |
@@ -51,14 +55,17 @@ answer_error`) now also map licence codes, so a 503 `licence_unresolved` from th
 
 ## 4. How to use it
 Nothing to set. Chat with a gateway that has licence routing on; a refusal appears as the chat's error line, a served
-answer shows its licence in the footer next to the routing label.
+answer shows its licence in the footer next to the routing label (app) or under the messages (extension). After a
+tools turn served by more than one model licence, the label reads, for example,
+`model licences Apache-2.0 · attribution; MIT`.
 
 ## 5. Dependencies
 None new. Gateway contract checked 2026-12-08 against P2P-AI 13015894 (`internal/gateway/server.go` `licenceErrorCode`,
 `internal/gateway/licence_facts.go`).
 
 ## 6. Limitations
-Receipts show for plain chat in the app only (agent turns return a turn summary, not the stream end). The project view
+Receipts show the licence of the model the gateway says served each step; the IDE cannot check that claim. The
+extension keeps one label for the last turn (a new chat clears it on the next answer). The project view
 needs P2P-AI 58df9f76 or newer (older gateways: "does not show project licences yet") and a linked project. Only the
 inactive case was exercised against a live gateway; the active case is covered by unit tests. If the gateway changes
 its codes, unknown codes fall back to the old status text.
@@ -73,3 +80,8 @@ See the changelog entries of 2026-12-08 (licence) for the HistoryTest runs. Proj
 [`2026-12-08_082130Z_licence-gateway_cb21eb9`](../../HistoryTest/runs/2026-12-08_082130Z_licence-gateway_cb21eb9/RUN.md) (real gateway 4/4),
 [`2026-12-08_082129Z_vscode-extension_cb21eb9`](../../HistoryTest/runs/2026-12-08_082129Z_vscode-extension_cb21eb9/RUN.md) (60 passed),
 [`2026-12-08_082136Z_ui-smoke_cb21eb9`](../../HistoryTest/runs/2026-12-08_082136Z_ui-smoke_cb21eb9/RUN.md) (157 passed).
+Agent-turn and extension receipts:
+[`2026-12-08_092309Z_core_cded9fb`](../../HistoryTest/runs/2026-12-08_092309Z_core_cded9fb/RUN.md) (core 195 passed),
+[`2026-12-08_092423Z_ui-smoke_cded9fb`](../../HistoryTest/runs/2026-12-08_092423Z_ui-smoke_cded9fb/RUN.md) (159 passed; the run before it failed on a stale build, see its note),
+[`2026-12-08_092614Z_vscode-extension_f9e9394`](../../HistoryTest/runs/2026-12-08_092614Z_vscode-extension_f9e9394/RUN.md) (63 passed),
+[`2026-12-08_092615Z_vscode-extension-view_f9e9394`](../../HistoryTest/runs/2026-12-08_092615Z_vscode-extension-view_f9e9394/RUN.md) (view smoke pass).

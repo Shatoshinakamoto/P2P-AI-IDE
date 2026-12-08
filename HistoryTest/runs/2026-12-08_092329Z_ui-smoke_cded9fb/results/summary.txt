@@ -1,0 +1,11 @@
+id: 2026-12-08_092329Z_ui-smoke_cded9fb
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 35.6
+commit: cded9fb06d9b9de457afad946dbf47a95e679a44
+machine: cloud

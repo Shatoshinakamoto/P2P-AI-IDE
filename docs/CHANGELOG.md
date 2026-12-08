@@ -3,6 +3,12 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Licence receipts on tools turns and in the VS Code extension (I8b)
+### Added
+- Agent (tools) turns now show the served model licence in the chat footer. A turn lists every distinct licence its steps were served under (at most 8), since a swarm gateway may serve steps from different nodes (`TurnEnd.licences` in core and the extension).
+- The VS Code extension reads the receipt headers on plain and tools answers and shows them under the messages, as text.
+- Runs: [core](../HistoryTest/runs/2026-12-08_092309Z_core_cded9fb/RUN.md) 195 passed, [UI smoke](../HistoryTest/runs/2026-12-08_092423Z_ui-smoke_cded9fb/RUN.md) 159 passed, [extension](../HistoryTest/runs/2026-12-08_092614Z_vscode-extension_f9e9394/RUN.md) 63 passed, [extension view](../HistoryTest/runs/2026-12-08_092615Z_vscode-extension-view_f9e9394/RUN.md) pass.
+
 ## 2026-12-08 - Dependency audit refresh (HX-18)
 ### Security
 - RustSec and npm audits re-run after the HX batch: no vulnerabilities. Removed the picomatch npm audit exception (GHSA-fc5q-39xc-vjpf was withdrawn upstream). Run: [HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12](../HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12/RUN.md).

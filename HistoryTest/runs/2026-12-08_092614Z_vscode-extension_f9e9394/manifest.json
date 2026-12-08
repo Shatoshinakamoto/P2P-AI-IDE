@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d1fae548b598e21938f33f93808d186aac5996425e17e695ab9fb5caf640e6b8",
+   "size": 1548
+  },
+  "command.txt": {
+   "sha256": "95d061bc1e748e091bda46059ad5fe5a4dc2e7ff8cc77d65b51f7be93b47dfe1",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "f82c44be070a220591af868ff8eceb5423da4d18b5ee5b6d55ccad04ac3e9f42",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "6729426c25783c086ee0ef6b89bbcc39d2f3ef2205e98f8f78cd6687aaed2fab",
+   "size": 10358
+  },
+  "results/summary.txt": {
+   "sha256": "1880350e38426b293ac30667165c9d25dfe96ed88650e209530e011966be03a6",
+   "size": 260
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f1b154e7ca950c2ec901fc0ccf6fcbdc498a92cb68a128ff575b12e6085b020b",
+  "run_id": "2026-12-08_092423Z_ui-smoke_cded9fb"
+ },
+ "run": {
+  "area": "vscode-extension",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f9e9394508c6e4ccadc4e45a022949298071d8e0",
+  "count_unit": "packages",
+  "date_utc": "2026-12-08T09:26:14Z",
+  "dirty": false,
+  "duration_s": 1.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_092614Z_vscode-extension_f9e9394",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 63,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Extension unit tests after licence receipts (I8b)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

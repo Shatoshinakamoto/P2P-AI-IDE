@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2bffea7dc48262709a76fa80969dc0951b67dab4c07ba4e41e5968d703f935c3",
+   "size": 1524
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "12f7972f0afc7590c026b296ed74adc9d33d39426d68de1e9e8ff39a2581b5f8",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "5943f6a5e3c26b5254d8b68700393fecccc72a09f4741244ad3cd2388a2e6dfe",
+   "size": 4023
+  },
+  "results/summary.txt": {
+   "sha256": "0d65903448927aaa17c6f568078b31d67f8cde005cd52768e5ca6fa9189b115a",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "96621c287cb3f63b7bede0260899a6402b3f46c2f55198858d25b2b790554d20",
+  "run_id": "2026-12-08_092309Z_core_cded9fb"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cded9fb06d9b9de457afad946dbf47a95e679a44",
+  "count_unit": "packages",
+  "date_utc": "2026-12-08T09:23:29Z",
+  "dirty": false,
+  "duration_s": 35.6,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_092329Z_ui-smoke_cded9fb",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke after agent-turn licence receipts (I8b)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

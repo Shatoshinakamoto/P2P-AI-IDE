@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "624fd3d703d66e759ef62b32c9fea5e9f2cf0b0024de1db440d4e9e41331c84a",
+   "size": 1613
+  },
+  "command.txt": {
+   "sha256": "f8c0f7713977a64f969d6a7c96cc83234ce64e0a01afd41cbbacceef9e039bef",
+   "size": 124
+  },
+  "environment.md": {
+   "sha256": "fcb49f145a26d9bbbdfd372b9ba42cafeee3510e9812103c46da00cc3ab9893b",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "54d480fdd473b024795537f84e1609640b68f374c14b134b8437a8ada0f081c2",
+   "size": 92
+  },
+  "results/summary.txt": {
+   "sha256": "2542fceb6e1397fa5e6267ce06ec4e71a1f62cc7c63d5f6fde5f89e0a785dec0",
+   "size": 301
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1cfd9a1d1312e4a05dd53922d107a456475ce940435d5dd11147a5ac6d9e9fff",
+  "run_id": "2026-12-08_092614Z_vscode-extension_f9e9394"
+ },
+ "run": {
+  "area": "vscode-extension-view",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f9e9394508c6e4ccadc4e45a022949298071d8e0",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:26:15Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_092615Z_vscode-extension-view_f9e9394",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Chat view webview smoke with the licence label (I8b)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

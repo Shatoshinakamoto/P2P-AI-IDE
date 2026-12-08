@@ -1,0 +1,11 @@
+id: 2026-12-08_092615Z_vscode-extension-view_f9e9394
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.5
+commit: f9e9394508c6e4ccadc4e45a022949298071d8e0
+machine: cloud

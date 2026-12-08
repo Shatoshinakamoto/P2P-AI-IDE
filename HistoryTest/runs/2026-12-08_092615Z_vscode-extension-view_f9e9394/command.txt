@@ -1,0 +1,2 @@
+# run in repository folder `vscode-extension`, as an argument list (no shell)
+node tests/ui/view-smoke.cjs /tmp/vs/chat.png

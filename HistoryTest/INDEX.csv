@@ -240,3 +240,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_085201Z_ui-smoke_5b7ef6d,2026-12-08T08:52:01Z,ui-smoke,5b7ef6d,,cloud container,pass,,,,UI smoke incl. HX-13 fit verdict
 2026-12-08_085647Z_nexus-fit_cacc3a1,2026-12-08T08:56:47Z,nexus-fit,cacc3a1,,cloud container,pass,,,,IDE fit display against a real nexus-runtime (cfc4d35e)
 2026-12-08_092043Z_security-audit_0c6ad12,2026-12-08T09:20:43Z,security-audit,0c6ad12,,cloud container,pass,4,0,,"HX-18 batch dependency audit refresh (core, Tauri shell, webview, extension)"
+2026-12-08_092309Z_core_cded9fb,2026-12-08T09:23:09Z,core,cded9fb,,cloud container,pass,,,,core tests after turn-level licence receipts (I8b)
+2026-12-08_092329Z_ui-smoke_cded9fb,2026-12-08T09:23:29Z,ui-smoke,cded9fb,,cloud container,fail,0,1,0,UI smoke after agent-turn licence receipts (I8b)
+2026-12-08_092423Z_ui-smoke_cded9fb,2026-12-08T09:24:23Z,ui-smoke,cded9fb,,cloud container,pass,,,,"UI smoke after agent-turn licence receipts (I8b), rebuilt dist"
+2026-12-08_092614Z_vscode-extension_f9e9394,2026-12-08T09:26:14Z,vscode-extension,f9e9394,,cloud container,pass,63,0,0,Extension unit tests after licence receipts (I8b)
+2026-12-08_092615Z_vscode-extension-view_f9e9394,2026-12-08T09:26:15Z,vscode-extension-view,f9e9394,,cloud container,pass,,,,Chat view webview smoke with the licence label (I8b)
