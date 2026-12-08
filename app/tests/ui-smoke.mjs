@@ -269,6 +269,13 @@ exports.activate = async (ctx) => {
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
         // HX-13: tiny-model reports a 100-token window (so a short chat fills it), others say nothing.
+        case "settings_export": return true;
+        case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"] } };
+        case "settings_import_apply": {
+          if (args.bundle !== "{}") throw "bad bundle";
+          gws.push({ id: hex(), name: "Team <b>gw</b>", url: "https://team.example.org", kind: "manual" });
+          return 1;
+        }
         case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
           prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
@@ -1097,6 +1104,19 @@ try {
   const nx = page.getByRole("region", { name: "NEXUS Engine on this computer" });
   await nx.getByText(/airlock 250 tok/).waitFor();
   check("NEXUS telemetry shows as text (no element from simd string)", (await nx.locator("b").count()) === 0 && /avx2<b>probe<\/b>/.test(await nx.innerText()));
+  // HX-16: Move settings: export, then import preview and apply (adds a gateway without a key).
+  const mv = page.getByRole("region", { name: "Move settings" });
+  await mv.getByRole("button", { name: "Export to file" }).click();
+  await page.getByText("Settings saved (no keys in the file).").waitFor();
+  await mv.getByRole("button", { name: "Import from file" }).click();
+  const pvw = mv.getByLabel("Import preview");
+  await pvw.waitFor();
+  const pvText = await pvw.innerText();
+  check("HX-16 import preview lists new, existing and extensions as text, warns no key",
+    /Will add: Team <b>gw<\/b>/.test(pvText) && /Already saved: Home/.test(pvText) && /redhat\.java/.test(pvText) && /no key/.test(pvText) && (await pvw.locator("b").count()) === 0, pvText.replace(/\s+/g, " "));
+  await pvw.getByRole("button", { name: "Apply" }).click();
+  await page.getByText("Added 1 gateway.").waitFor();
+  check("HX-16 Apply adds the gateway and closes the preview", (await mv.getByLabel("Import preview").count()) === 0);
   // HX-14/HX-15: read-only swarm + network-training panel; no switches, names render as text.
   const nn = nx.getByRole("region", { name: "What this computer shares" });
   await nn.getByRole("button", { name: "Show" }).click();

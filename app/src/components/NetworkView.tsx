@@ -19,6 +19,7 @@ import {
 } from "../ipc.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
 import { PublicGateways } from "./PublicGateways.tsx";
+import { SettingsMove } from "./SettingsMove.tsx";
 import { NexusConnect } from "./NexusConnect.tsx";
 import { TandemForgeConnect } from "./TandemForgeConnect.tsx";
 import { Tip } from "./Tip.tsx";
@@ -209,6 +210,7 @@ export function NetworkView({ onChanged, onNotice }: Props) {
       <AccountsPanel onChanged={setHomes} onNotice={onNotice} />
       <TandemForgeConnect onPaired={() => void refresh()} onNotice={onNotice} />
       <NexusConnect onConnected={() => void refresh()} onNotice={onNotice} />
+      <SettingsMove onDone={() => void refresh()} onNotice={onNotice} />
       {adding ? (
         <form className="flex flex-col gap-2 rounded border border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void add(false); }}>
           <label className="text-xs text-ide-dim">Name<input aria-label="Gateway name" value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="My gateway" /></label>

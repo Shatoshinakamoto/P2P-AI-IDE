@@ -33,6 +33,7 @@ mod net;
 mod nodehost;
 mod run;
 mod scm;
+mod settings_io;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
@@ -203,6 +204,9 @@ fn main() {
             write_file,
             search,
             folder_explain,
+            settings_io::settings_export,
+            settings_io::settings_import_preview,
+            settings_io::settings_import_apply,
             net::gateways_list,
             account::accounts_list,
             account::account_sign_in,

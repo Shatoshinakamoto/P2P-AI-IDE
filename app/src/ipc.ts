@@ -162,6 +162,11 @@ export interface NexusStatusView {
   runtime: NexusServiceStatus;
 }
 export const nexusStatus = () => call<NexusStatusView>("nexus_status");
+/** HX-16: settings export/import (file only; no keys; import adds gateways without keys). */
+export interface SettingsImportPick { bundle: string; preview: { add: string[]; already_saved: string[]; extensions_to_install: string[] } }
+export const settingsExport = () => call<boolean>("settings_export");
+export const settingsImportPreview = () => call<SettingsImportPick | null>("settings_import_preview");
+export const settingsImportApply = (bundle: string) => call<number>("settings_import_apply", { bundle });
 /** HX-19: local overview of the open folder and the draft "explain this folder" prompt (nothing is sent). */
 export interface FolderExplain {
   overview: { name: string; files: number; truncated: boolean; languages: [string, number][]; folders: [string, number][]; secret_like: number };

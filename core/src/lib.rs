@@ -35,6 +35,7 @@ pub mod projects;
 pub mod routing;
 pub mod runner;
 pub mod scm;
+pub mod settings_io;
 pub mod store;
 pub mod tandemforge;
 pub mod testparse;
