@@ -1,0 +1,11 @@
+id: 2026-12-08_082118Z_licence_cb21eb9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 11.1
+commit: cb21eb9582f8e9b5c32e11d992a3247a3b714b51
+machine: cloud

@@ -1,9 +1,9 @@
 # Licence awareness: refusals and model-licence receipts (I8b, HX-9)
 
-* **Status:** partly built 2026-12-08 (owner goal G-25). Done: licence refusals as actionable messages in the app and the
-  VS Code extension; the served model's licence shown after a plain chat answer in the app. Open: showing the project's
-  accepted licence set from the gateway (needs a gateway read endpoint), the receipt for agent (tools) turns and in
-  the extension's chat view.
+* **Status:** built 2026-12-08 (owner goal G-25). Done: licence refusals as actionable messages in the app and the
+  VS Code extension; the served model's licence shown after a plain chat answer in the app; the linked project's
+  accepted licence set (**Missions → Allowed model licences**, from P2P-AI `GET /v1/projects/{id}/licence`, 58df9f76).
+  Still open (small): the receipt for agent (tools) turns and in the extension's chat view.
 * **Code:** `core/src/licence.rs`, `core/src/client.rs` (`check_chat_status`, `StreamEnd.licence`),
   `vscode-extension/src/gateway/licence.ts` + `client.ts`, `app/src/components/ChatView.tsx` (footer label).
   Shared cases: `core/tests/vectors/licence.json` (run by both clients).
@@ -23,8 +23,19 @@ the model's licence and obligations as the gateway reported them.
 | 503 `licence_unsatisfied` | no model satisfies the requirements; check accepted and required licences |
 | 503 `licence_pool_denied` | a dataset or component the model needs is not licensed for this use |
 | 503 `no_licence_compatible` | no model in this lane is compatible; pick another gateway or widen the set |
+| 503 `licence_unresolved` | the gateway could not read the project's licence settings and refuses until fixed (fail closed) |
 | 200 with `X-P2P-Model-License` (+ `X-P2P-License-Obligations`) | "model licence Apache-2.0 · attribution" in the chat footer |
 Any other 403 is still a key problem, any other 503 is still "HTTP 503".
+
+### Allowed model licences (project view)
+
+With a folder linked to a gateway project, **Missions → Allowed model licences → Show** reads
+`GET /v1/projects/{id}/licence` (`core/src/licence.rs` `project_view` / `fetch_project`, Tauri `project_licence`,
+`ProjectLicencePanel.tsx`) and shows the accepted licences (with SPDX id and flags from the gateway's registry),
+required licences, required properties ("Must allow"), uses, whether redistribution is needed, and whether unknown
+licences are allowed. `active: false` is shown as "no licence settings; built-in rules still apply". It is read-only:
+the gateway enforces, and the project's flow file is where the set changes. Gateway API errors (`gwapi.rs
+answer_error`) now also map licence codes, so a 503 `licence_unresolved` from this view reads as a sentence.
 
 ## 3. How it is secure
 | Threat | Control | Standard |
@@ -34,6 +45,9 @@ Any other 403 is still a key problem, any other 503 is still "HTTP 503".
 | Header injection through receipts | SPDX characters only, ≤128 bytes; obligations `[a-z0-9-]` ≤40, ≤16 entries | CWE-20, CWE-113 |
 | Memory exhaustion | refusal bodies read up to 4 KiB | CWE-400 |
 | False legal assurance | the licence is shown as reported; the tooltip asks the person to check obligations | — |
+| Another key reads a project's set | the gateway answers 404 to keys without a project role (checked live); the IDE only asks for the folder's linked project, id pattern-checked before the URL | CWE-639, OWASP API1, CWE-74 |
+| Hostile project-view answer | only lower-case registry tokens (≤64 chars) and SPDX text kept; lists capped at 64; `object` must be `project.licence` | CWE-20, CWE-400, CWE-79 |
+| The view used to change policy | GET only; no controls in the panel; the gateway answers 405 to other methods (checked live) | NIST AC-6, CM-7 |
 
 ## 4. How to use it
 Nothing to set. Chat with a gateway that has licence routing on; a refusal appears as the chat's error line, a served
@@ -44,12 +58,18 @@ None new. Gateway contract checked 2026-12-08 against P2P-AI 13015894 (`internal
 `internal/gateway/licence_facts.go`).
 
 ## 6. Limitations
-Receipts show for plain chat in the app only (agent turns return a turn summary, not the stream end). Project accepted-set
-display waits for a gateway endpoint. If the gateway changes its codes, unknown codes fall back to the old status text.
+Receipts show for plain chat in the app only (agent turns return a turn summary, not the stream end). The project view
+needs P2P-AI 58df9f76 or newer (older gateways: "does not show project licences yet") and a linked project. Only the
+inactive case was exercised against a live gateway; the active case is covered by unit tests. If the gateway changes
+its codes, unknown codes fall back to the old status text.
 
 ## 7. Troubleshooting
 "HTTP 503" with no licence sentence: the refusal was not a licence one (for example no capacity). No receipt shown: the
 gateway has `GATEWAY_LICENCE_RECEIPTS` off or the model's licence is unknown.
 
 ## 8. Test evidence
-See the changelog entry of 2026-12-08 (licence) for the HistoryTest runs.
+See the changelog entries of 2026-12-08 (licence) for the HistoryTest runs. Project view:
+[`2026-12-08_082118Z_licence_cb21eb9`](../../HistoryTest/runs/2026-12-08_082118Z_licence_cb21eb9/RUN.md) (core 191 passed),
+[`2026-12-08_082130Z_licence-gateway_cb21eb9`](../../HistoryTest/runs/2026-12-08_082130Z_licence-gateway_cb21eb9/RUN.md) (real gateway 4/4),
+[`2026-12-08_082129Z_vscode-extension_cb21eb9`](../../HistoryTest/runs/2026-12-08_082129Z_vscode-extension_cb21eb9/RUN.md) (60 passed),
+[`2026-12-08_082136Z_ui-smoke_cb21eb9`](../../HistoryTest/runs/2026-12-08_082136Z_ui-smoke_cb21eb9/RUN.md) (157 passed).

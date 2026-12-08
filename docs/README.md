@@ -18,7 +18,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/explain-folder.md](features/explain-folder.md) | HX-19: "Explain this folder" chat draft from a local overview; prompt-injection fencing |
 | [features/settings-export.md](features/settings-export.md) | HX-16: export/import IDE settings as a file (no keys); threat model |
 | [files/ide-settings-v1.md](files/ide-settings-v1.md) | Format of the IDE settings file `p2p-ide-settings/v1`, every key |
-| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Share-code check scripts: real relay e2e and envelope cross-check |
+| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway check scripts: share-code relay e2e, envelope cross-check, project licence view e2e |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |

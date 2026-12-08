@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Allowed model licences for the linked project (HX-9 / I8b done)
+
+### Added
+- **Missions → Allowed model licences**: read-only view of the project's accepted licences, required properties, uses
+  and unknown policy from P2P-AI `GET /v1/projects/{id}/licence` (58df9f76). `core/src/licence.rs` `project_view`,
+  Tauri `project_licence`, `ProjectLicencePanel.tsx`; real-gateway check `scripts/project_licence_e2e.sh`.
+- Refusal code `licence_unresolved` (503) in Rust and the VS Code extension (shared vectors); gateway API errors now map
+  licence codes too.
+- Evidence: [`2026-12-08_082118Z_licence_cb21eb9`](../HistoryTest/runs/2026-12-08_082118Z_licence_cb21eb9/RUN.md), [`2026-12-08_082130Z_licence-gateway_cb21eb9`](../HistoryTest/runs/2026-12-08_082130Z_licence-gateway_cb21eb9/RUN.md), [`2026-12-08_082129Z_vscode-extension_cb21eb9`](../HistoryTest/runs/2026-12-08_082129Z_vscode-extension_cb21eb9/RUN.md), [`2026-12-08_082136Z_ui-smoke_cb21eb9`](../HistoryTest/runs/2026-12-08_082136Z_ui-smoke_cb21eb9/RUN.md).
+
 ## 2026-12-08 - Settings share codes (HX-16 part 2)
 
 ### Added

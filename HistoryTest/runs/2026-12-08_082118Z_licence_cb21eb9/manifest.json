@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d2570a759055d836554a5e75e19fdf07f6d1622c48fd96781ec4011386b0e2b1",
+   "size": 1368
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "81e610a2ffa404ccd28d5270f42d742ac01910674e04b1577d3937a4bb5ba575",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e2ec13669dba0a3c7ca95feaefffe77f90a828340d5e5e8d1cb922401839cccd",
+   "size": 12659
+  },
+  "results/summary.txt": {
+   "sha256": "f3299f0d39c13b979a9658626ce7d87ac70c1c46cc69e4b1251a12693a3359b3",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6a8626b27198eee905884e4664db2914843ee69828da40991ff5debbd3d6c093",
+  "run_id": "2026-12-08_080238Z_security-sca_3a0229b"
+ },
+ "run": {
+  "area": "licence",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cb21eb9582f8e9b5c32e11d992a3247a3b714b51",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:21:18Z",
+  "dirty": false,
+  "duration_s": 11.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_082118Z_licence_cb21eb9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core lib tests incl. project licence view (HX-9)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

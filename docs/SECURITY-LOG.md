@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Project licence view is read-only and allow-listed (HX-9 / I8b)
+- **Type:** hardening (new untrusted gateway answer)
+- **CVE / CWE / advisory:** none; CWE-20, CWE-400, CWE-79, CWE-74, CWE-639
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/licence.rs` (`project_view`, `fetch_project`, `licence_unresolved`), `core/src/gwapi.rs` (`answer_error`), `app/src-tauri/src/missions.rs` (`project_licence`), `app/src/components/ProjectLicencePanel.tsx`, `vscode-extension/src/gateway/licence.ts`
+- **What changed:** the IDE shows the linked project's accepted licence set; GET only, id pattern-checked, tokens and SPDX allow-listed, lists capped; 503 `licence_unresolved` maps to a fixed sentence (fail closed, like the gateway).
+- **Why it is secure now:** display only (AC-6); the gateway enforces authorization (404 for other keys, verified live) and is read-only (405, verified live).
+- **Verification:** core 191 passed, extension 60, UI smoke 157, real gateway 4/4; HistoryTest runs `*_cb21eb9`. The script keeps every key in the environment, never argv.
+
 ## 2026-12-08 — Settings share codes: end-to-end encryption; 64-bit online-guess risk accepted (HX-16)
 - **Type:** hardening + accepted risk
 - **CVE / CWE / advisory:** none; CWE-311, CWE-327, CWE-329, CWE-345, CWE-640, CWE-532, CWE-400, CWE-20

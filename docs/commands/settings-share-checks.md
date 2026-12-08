@@ -1,4 +1,4 @@
-# Share-code check scripts (HX-16)
+# Gateway check scripts (HX-16, HX-9)
 
 Development tests, not shipped. Both run as a normal user (no privileges needed); loopback only.
 
@@ -24,3 +24,15 @@ Development tests, not shipped. Both run as a normal user (no privileges needed)
 - **Input:** one `ENVELOPE <lookup_id> <hex>` line on stdin; the code is the fixed public test value `3f9a1c0277bed410`.
 - **Output / exit codes:** three `PASS`/`FAIL` lines and a count; exit 0 only when all pass.
 - **Dependencies:** `cryptography` (tested with 50.0.1). Run with `-I` (isolated mode).
+
+## `scripts/project_licence_e2e.sh`
+
+- **Purpose:** real check of the project licence view (HX-9 / I8b) against a P2P-AI gateway (58df9f76 or newer).
+- **Synopsis:** `scripts/project_licence_e2e.sh <gateway-binary> <path-to-core>` (no flags).
+- **What it does:** starts a gateway on `127.0.0.1:18291` with `ATTACHMENT_DIR` in a temp folder and a random admin key,
+  creates two user keys (`POST /v1/admin/keys`) and a project with the first, checks `POST .../licence` answers 405,
+  then runs `cargo test --lib real_gateway_project_licence_hx9` with `P2PIDE_REAL_LICENCE_GW`, `_KEY`, `_PID`,
+  `_OTHER_KEY` (owner reads the view; the other key is refused).
+- **Security:** loopback only; keys random per run, passed by environment only (never argv or output); `mktemp` folder
+  removed on exit; sets `NO_PROXY=127.0.0.1`.
+- **Exit codes / output:** `PASS`/`FAIL` lines; non-zero when keys or the project cannot be created.

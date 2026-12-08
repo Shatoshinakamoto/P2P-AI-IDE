@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cbaea2e457cef7a512b3b0bcde04b820479f9fd1a56e6f5075f376fc3a3e01bf",
+   "size": 1569
+  },
+  "command.txt": {
+   "sha256": "9f96872f600e36e842bae3ee182750331d2d81e4a53a7e8e6cba58f110b73efd",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "69c1cc6af9e5b28914e71b44dd46c225d809f4bba2dbe5185de2e536079f6059",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "93083d9b875298b74b7deced52541742a1ca0e0122e9e556377eb2d867f11d90",
+   "size": 326
+  },
+  "results/summary.txt": {
+   "sha256": "ceaa01d3f7535bf3675ef714e28fed054c31d6ee9db7fb11ee397d8e66c91258",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "98ee1233c31a3b0f434b1b499ce2f5902111483f31d0de200c79d6b49318325a",
+  "run_id": "2026-12-08_082129Z_vscode-extension_cb21eb9"
+ },
+ "run": {
+  "area": "licence-gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cb21eb9582f8e9b5c32e11d992a3247a3b714b51",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:21:30Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_082130Z_licence-gateway_cb21eb9",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "project licence view against a real P2P-AI gateway (58df9f76)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
