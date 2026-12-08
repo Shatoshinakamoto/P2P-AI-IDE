@@ -617,3 +617,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** person-only approve/record/remove/instructions; completion bound to the approved command digest; capped, validated input; https-only link filter for registry text
 - **Why it is secure now:** deny by default, least privilege (NIST AC-6), evidence before done (SA-11), input validation (SI-10)
 - **Verification:** `cargo test --lib -- ade ext_detail` (see changelog for the HistoryTest run)
+
+## 2026-12-08 — Agent workspace in the window: model reply blocks run as the model only
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-862, CWE-79, CWE-601, CWE-400, CWE-22
+- **Severity:** not scored (new opt-in feature, default off); KEV: not applicable
+- **Affected:** `app/src-tauri/src/ade.rs`, `AgentWorkspaceView.tsx`, `ExtDetailPanel.tsx`, `ChatView.tsx`, `core/src/ade.rs`, `core/src/workspace.rs`
+- **What changed:** `ade_apply_reply` fixes the actor to the model (prompt-injected blocks cannot approve or finish work); reply and block sizes capped; board file named by a SHA-256 folder key; registry links shown as text, never navigated; all text rendered by React as text
+- **Why it is secure now:** least privilege (NIST AC-6), OWASP LLM01 mitigation, output encoding (ASVS V5.3), input bounds (SI-10)
+- **Verification:** core unit tests and UI smoke 140/140 — `HistoryTest/runs/2026-12-08_071351Z_ade-board_ea1b5fb`, `..._ui-smoke_ea1b5fb`

@@ -24,6 +24,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod account;
+mod ade;
 mod agent;
 mod agent_commits;
 mod ext;
@@ -259,6 +260,10 @@ fn main() {
             missions::approval_decide,
             missions::proposals_list,
             missions::proposal_act,
+            ade::ade_get,
+            ade::ade_act,
+            ade::ade_apply_reply,
+            ade::ext_detail,
             ext::ext_search,
             ext::ext_install,
             ext::ext_list,

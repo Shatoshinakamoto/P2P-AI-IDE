@@ -13,12 +13,13 @@
  * Dependencies: React, lucide-react icons.
  */
 import { useEffect, useState } from "react";
-import { BadgeCheck, Download, Trash2 } from "lucide-react";
-import { extInstall, extList, extManifest, extSearch, extSetEnabled, extSetNetwork, extUninstall, type ExtInstalled, type ExtSummary } from "../ipc.ts";
+import { BadgeCheck, Download, Info, Trash2 } from "lucide-react";
+import { extDetail, extInstall, extList, extManifest, extSearch, extSetEnabled, extSetNetwork, extUninstall, type ExtDetail, type ExtInstalled, type ExtSummary } from "../ipc.ts";
 import { syncExtensions } from "../extensions.ts";
 import { DEFAULT_THEME, setColorTheme } from "../monaco.ts";
 import { saveTheme, savedTheme } from "../lib/theme.ts";
 import { NodeHostPanel } from "./NodeHostPanel.tsx";
+import { ExtDetailPanel } from "./ExtDetailPanel.tsx";
 
 interface Props {
   onNotice: (m: string) => void;
@@ -46,6 +47,11 @@ export function ExtensionsView({ onNotice }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [themes, setThemes] = useState<ThemeChoice[]>([]);
   const [theme, setTheme] = useState(savedTheme() ?? DEFAULT_THEME);
+  // HX-6: the detail of one search result, read from Open VSX on the person's click.
+  const [detail, setDetail] = useState<ExtDetail | null>(null);
+  const showDetail = async (r: ExtSummary) => {
+    try { setDetail(await extDetail(r.namespace, r.name)); } catch (e) { onNotice((e as Error).message); }
+  };
 
   const refresh = async () => {
     try {
@@ -141,6 +147,9 @@ export function ExtensionsView({ onNotice }: Props) {
                     <div className="truncate text-ide-bright">{r.display_name || r.name}</div>
                     <div className="truncate text-xs text-ide-dim">{r.namespace} · v{r.version} · {r.downloads.toLocaleString()} downloads</div>
                   </div>
+                  <button type="button" aria-label={`Details of ${r.display_name || r.name}`} onClick={() => void showDetail(r)} className="rounded p-1 hover:bg-ide-hover">
+                    <Info size={13} aria-hidden />
+                  </button>
                   <button
                     type="button"
                     aria-label={`Install ${r.display_name || r.name}`}
@@ -157,6 +166,8 @@ export function ExtensionsView({ onNotice }: Props) {
           })}
         </section>
       )}
+
+      {detail && <ExtDetailPanel detail={detail} onClose={() => setDetail(null)} />}
 
       <NodeHostPanel nodeCount={installed.filter((e) => e.kind === "node" && e.enabled).length} onNotice={onNotice} />
 

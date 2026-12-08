@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Blocks, FlaskConical, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search } from "lucide-react";
+import { Blocks, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search } from "lucide-react";
 import { gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
@@ -23,12 +23,13 @@ import { Editor, type EditorHandle } from "./components/Editor.tsx";
 import { StatusBar } from "./components/StatusBar.tsx";
 import { ExtNetConsent } from "./components/ExtNetConsent.tsx";
 import { ExtensionsView } from "./components/ExtensionsView.tsx";
+import { AgentWorkspaceView } from "./components/AgentWorkspaceView.tsx";
 import { NetworkView } from "./components/NetworkView.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
 import { Tip } from "./components/Tip.tsx";
 
-type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions";
+type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade";
 
 const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "explorer", label: "Explorer", icon: <Files size={22} aria-hidden /> },
@@ -37,6 +38,7 @@ const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "run", label: "Run and test", icon: <FlaskConical size={22} aria-hidden /> },
   { id: "chat", label: "Agent chat", icon: <MessageSquare size={22} aria-hidden /> },
   { id: "missions", label: "Missions: Autopilot and Auto Improve", icon: <Rocket size={22} aria-hidden /> },
+  { id: "ade", label: "Agent workspace (opt-in)", icon: <KanbanSquare size={22} aria-hidden /> },
   { id: "network", label: "Gateways", icon: <Network size={22} aria-hidden /> },
   { id: "extensions", label: "Extensions", icon: <Blocks size={22} aria-hidden /> },
 ];
@@ -125,6 +127,8 @@ export function App() {
         return <NetworkView onChanged={setGateways} onNotice={onNotice} />;
       case "extensions":
         return <ExtensionsView onNotice={onNotice} />;
+      case "ade":
+        return <AgentWorkspaceView hasFolder={ws !== null} onNotice={onNotice} />;
     }
   };
 
@@ -154,7 +158,7 @@ export function App() {
               </Tip>
             ))}
           </nav>
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>

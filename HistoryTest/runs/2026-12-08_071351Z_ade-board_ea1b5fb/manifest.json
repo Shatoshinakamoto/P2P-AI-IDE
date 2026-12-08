@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5ae631c1141c8f2dc7dee896a15ba9bb86e11ee761f8bb73ed8fe32611c78a6f",
+   "size": 1347
+  },
+  "command.txt": {
+   "sha256": "08d9c41247bca1bec7ba36db20d5f9999a28c9b212fedbed2b9461a74482ec64",
+   "size": 101
+  },
+  "environment.md": {
+   "sha256": "54d4d4eb7e0fb49e8452f3394d97d19a5822cd840fda0f858016aea8c6f67a3f",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "3677865f282a9a401c9e99846ebbcc044b325d614c4b6e2728bf734d87c85f7b",
+   "size": 1259
+  },
+  "results/summary.txt": {
+   "sha256": "a48cd7f56200f969a3f66de4b6287087621a3d1956a7c14924640099bb1366f8",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "25f8fc66743eda84fb656da4abc8eda98db9f45208e556c2bdc046ea3ba9d1d1",
+  "run_id": "2026-12-08_061202Z_ade-board_c5f8218"
+ },
+ "run": {
+  "area": "ade-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ea1b5fb",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:13:51Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_071351Z_ade-board_ea1b5fb",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ADE board, reply blocks, extension detail: core unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

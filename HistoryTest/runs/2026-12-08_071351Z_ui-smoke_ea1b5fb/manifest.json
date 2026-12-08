@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e501803de8dd2ad931b99b11bc173f817ff6089dcbd63e6189907cde26abb7c1",
+   "size": 1475
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "ce123ddc67016202575801d8023157c9008b4161c74538315aab6e097de69c9b",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "e47d053f21ea9c419d1c9b598f638935fa7e0a602763a9ce2b650861ea6d74ae",
+   "size": 13599
+  },
+  "results/summary.txt": {
+   "sha256": "4caeebcbf187d5cc1f5a0c2dd85061d1f379572c187d2db10800b1a9962caf67",
+   "size": 236
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a01af36d76c34232c838f62075385f4ca0ba29cfe93785110c56419dc73b2e27",
+  "run_id": "2026-12-08_071351Z_ade-board_ea1b5fb"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ea1b5fb",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:13:51Z",
+  "dirty": false,
+  "duration_s": 26.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_071351Z_ui-smoke_ea1b5fb",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 140,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. Agent workspace and extension detail (HX-3/4/6)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

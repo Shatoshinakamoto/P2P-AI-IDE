@@ -180,6 +180,23 @@ const fake = () => {
   };
   // Phase I6a: the fake Open VSX and extension store. One theme installs; one extension that runs code is refused.
   const ext = { installed: [] };
+  // HX-3: a minimal in-memory Agent workspace board with the core's person-only and evidence rules.
+  const ade = { schema: "ade/v1", rev: 0, instructions: "", items: [], checks: [], notes: [], activity: [] };
+  const adeAct = (actor, action, p) => {
+    const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet"];
+    if (actor === "model" && personOnly.includes(action)) throw "only the person can do that";
+    if (action === "itemAdd") { const it = { id: hex().slice(0, 16), kind: p.kind, state: "queued", title: p.title, body: "", checks: [], by: actor, at: 1 }; ade.items.push(it); }
+    else if (action === "itemMove") { const it = ade.items.find((i) => i.id === p.id); const ok = it.checks.every((c) => ade.checks.find((x) => x.id === c)?.last === "pass"); it.state = p.state === "done" && (!ok || (actor === "model")) ? (actor === "person" && !ok ? (() => { throw "only the person can do that"; })() : "review") : p.state; }
+    else if (action === "itemRemove") ade.items = ade.items.filter((i) => i.id !== p.id);
+    else if (action === "checkAdd") ade.checks.push({ id: hex().slice(0, 16), title: p.title, argv: p.argv, workdir: "", approved: "", last: "", last_digest: "" });
+    else if (action === "checkApprove") ade.checks.find((c) => c.id === p.id).approved = "d".repeat(64);
+    else if (action === "checkRecord") ade.checks.find((c) => c.id === p.id).last = p.passed ? "pass" : "fail";
+    else if (action === "itemLinkCheck") ade.items.find((i) => i.id === p.id).checks.push(p.check);
+    else if (action === "noteAdd") ade.notes.push({ id: hex().slice(0, 16), title: p.title, body: p.body ?? "", by: actor, at: 1 });
+    else if (action === "instructionsSet") ade.instructions = p.text;
+    else throw "that value is not allowed";
+    ade.rev += 1; return {};
+  };
   const extTheme = { name: "night-theme", publisher: "smoke", displayName: "Night Theme", version: "1.0.0", engines: { vscode: "^1.80.0" },
     contributes: { themes: [{ id: "Smoke Night", label: "Smoke Night", uiTheme: "vs-dark", path: "./themes/night.json" }] } };
   const extThemeFile = JSON.stringify({ name: "Smoke Night", type: "dark", colors: { "editor.background": "#123456" }, tokenColors: [] });
@@ -393,6 +410,10 @@ exports.activate = async (ctx) => {
           ext.installed = [...ext.installed.filter((x) => x.id !== e.id), e]; return e;
         }
         case "ext_list": return ext.installed;
+        case "ade_get": return JSON.parse(JSON.stringify(ade));
+        case "ade_act": return adeAct("person", args.action, args.payload);
+        case "ade_apply_reply": return [...args.reply.matchAll(/```ade\n([\s\S]*?)```/g)].map((m) => { try { const o = JSON.parse(m[1]); adeAct("model", o.action, o); return { action: o.action, ok: true, message: "" }; } catch (e) { return { action: "x", ok: false, message: String(e) }; } });
+        case "ext_detail": return { namespace: args.namespace, name: args.name, version: "1.0.0", display_name: "Night Theme", description: "<img src=x onerror=window.__xss9=1>", publisher: "smoke", verified: true, license: "MIT", categories: ["Themes"], tags: [], downloads: 1234, rating: 4.5, review_count: 3, repository: "https://example.org/repo", homepage: "", readme_url: "", changelog_url: "", dependencies: [], bundled: [], engine: "^1.80.0", proposed_api: false };
         // Phase I6c: the Node extension host. Its state lives in sessionStorage because starting it reloads the page
         // (in the app the shell keeps it); every call is logged there too.
         case "node_host_status": case "node_host_trust": case "node_host_start": case "node_host_stop": case "node_host_electron": {
@@ -1208,6 +1229,45 @@ try {
   await page.waitForTimeout(1500);
   check("a Node host built from another VS Code version is not offered or connected", (await np3.getByRole("button").count()) === 0 && (await nodeCalls()).filter((c) => c.cmd === "node_host_start").length === startsBefore && sockets.length === socketsBefore2, await np3.innerText());
   await page.evaluate(() => { sessionStorage.removeItem("smoke-node-vscode"); sessionStorage.removeItem("smoke-node-host"); });
+  // HX-3/HX-6: the opt-in Agent workspace and the extension detail panel.
+  await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  await page.getByRole("button", { name: "Turn on Agent workspace" }).click();
+  // The page was reloaded above, so the fake workspace is closed again: open it.
+  if (await page.getByText("Open a folder to use its Agent workspace.").count()) {
+    await page.locator("header").getByRole("button", { name: "Open folder" }).click();
+    await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  }
+  await page.getByLabel("Title").fill("<img src=x onerror=window.__xss8=1> fix orders");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const queue = page.getByRole("region", { name: "Queue" });
+  await queue.getByText("fix orders").waitFor();
+  check("an Agent workspace item renders as text (no markup)", (await page.evaluate(() => window.__xss8)) === undefined);
+  await page.getByLabel("Check name").fill("unit tests");
+  await page.getByLabel("Check command").fill("cargo test --lib");
+  await page.getByRole("button", { name: "Add check" }).click();
+  const checksRegion = page.getByRole("region", { name: "Checks" });
+  await checksRegion.getByText("cargo test --lib").waitFor();
+  await queue.getByLabel(/Link a check to/).selectOption({ label: "unit tests" });
+  await page.waitForTimeout(200);
+  await queue.getByRole("button", { name: "Done" }).click();
+  await page.waitForTimeout(200);
+  check("an item with an unapproved check cannot be finished", (await page.getByRole("region", { name: "Done" }).innerText()).includes("(0)"));
+  await checksRegion.getByRole("button", { name: "Approve this command" }).click();
+  await checksRegion.getByRole("button", { name: "Record pass" }).click();
+  await page.waitForTimeout(200);
+  await queue.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("region", { name: "Done" }).getByText("fix orders").waitFor();
+  check("after approve + pass the person finishes the item", true);
+  const modelRes = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("ade_apply_reply", { reply: "```ade\n{\"action\":\"checkApprove\",\"id\":\"x\"}\n```\n```ade\n{\"action\":\"noteAdd\",\"title\":\"from model\"}\n```" }));
+  check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
+  await page.getByRole("button", { name: "Extensions", exact: true }).click();
+  await page.getByLabel("Search Open VSX").fill("night");
+  await page.getByLabel("Search Open VSX").press("Enter");
+  await page.getByRole("button", { name: "Details of Night Theme" }).click();
+  const det = page.getByRole("region", { name: "Details of Night Theme" });
+  await det.getByText("MIT").waitFor();
+  check("extension detail shows licence and rating as text, links not clickable", (await page.evaluate(() => window.__xss9)) === undefined && /4\.5 \/ 5/.test(await det.innerText()) && (await det.locator("a").count()) === 0);
+
   // The failed connections are expected (nothing listens on the host port in this test); keep any other error.
   const nodeErrs = errors.splice(errBefore);
   errors.push(...nodeErrs.filter((e) => !/WebSocket|127\.0\.0\.1:\d+|remote|reconnect|connection|ERR_CONNECTION_REFUSED/i.test(e)));

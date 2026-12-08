@@ -3,6 +3,20 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Agent workspace view (opt-in), model reply blocks, extension detail panel (HX-3, HX-4, HX-6)
+
+### Added
+- Agent workspace view (`AgentWorkspaceView.tsx`), off by default: focus / queue / review / done, checks with
+  approve and record, notes, person-only instructions. Tauri commands `ade_get`, `ade_act`, `ade_apply_reply`,
+  `ext_detail` (`app/src-tauri/src/ade.rs`); `Workspace::key()` names the board file.
+- Agent chat: "Apply to Agent workspace" under a reply with ```ade blocks; applied as the model actor only.
+- Extensions view: (i) Details per search result (`ExtDetailPanel.tsx`): licence, publisher, rating, categories,
+  dependencies, links as text.
+- `ade::model_blocks` (8 blocks, 8 KiB each) and its test; UI smoke checks for all of the above (140 pass).
+- Evidence: [`2026-12-08_071351Z_ade-board_ea1b5fb`](../HistoryTest/runs/2026-12-08_071351Z_ade-board_ea1b5fb/RUN.md),
+  [`2026-12-08_071351Z_ui-smoke_ea1b5fb`](../HistoryTest/runs/2026-12-08_071351Z_ui-smoke_ea1b5fb/RUN.md)
+  (working tree of the commit after ea1b5fb).
+
 ## 2026-12-08 - Hybrid IDE + ADE: plan, agent-workspace board, extension detail record
 
 ### Added

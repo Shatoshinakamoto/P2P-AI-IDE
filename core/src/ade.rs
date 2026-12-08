@@ -505,6 +505,42 @@ pub fn summary_for_model(b: &Board, max_chars: usize) -> String {
     s
 }
 
+/// Most `ade` blocks applied from one model reply, and the largest block (CWE-400).
+pub const MAX_BLOCKS: usize = 8;
+pub const MAX_BLOCK_BYTES: usize = 8 * 1024;
+
+/// Finds fenced ```ade JSON blocks in a model reply (roadmap HX-4). Each block is one object with an `action`
+/// string and the action's fields, e.g. `{"action":"itemAdd","kind":"todo","title":"fix parser"}`. Blocks that do
+/// not parse, are too large or are past the cap are skipped. The caller applies them as [`Actor::Model`], so the
+/// person-only rules hold whatever the reply says (OWASP LLM01, CWE-862).
+pub fn model_blocks(reply: &str) -> Vec<(String, Value)> {
+    let mut out = vec![];
+    let mut rest = reply;
+    while let Some(start) = rest.find("```ade") {
+        let after = &rest[start + 6..];
+        // The fence must end the line ("```ade" then newline), so "```adele" is not a block.
+        let Some(body) = after.strip_prefix('\n').or_else(|| after.strip_prefix("\r\n")) else {
+            rest = after;
+            continue;
+        };
+        let Some(end) = body.find("```") else { break };
+        let block = &body[..end];
+        rest = &body[end + 3..];
+        if block.len() > MAX_BLOCK_BYTES {
+            continue;
+        }
+        if let Ok(Value::Object(mut m)) = serde_json::from_str::<Value>(block) {
+            if let Some(Value::String(a)) = m.remove("action") {
+                out.push((a, Value::Object(m)));
+            }
+        }
+        if out.len() >= MAX_BLOCKS {
+            break;
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -635,5 +671,19 @@ mod tests {
         let s = summary_for_model(&b, 1000);
         assert!(s.contains("ship v1") && !s.contains("SECRET-INSTR"));
         assert!(summary_for_model(&b, 30).chars().count() <= 60);
+    }
+
+    #[test]
+    fn model_blocks_are_parsed_and_capped() {
+        let r = "text\n```ade\n{\"action\":\"itemAdd\",\"kind\":\"todo\",\"title\":\"a\"}\n```\n```adele\n{}\n```\n```ade\nnot json\n```\n```ade\n{\"action\":\"checkApprove\",\"id\":\"0123456789abcdef\"}\n```";
+        let b = model_blocks(r);
+        assert_eq!(b.len(), 2);
+        assert_eq!(b[0].0, "itemAdd");
+        let mut board = Board::default();
+        // The approve block is refused because blocks run as the model.
+        assert!(apply(&mut board, Actor::Model, &b[0].0, &b[0].1, 1).is_ok());
+        assert_eq!(apply(&mut board, Actor::Model, &b[1].0, &b[1].1, 1), Err(AdeError::Denied));
+        let many: String = (0..20).map(|_| "```ade\n{\"action\":\"noteAdd\",\"title\":\"n\"}\n```\n").collect();
+        assert_eq!(model_blocks(&many).len(), MAX_BLOCKS);
     }
 }

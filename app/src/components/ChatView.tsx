@@ -18,8 +18,7 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg,
-} from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled } from "../ipc.ts";
 
 /** A change open in the diff view, with what Accept and Reject do. */
 export interface Review { change: ChangeText; accept: () => void; reject: () => void }
@@ -333,6 +332,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             <div key={i} className={m.role === "user" ? "self-end rounded bg-[#264f78] px-2 py-1 text-white" : m.role === "error" ? "text-xs text-[#f48771]" : m.role === "tool" ? "flex items-center gap-1 font-mono text-xs text-ide-dim" : "text-ide-bright"}>
               {m.role === "tool" ? <Wrench size={11} aria-hidden /> : null}
               {m.role === "assistant" && m.content === "" && busy ? <span className="text-ide-dim">...</span> : <Text text={m.content} />}
+              {/* HX-4: board changes the assistant proposed in ```ade blocks. Applied only on the person's click and
+                  always as the model actor, so approvals and person-only actions are refused (OWASP LLM01). */}
+              {m.role === "assistant" && !busy && adeEnabled() && m.content.includes("```ade") ? (
+                <button type="button" onClick={() => void adeApplyReply(m.content).then((r) => onNotice(r.length ? `Agent workspace: ${r.filter((x) => x.ok).length} applied, ${r.filter((x) => !x.ok).length} refused` : "No board changes found")).catch((e: Error) => onNotice(e.message))} className="mt-1 rounded border border-ide-line px-1.5 text-xs hover:bg-ide-hover">
+                  Apply to Agent workspace
+                </button>
+              ) : null}
             </div>
           ))}
           <div ref={end} />

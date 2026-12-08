@@ -216,6 +216,14 @@ impl Workspace {
     }
 
     /// The workspace folder's own name, for the title bar (never the full path, which may hold a user name).
+    /// A stable 16-hex key for this folder (roadmap HX-3): the first 8 bytes of SHA-256 over the folder path. It
+    /// names the folder's agent-workspace board file, so it passes `store::id_ok` by construction (CWE-22) and
+    /// carries no path text into file names or logs (CWE-532).
+    pub fn key(&self) -> String {
+        let h = Sha256::digest(self.root.to_string_lossy().as_bytes());
+        h.iter().take(8).map(|b| format!("{b:02x}")).collect()
+    }
+
     pub fn name(&self) -> String {
         self.root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "workspace".to_string())
     }

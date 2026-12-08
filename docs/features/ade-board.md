@@ -1,8 +1,11 @@
 # ADE board and extension detail (hybrid IDE + ADE, batch 1)
 
-* **Status:** HX-1 and HX-5 built 2026-12-08 (opt-in, not yet wired to the app window; wiring is HX-3/HX-6).
+* **Status:** HX-1 and HX-5 (core) built 2026-12-08; HX-3, HX-4 and HX-6 (window) built the same day. The Agent
+  workspace is **off by default**: the person turns it on in its own view (activity bar, "Agent workspace (opt-in)").
   Requested by Pheonix 2026-12-08. Plan: [roadmap/HYBRID-IDE-ADE-PLAN.md](../roadmap/HYBRID-IDE-ADE-PLAN.md).
-* **Code:** `core/src/ade.rs` (board), `core/src/ext_detail.rs` (Open VSX detail record). Both are separate files; remove
+* **Code:** `core/src/ade.rs` (board, ```ade reply blocks), `core/src/ext_detail.rs` (Open VSX detail record),
+  `core/src/workspace.rs` (`Workspace::key`), `app/src-tauri/src/ade.rs` (commands), `app/src/components/AgentWorkspaceView.tsx`,
+  `app/src/components/ExtDetailPanel.tsx`, the "Apply to Agent workspace" button in `ChatView.tsx`, `ipc.ts`. Both are separate files; remove
   the two `pub mod` lines in `core/src/lib.rs` to remove the features.
 
 ## 1. Overview
@@ -40,7 +43,23 @@ Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `noteAdd
 | Marketplace terms | only open-vsx.org is contacted; the Visual Studio Marketplace is never used | licence compliance |
 Formal compliance with any framework needs an assessment; these are the controls this code applies.
 
-## 4. How to use it (core API, until the view exists)
+## 4. How to use it
+1. Open a folder, click **Agent workspace (opt-in)** in the activity bar, then **Turn on Agent workspace**.
+2. Add goals, plans or todos; move them between **Today's focus**, **Queue**, **Needs your review** and **Done**.
+3. Add a check (name + command, split on spaces exactly as shown, no shell). **Approve this command**, run it yourself
+   (Run and test), then **Record pass** or **Record fail**. Link the check to an item; the item can be done only after a pass.
+4. In Agent chat, ask the assistant to plan with blocks like
+   ` ```ade {"action":"itemAdd","kind":"todo","title":"fix parser"} ``` `. Under its reply, click **Apply to Agent
+   workspace**; the blocks run as the model (at most 8 per reply, 8 KiB each), so approvals, recording, removal and
+   instructions are refused.
+5. Extensions: click the (i) button on a search result to see its licence, publisher, rating, dependencies and links
+   before installing. Links are shown as text to copy, never opened by the view.
+
+Tauri commands: `ade_get()`, `ade_act(action, payload)` (person), `ade_apply_reply(reply)` (model, reply ≤ 256 KiB),
+`ext_detail(namespace, name)`. Board file: `<app data>/ade/<16-hex folder key>.json`. Setting: browser storage key
+`p2pide.agentWorkspace` = `on` (absent = off).
+
+Core API:
 ```rust
 let store = p2p_ide_core::ade::AdeStore::new(app_data.join("ade"));
 let (out, rev) = store.act(&workspace_id, Actor::Model, "itemAdd", &json!({"kind":"todo","title":"fix parser"}))?;
@@ -50,7 +69,8 @@ let d = p2p_ide_core::ext_detail::fetch(&real_get(), "dracula-theme", "theme-dra
 None new (serde, serde_json, sha2 already locked). CVE check: no dependency changed in this batch; lockfile audit of
 2026-12-05 stands. Re-run `cargo audit` (HX-18).
 ## 6. Limitations and known risks
-No window yet; the check runner (HX-10) does not exist, so `checkRecord` is person-driven. Review is only as good as the
+The check runner (HX-10) is not wired yet, so the person runs a check and records the result. The folder key is a hash
+of the folder path, so moving a folder starts a new board. Review is only as good as the
 person's review. Extension licences are shown, not interpreted.
 ## 7. Troubleshooting
 `that value is not allowed`: a field failed validation (length, control character, bad id). `only the person can do that`:

@@ -455,3 +455,37 @@ export const nodeHostStart = (allowDownload: boolean) => call<NodeHostConnection
 export const nodeHostStop = () => call<null>("node_host_stop");
 /** Phase I6d: turns the Electron compatibility host on or off (stops a running host). Only from the person's click. */
 export const nodeHostElectron = (enabled: boolean) => call<null>("node_host_electron", { enabled });
+
+// ---- HX-3/HX-4/HX-6: Agent workspace board and extension detail (src-tauri/src/ade.rs, docs/features/ade-board.md)
+
+export type AdeKind = "goal" | "plan" | "todo" | "note";
+export type AdeState = "queued" | "focus" | "review" | "done";
+export interface AdeItem { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: "person" | "model"; at: number }
+export interface AdeCheck { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
+export interface AdeNote { id: string; title: string; body: string; by: "person" | "model"; at: number }
+export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[] }
+export interface AdeBlockResult { action: string; ok: boolean; message: string }
+
+/** The open folder's board. */
+export const adeGet = () => call<AdeBoard>("ade_get");
+/** One action as the person. Only call from the person's own click in the Agent workspace view. */
+export const adeAct = (action: string, payload: Record<string, unknown>) => call<unknown>("ade_act", { action, payload });
+/** Applies the ```ade blocks of an assistant reply; always as the model (person-only actions are refused). */
+export const adeApplyReply = (reply: string) => call<AdeBlockResult[]>("ade_apply_reply", { reply });
+
+/** Open VSX detail of one extension. Plain text: render as text; links open only on the person's click. */
+export interface ExtDetail {
+  namespace: string; name: string; version: string; display_name: string; description: string; publisher: string; verified: boolean;
+  license: string; categories: string[]; tags: string[]; downloads: number; rating: number; review_count: number;
+  repository: string; homepage: string; readme_url: string; changelog_url: string; dependencies: string[]; bundled: string[];
+  engine: string; proposed_api: boolean;
+}
+export const extDetail = (namespace: string, name: string) => call<ExtDetail>("ext_detail", { namespace, name });
+
+/** HX-3: the Agent workspace is opt-in (owner rule: unstable features off by default). Stored per app, not per folder. */
+const ADE_KEY = "p2pide.agentWorkspace";
+export const adeEnabled = () => { try { return localStorage.getItem(ADE_KEY) === "on"; } catch { return false; } };
+export const setAdeEnabled = (on: boolean) => {
+  try { if (on) localStorage.setItem(ADE_KEY, "on"); else localStorage.removeItem(ADE_KEY); } catch { /* private mode */ }
+  window.dispatchEvent(new Event("ide-ade-changed"));
+};

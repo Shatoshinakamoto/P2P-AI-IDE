@@ -110,24 +110,24 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 
 | Id | Task | Status |
 |---|---|---|
-| HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests | Batch 1 |
-| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Batch 1 (documented in section 4; contract page in batch 2) |
-| HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting | Planned (batch 2) |
-| HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Planned (batch 2) |
-| HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Batch 1 |
-| HX-6 | Extension detail page and install preview in the Extensions view | Planned (batch 2) |
+| HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests | Done 2026-12-08 |
+| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Partial: schema documented in section 4; contract page open |
+| HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting | Done 2026-12-08 |
+| HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Done 2026-12-08 (applied on the person's click) |
+| HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Done 2026-12-08 |
+| HX-6 | Extension detail page and install preview in the Extensions view | Done 2026-12-08 |
 | HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline | Planned |
 | HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display | Planned |
 | HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Planned |
 | HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Planned |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Planned |
-| HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Waiting on P2P-AI |
+| HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |
 | HX-13 | Context ring and fit prediction from the NEXUS runtime | Planned |
 | HX-14 | Network-training opt-in status (read-only, never enables) | Planned |
 | HX-15 | Peer swarm status (read-only) | Planned |
 | HX-16 | Settings export/import with share codes | Planned |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Planned |
-| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Recurring |
+| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch |
 | HX-19 | Native documenter "explain this folder" action | Planned |
 | HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Planned, needs PC |
 

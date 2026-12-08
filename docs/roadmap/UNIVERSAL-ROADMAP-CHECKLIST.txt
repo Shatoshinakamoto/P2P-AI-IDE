@@ -32,24 +32,24 @@ Format: [state] source:line (kind) text
 [x] docs/ROADMAP.md:55 (checkbox) **I8h IDE/ADE drop-in tab:** keep the IDE's webview entry and core API embeddable so the NEXUS desktop's reserved IDE/ADE tab (owner goal G-22, 2026-12-05) can…
 [-] docs/ROADMAP.md:56 (checkbox) **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer deci…
 [ ] docs/ROADMAP.md:57 (checkbox) **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
-[?] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:113 (table) HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests
-[?] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:114 (table) HX-2 | Share ids and schema with the Develop board (I8e contract page)
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:115 (table) HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:116 (table) HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits
-[?] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:117 (table) HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:118 (table) HX-6 | Extension detail page and install preview in the Extensions view
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:113 (table) HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests
+[~] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:114 (table) HX-2 | Share ids and schema with the Develop board (I8e contract page)
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:115 (table) HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:116 (table) HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:117 (table) HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output
+[x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:118 (table) HX-6 | Extension detail page and install preview in the Extensions view
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:119 (table) HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:120 (table) HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:121 (table) HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:122 (table) HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:123 (table) HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace
-[?] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:124 (table) HX-12 | Show the **served** lane when the gateway starts reporting it (I8a)
+[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:124 (table) HX-12 | Show the **served** lane when the gateway starts reporting it (I8a)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:125 (table) HX-13 | Context ring and fit prediction from the NEXUS runtime
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:126 (table) HX-14 | Network-training opt-in status (read-only, never enables)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:127 (table) HX-15 | Peer swarm status (read-only)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:128 (table) HX-16 | Settings export/import with share codes
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:129 (table) HX-17 | MCP-NX tool listing as an optional agent tool source
-[?] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:130 (table) HX-18 | Dependency and audit refresh per batch; AUD-IDE-02
+[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:130 (table) HX-18 | Dependency and audit refresh per batch; AUD-IDE-02
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:131 (table) HX-19 | Native documenter "explain this folder" action
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:132 (table) HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:9 (table) G-07 | Show whether a gateway lane is Ollama ("bruteforce") or NEXUS (ternary / hybrid) | I8a
