@@ -283,6 +283,17 @@ pub type StepFn<'a> =
 /// short text for the model ("the user declined", "the run could not start").
 ///
 /// Security: the shell's implementation is the approval gate; the core never runs anything itself (OWASP LLM06).
+/// The IDE's own tool names (handled by [`run_tool`] or the runner); extra tools never take these.
+fn is_own_tool(name: &str) -> bool {
+    matches!(name, "list_dir" | "read_file" | "search" | "edit_file" | "create_file" | "run_tests" | "run_command")
+}
+
+/// The extra-tools seam (HX-17): optional tools the shell added to the definitions, such as read-only NEXUS tools.
+/// Gets each call whose name the IDE's own tools don't handle; returns None when the name is not one of its tools
+/// (the call is then refused as unknown), else (target shown to the person, result for the model, ok). The shell
+/// asks the person before running anything (OWASP LLM06, NIST AC-3).
+pub type ExtraFn<'a> = dyn FnMut(&ToolCall) -> Option<(String, String, bool)> + 'a;
+
 pub type RunFn<'a> = dyn FnMut(&crate::runner::RunRequest) -> Result<crate::runner::RunResult, String> + 'a;
 
 /// Reads a run tool's arguments into a checked request. SECURITY: strict shape, then `runner::check` (CWE-20).
@@ -613,7 +624,21 @@ pub fn run_turn(
     pending: &mut Pending,
     history: &[crate::client::Msg],
     step: &mut StepFn,
+    runner: Option<&mut RunFn>,
+    on_event: &mut dyn FnMut(AgentEvent) -> bool,
+) -> Result<TurnEnd, NetError> {
+    run_turn_with(ws, pending, history, step, runner, None, on_event)
+}
+
+/// [`run_turn`] plus the optional extra-tools seam (HX-17). Calls to the IDE's own tool names never reach `extra`,
+/// so an extra tool cannot shadow `edit_file` or the run tools.
+pub fn run_turn_with(
+    ws: &Workspace,
+    pending: &mut Pending,
+    history: &[crate::client::Msg],
+    step: &mut StepFn,
     mut runner: Option<&mut RunFn>,
+    mut extra: Option<&mut ExtraFn>,
     on_event: &mut dyn FnMut(AgentEvent) -> bool,
 ) -> Result<TurnEnd, NetError> {
     crate::client::check_messages(history)?;
@@ -679,8 +704,14 @@ pub fn run_turn(
                         Err(e) => (req.summary(), format!("error: {e}"), false),
                     },
                 }
-            } else {
+            } else if is_own_tool(&c.name) {
                 run_tool(ws, pending, c)
+            } else {
+                // HX-17: not one of ours; offer it to the shell's extra tools, else refuse it as unknown.
+                match extra.as_deref_mut().and_then(|x| x(c)) {
+                    Some(r) => r,
+                    None => run_tool(ws, pending, c),
+                }
             };
             if result.len() > budget {
                 result = cap(result, budget);
@@ -909,6 +940,45 @@ mod tests {
         // The JSON shown while it streamed is taken back before the tool line (PC recheck 2026-11-23).
         let call_len = r#"{"name": "read_file", "arguments": {"path": "src/app.py"}}"#.chars().count();
         assert_eq!(events[1], AgentEvent::Retract { chars: call_len });
+        let _ = fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn extra_tools_get_only_unknown_names_hx17() {
+        // Step 1 calls an extra tool and tries to shadow read_file; step 2 calls an unknown name; step 3 ends.
+        let (w, d) = ws();
+        let mut p = Pending::default();
+        let mut n = 0;
+        let mut step =
+            |_m: &[Value], _on: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+                n += 1;
+                let calls = match n {
+                    1 => vec![
+                        ToolCall { id: "a".into(), name: "nexus__fs__list".into(), arguments: "{}".into() },
+                        ToolCall { id: "b".into(), name: "read_file".into(), arguments: r#"{"path":"src/app.py"}"#.into() },
+                    ],
+                    2 => vec![ToolCall { id: "c".into(), name: "mystery".into(), arguments: "{}".into() }],
+                    _ => vec![],
+                };
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, calls))
+            };
+        let mut seen: Vec<String> = vec![];
+        let mut extra = |c: &ToolCall| -> Option<(String, String, bool)> {
+            seen.push(c.name.clone());
+            (c.name == "nexus__fs__list").then(|| ("fs:list".to_string(), "2 files".to_string(), true))
+        };
+        let mut events = vec![];
+        let hist = vec![Msg { role: "user".into(), content: "x".into() }];
+        let end = run_turn_with(&w, &mut p, &hist, &mut step, None, Some(&mut extra), &mut |e| {
+            events.push(e);
+            true
+        })
+        .unwrap();
+        assert_eq!(end.tool_calls, 3);
+        // read_file stayed with the IDE; the extra seam saw only the two names that aren't the IDE's.
+        assert_eq!(seen, vec!["nexus__fs__list".to_string(), "mystery".to_string()]);
+        assert!(events.iter().any(|e| matches!(e, AgentEvent::Tool { name, target, ok: true } if name == "nexus__fs__list" && target == "fs:list")));
+        assert!(events.iter().any(|e| matches!(e, AgentEvent::Tool { name, ok: false, .. } if name == "mystery")));
         let _ = fs::remove_dir_all(d);
     }
 

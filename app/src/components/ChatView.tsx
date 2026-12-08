@@ -68,6 +68,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [tools, setTools] = useState(true);
   // SECURITY: runs are off until the person turns them on; even then each run needs its own Allow (OWASP LLM06).
   const [runs, setRuns] = useState(false);
+  // HX-17: offer the local NEXUS Proxy's read-only MCP-NX tools to the agent (off by default; each call approved).
+  const [nexusTools, setNexusTools] = useState(false);
   const [ask, setAsk] = useState<{ id: string; summary: string; runner: string } | null>(null);
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
@@ -211,7 +213,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             }
           } else if (e.kind === "approval") {
             setAsk({ id: e.id, summary: e.summary, runner: e.runner });
-            turn.push({ role: "tool", content: `asks to run: ${e.summary}`, at: now() });
+            turn.push({ role: "tool", content: `${e.runner === "nexus" ? "asks to use NEXUS tool" : "asks to run"}: ${e.summary}`, at: now() });
           } else if (e.kind === "run") {
             setAsk(null);
             const r = e.result;
@@ -224,7 +226,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             turn.push({ role: "tool", content: line.trim(), at: now() });
           }
           show();
-        }, useRuns, runner, image);
+        }, useRuns, runner, image, nexusTools);
         // I8b: a tools turn makes several model calls; show every distinct licence the gateway reported for them.
         setLicenceLabel(licenceText(tend.licences ?? []));
       } else {
@@ -322,6 +324,15 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           onClick={() => setRuns(!runs)}
           className={`flex items-center gap-1 rounded px-1.5 py-1 text-xs disabled:opacity-40 ${runs && tools && hasFolder ? "bg-[#264f78] text-white" : "hover:bg-ide-hover"}`}
         ><FlaskConical size={13} aria-hidden />Runs</button>
+        <button
+          type="button"
+          aria-label="NEXUS tools"
+          aria-pressed={nexusTools && tools && hasFolder}
+          disabled={!hasFolder || !tools}
+          title={nexusTools ? "NEXUS tools on: the assistant may ask to use read-only MCP tools from NEXUS Proxy on this computer (needs NEXUS_MCP_NX=1); you allow or decline each one" : "NEXUS tools off"}
+          onClick={() => setNexusTools(!nexusTools)}
+          className={`rounded px-1.5 py-1 text-xs disabled:opacity-40 ${nexusTools && tools && hasFolder ? "bg-[#264f78] text-white" : "hover:bg-ide-hover"}`}
+        >NEXUS</button>
         <button type="button" aria-label="New chat" title="New chat" onClick={() => setChat(empty("", ""))} className="rounded p-1 hover:bg-ide-hover"><Plus size={16} aria-hidden /></button>
         <button type="button" aria-label="Chat history" aria-pressed={showHistory} title="History" onClick={() => { setShowHistory(!showHistory); void loadHistory(); }} className="rounded p-1 hover:bg-ide-hover"><History size={16} aria-hidden /></button>
       </div>
@@ -381,13 +392,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         </div>
       )}
       {ask ? (
-        <section role="alertdialog" aria-label="Run request" className="flex shrink-0 flex-col gap-1 border-t border-[#cca700] bg-[#3a3000] px-3 py-2">
-          <div className="text-xs font-semibold text-ide-bright">The assistant asks to run this {ask.runner === "local-os" ? "in the local sandbox on this computer" : ask.runner === "container" ? "in a local container on this computer" : "in the gateway sandbox"}:</div>
+        <section role="alertdialog" aria-label={ask.runner === "nexus" ? "NEXUS tool request" : "Run request"} className="flex shrink-0 flex-col gap-1 border-t border-[#cca700] bg-[#3a3000] px-3 py-2">
+          <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${ask.runner === "local-os" ? "in the local sandbox on this computer" : ask.runner === "container" ? "in a local container on this computer" : "in the gateway sandbox"}:`}</div>
           {/* SECURITY: the request is model output; shown as text, exactly as it would run. */}
           <pre className="whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.summary}</pre>
-          <div className="text-xs text-ide-dim">It runs on a copy of the files on disk (not the pending changes), with no network; its changes are not kept.</div>
+          <div className="text-xs text-ide-dim">{ask.runner === "nexus" ? "NEXUS lists it as reads only and applies its own policy; the result goes to the model." : "It runs on a copy of the files on disk (not the pending changes), with no network; its changes are not kept."}</div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void decide(true)} className="rounded bg-ide-accent px-2 py-1 text-xs text-white">Allow run</button>
+            <button type="button" onClick={() => void decide(true)} className="rounded bg-ide-accent px-2 py-1 text-xs text-white">{ask.runner === "nexus" ? "Allow tool" : "Allow run"}</button>
             <button type="button" onClick={() => void decide(false)} className="rounded border border-ide-line px-2 py-1 text-xs text-ide-bright">Decline</button>
           </div>
         </section>

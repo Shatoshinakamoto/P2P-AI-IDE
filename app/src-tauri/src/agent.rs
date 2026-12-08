@@ -19,7 +19,10 @@
 //!   * The workspace is copied for the turn and the pending list is taken out and put back, so no lock is held
 //!     while the network call runs; opening another folder clears the pending list (main.rs).
 //!   * Audit lines with fixed words only, never paths, tool names or text: agent turn, change accepted, change
-//!     rejected, run allowed, run declined (NIST AU-3, CWE-117, CWE-532).
+//!     rejected, run allowed, run declined, nexus-tool allowed, nexus-tool declined (NIST AU-3, CWE-117, CWE-532).
+//!   * HX-17: with "NEXUS tools" on, the local NEXUS Proxy's READ-ONLY MCP-NX tools are added for the turn; each call
+//!     needs the person's Allow on the same approval card (runner word "nexus") before core mcp_tools::execute_on
+//!     sends it (OWASP LLM06, NIST AC-3).
 //!
 //! Dependencies: tauri, p2p-ide-core.
 
@@ -38,6 +41,36 @@ use std::time::{Duration, Instant};
 const DECIDE_WAIT: Duration = Duration::from_secs(300);
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
+
+/// Shows an approval card for `summary` and waits for the person's answer to its random id. Stop, a closed window or
+/// [`DECIDE_WAIT`] without an answer count as Decline. Returns (id, allowed).
+///
+/// Security: an unguessable id from the OS CSPRNG (CWE-330, CWE-639); deny by default (OWASP LLM06, NIST AC-3).
+fn ask_person(
+    events: &Channel<AgentEvent>,
+    decision: &std::sync::Arc<std::sync::Mutex<Option<crate::WaitingRun>>>,
+    stop: &std::sync::atomic::AtomicBool,
+    summary: String,
+    runner: &str,
+) -> Result<(String, bool), String> {
+    let id = p2p_ide_core::store::random_id();
+    let (tx, rx) = mpsc::channel();
+    *decision.lock().map_err(|_| "internal error".to_string())? = Some((id.clone(), tx));
+    let shown = events.send(AgentEvent::Approval { id: id.clone(), summary, runner: runner.into() });
+    let t = Instant::now();
+    let allowed = shown.is_ok()
+        && loop {
+            match rx.recv_timeout(Duration::from_millis(400)) {
+                Ok(a) => break a,
+                Err(RecvTimeoutError::Timeout) if !stop.load(Ordering::SeqCst) && t.elapsed() < DECIDE_WAIT => {}
+                Err(_) => break false,
+            }
+        };
+    if let Ok(mut d) = decision.lock() {
+        *d = None;
+    }
+    Ok((id, allowed))
+}
 
 fn workspace(state: &State<AppState>) -> Result<p2p_ide_core::workspace::Workspace, String> {
     state
@@ -68,6 +101,7 @@ pub async fn agent_send(
     runs: Option<bool>,
     runner: Option<String>,
     image: Option<String>,
+    nexus_tools: Option<bool>,
     on_event: Channel<AgentEvent>,
 ) -> Result<TurnEnd, String> {
     let ws = workspace(&state)?;
@@ -103,8 +137,22 @@ pub async fn agent_send(
     };
     audit("agent", "turn");
     let stop = state.chat_stop.clone();
-    let tools = agent::tool_defs_for(run_target.is_some());
+    let mut tools = agent::tool_defs_for(run_target.is_some());
+    let use_nexus = nexus_tools.unwrap_or(false);
     let joined = tauri::async_runtime::spawn_blocking(move || {
+        // HX-17: with "NEXUS tools" on, add the local NEXUS Proxy's READ-ONLY MCP-NX tools to this turn's tools.
+        // SECURITY: write and destructive tools are never offered (core mcp_tools::agent_defs); each call is still
+        // approved by the person below; the proxy keeps its own allow-list, levels and guardrail (OWASP LLM06).
+        let proxy = p2p_ide_core::mcp_tools::proxy_url();
+        let (nexus_defs, nexus_map) = if use_nexus {
+            p2p_ide_core::mcp_tools::agent_defs(&p2p_ide_core::mcp_tools::read_from(&proxy, Some("readonly")))
+        } else {
+            (vec![], vec![])
+        };
+        if let Some(list) = tools.as_array_mut() {
+            list.extend(nexus_defs);
+        }
+        let tools = tools;
         let mut step =
             |m: &[serde_json::Value], on: &mut dyn FnMut(&str) -> bool| client.agent_step(&model, m, &tools, on);
         let events = on_event.clone();
@@ -117,28 +165,7 @@ pub async fn agent_send(
             let Some(target) = run_target.as_mut() else {
                 return Err("running is not available here".into());
             };
-            // SECURITY: an unguessable id from the OS CSPRNG (CWE-330, CWE-639).
-            let id = p2p_ide_core::store::random_id();
-            let (tx, rx) = mpsc::channel();
-            *decision.lock().map_err(|_| "internal error".to_string())? = Some((id.clone(), tx));
-            let shown = events.send(AgentEvent::Approval {
-                id: id.clone(),
-                summary: req.summary(),
-                runner: runner_word.into(),
-            });
-            let t = Instant::now();
-            let allowed = shown.is_ok()
-                && loop {
-                    match rx.recv_timeout(Duration::from_millis(400)) {
-                        Ok(a) => break a,
-                        Err(RecvTimeoutError::Timeout)
-                            if !stop_run.load(Ordering::SeqCst) && t.elapsed() < DECIDE_WAIT => {}
-                        Err(_) => break false,
-                    }
-                };
-            if let Ok(mut d) = decision.lock() {
-                *d = None;
-            }
+            let (id, allowed) = ask_person(&events, &decision, &stop_run, req.summary(), runner_word)?;
             if !allowed {
                 audit("run", "declined");
                 return Err("the user declined this run".into());
@@ -149,12 +176,34 @@ pub async fn agent_send(
             let _ = events.send(AgentEvent::Run { id, result: r.clone() });
             Ok(r)
         };
-        let r = agent::run_turn(
+        // HX-17: a NEXUS tool call: only names in this turn's map; the person allows each one first.
+        let events2 = on_event.clone();
+        let stop2 = stop.clone();
+        let decision2 = decision.clone();
+        let mut nexus = |c: &p2p_ide_core::client::ToolCall| -> Option<(String, String, bool)> {
+            let id = nexus_map.iter().find(|(n, _)| *n == c.name).map(|(_, id)| id.clone())?;
+            let args: String = c.arguments.chars().take(300).collect();
+            let summary = format!("{id} {args}");
+            match ask_person(&events2, &decision2, &stop2, summary, "nexus") {
+                Ok((_, true)) => {
+                    audit("nexus-tool", "allowed");
+                    let (text, ok) = p2p_ide_core::mcp_tools::execute_on(&proxy, &id, &c.arguments);
+                    Some((id, text, ok))
+                }
+                _ => {
+                    audit("nexus-tool", "declined");
+                    Some((id, "error: the user declined this tool call".into(), false))
+                }
+            }
+        };
+        let has_nexus = !nexus_map.is_empty();
+        let r = agent::run_turn_with(
             &ws,
             &mut pending,
             &messages,
             &mut step,
             if has_runner { Some(&mut run) } else { None },
+            if has_nexus { Some(&mut nexus) } else { None },
             &mut |e| !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok(),
         );
         (r, pending)

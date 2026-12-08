@@ -262,10 +262,11 @@ export interface ChangeText { rel: string; before: string; after: string; create
  * Runs one agent turn with the folder tools (phase I3). Proposed edits are not written: they wait for review.
  * SECURITY: answer text and tool targets are untrusted; callers render them as text only (CWE-79).
  */
-export async function agentSend(model: string, messages: Msg[], onEvent: (e: AgentEvent) => void, runs = false, runner = "gateway", image = "python"): Promise<TurnEnd> {
+export async function agentSend(model: string, messages: Msg[], onEvent: (e: AgentEvent) => void, runs = false, runner = "gateway", image = "python", nexusTools = false): Promise<TurnEnd> {
   const ch = new Channel<AgentEvent>();
   ch.onmessage = onEvent;
-  return call<TurnEnd>("agent_send", { model, messages, runs, runner, image, onEvent: ch });
+  // HX-17: nexusTools adds the local NEXUS Proxy's read-only MCP-NX tools; each call is approved on the card.
+  return call<TurnEnd>("agent_send", { model, messages, runs, runner, image, nexusTools, onEvent: ch });
 }
 /** A runner the Run and test view can offer (phase I5c): `gateway`, `local-os` or `container`. */
 export interface RunnerView { id: string; available: boolean; reason: string }

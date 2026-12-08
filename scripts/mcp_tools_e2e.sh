@@ -6,6 +6,9 @@
 #    sqlite3 module (parameterized INSERT; CWE-89).
 # 3. Runs core's real_proxy_listing_hx17 three times: NEXUS_MCP_NX=1 (expects the list), without it (expects "off"),
 #    and with NEXUS_MANAGEMENT_TOKEN set (expects "open NEXUS Desktop", since the IDE never sends a token).
+# 4. HX-17 part 2: with a fresh database holding a read-only `virtual:memory.recall` card (NEXUS runs it itself),
+#    a read-only `fs:read_file` card with no MCP gateway behind it, and a destructive card, runs
+#    real_proxy_execute_hx17: only read-only tools are offered, the virtual one runs, the gateway one is refused.
 # SECURITY: loopback only; the token is a random throwaway made here and never printed; temp folder removed;
 # no upstream model is contacted (the list route reads the local store only); no GPU work.
 set -euo pipefail
@@ -39,4 +42,20 @@ start NEXUS_MCP_NX=1; check shown; stop
 start NEXUS_MCP_NX=0; check off; stop
 TOKEN="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
 start NEXUS_MCP_NX=1 NEXUS_MANAGEMENT_TOKEN="$TOKEN"; check needs_desktop; stop
+# HX-17 part 2: execute a read-only tool through /nexus/tools/execute (fresh database with the virtual card added).
+rm -f "$DB"; start NEXUS_MCP_NX=0; stop
+python3 -I - "$DB" exec <<'PY2'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+rows = [("virtual:memory.recall", "virtual", "memory.recall", "memory", "Recall saved memories", "memory.recall(query)", '{"type":"object","properties":{"query":{}}}', "readonly"),
+        ("fs:read_file", "fs", "read_file", "files", "Read a file", "read_file(path)", '{"type":"object","properties":{"path":{}}}', "readonly"),
+        ("fs:delete_path", "fs", "delete_path", "files", "Delete a path", "delete_path(path)", '{"type":"object","properties":{"path":{}}}', "destructive")]
+c.executemany("INSERT INTO tool_cards (id, server_name, tool_name, capability_tags, one_line_purpose, compact_signature, full_schema_json, side_effect_level, embedding) VALUES (?,?,?,?,?,?,?,?,NULL)", rows)
+c.commit(); print("exec tool cards added:", c.execute("SELECT count(*) FROM tool_cards").fetchone()[0])
+PY2
+start NEXUS_MCP_NX=1
+out="$(cd "$CORE" && P2PIDE_REAL_MCP_URL="$BASE" P2PIDE_REAL_MCP_EXEC=1 cargo test --lib real_proxy_execute_hx17 -- --nocapture 2>&1 || true)"
+grep -E "offered|virtual:|fs:|panicked|test result" <<<"$out" || true
+if grep -q "test result: ok. 1 passed" <<<"$out"; then echo "PASS execute"; else echo "FAIL execute"; FAILS=$((FAILS+1)); fi
+stop
 [ "$FAILS" -eq 0 ] || { echo "$FAILS check(s) failed"; exit 1; }

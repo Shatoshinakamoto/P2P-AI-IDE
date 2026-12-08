@@ -235,7 +235,7 @@ exports.activate = async (ctx) => {
     transformCallback: (cb) => { const id = cbId++; callbacks.set(id, cb); return id; },
     unregisterCallback: (id) => callbacks.delete(id),
     invoke: async (cmd, args) => {
-      window.__calls.push({ cmd, args: cmd === "chat_send" || cmd === "agent_send" ? { model: args.model, messages: args.messages, runs: args.runs, runner: args.runner } : args });
+      window.__calls.push({ cmd, args: cmd === "chat_send" || cmd === "agent_send" ? { model: args.model, messages: args.messages, runs: args.runs, runner: args.runner, nexusTools: args.nexusTools } : args });
       switch (cmd) {
         case "gateways_list": return { gateways: gws.map(view), active };
         case "gateway_add": {
@@ -298,6 +298,16 @@ exports.activate = async (ctx) => {
         }
         case "agent_send": {
           const cb = callbacks.get(args.onEvent.id);
+          if (args.nexusTools && !args.runs) {
+            // HX-17: a read-only NEXUS tool call; nothing runs until agent_decide answers this id.
+            const id = hex();
+            cb({ index: 0, message: { kind: "approval", id, summary: "fs:read_file {\"path\":\"<b>README.md</b>\"}", runner: "nexus" } });
+            const allow = await new Promise((res) => { window.__decide = { id, res }; });
+            cb({ index: 1, message: { kind: "tool", name: "nexus__fs__read_file", target: "fs:read_file", ok: !!allow } });
+            cb({ index: 2, message: { kind: "delta", text: allow ? "The README says hello." : "OK, not using it." } });
+            cb({ index: 3, end: true });
+            return { steps: 2, tool_calls: 1, pending: pending.size, finish_reason: "stop" };
+          }
           if (args.runs) {
             // Phase I5b: the assistant asks to run; nothing runs until agent_decide answers this id.
             const id = hex();
@@ -989,6 +999,23 @@ try {
   await page.getByRole("log", { name: "Messages" }).getByText("OK, not running it.").waitFor();
   check("Decline answers no and the card goes away", window_calls(await page.evaluate(() => window.__calls), "agent_decide")?.allow === false && (await card.count()) === 0);
   await page.screenshot({ path: process.env.SHOT_RUN ?? join(here, "..", "ui-smoke-run.png") });
+  // HX-17: NEXUS tools are off by default; with them on, each read-only NEXUS tool call needs Allow first.
+  await runsBtn.click();
+  const nxBtn = page.getByRole("button", { name: "NEXUS tools", exact: true });
+  check("HX-17 NEXUS tools are off until the person turns them on", (await nxBtn.getAttribute("aria-pressed")) === "false");
+  await nxBtn.click();
+  await page.getByLabel("Message", { exact: true }).fill("read the readme with nexus");
+  await page.keyboard.press("Control+Enter");
+  const nxCard = page.getByRole("alertdialog", { name: "NEXUS tool request" });
+  await nxCard.waitFor();
+  check("HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs",
+    (await nxCard.locator("pre").innerText()) === 'fs:read_file {"path":"<b>README.md</b>"}' && (await nxCard.locator("b").count()) === 0 &&
+    /read-only NEXUS Proxy tool/.test(await nxCard.innerText()) && window_calls(await page.evaluate(() => window.__calls), "agent_send")?.nexusTools === true);
+  await nxCard.getByRole("button", { name: "Allow tool" }).click();
+  await page.getByRole("log", { name: "Messages" }).getByText("The README says hello.").waitFor();
+  check("HX-17 an allowed NEXUS tool call shows as a tool line", /nexus__fs__read_file fs:read_file/.test(await page.getByRole("log", { name: "Messages" }).innerText()) &&
+    window_calls(await page.evaluate(() => window.__calls), "agent_decide")?.allow === true);
+  await nxBtn.click();
 
 
   // Phase I6a: Extensions view. Search results are text; Install installs a theme; code extensions are refused.
