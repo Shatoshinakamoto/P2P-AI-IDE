@@ -8,7 +8,7 @@ are counted by `scripts/universal_roadmap_inventory.py`. Planning page only: no 
 |---|---|---|---|
 | G-07 | Show whether a gateway lane is Ollama ("bruteforce") or NEXUS (ternary / hybrid) | I8a | Partial: the asked engine is shown; the served lane waits for the gateway to report it |
 | G-16 | Show the routing reason, engine policy and ladder route the gateway used; no client-side routing | I8a | Partial: opt-in policy/route per gateway and refusal reasons built 2026-12-05 |
-| G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b | Open |
+| G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b | Partial: refusals and served-model licence shown (2026-12-08); accepted-set display waits for the gateway |
 | G-13 | Offer "run tools on a remote sandbox node" when the lane has no tools, with explicit confirmation | I8c | Done: tool-lane check and per-mission public-sandbox confirmation (2026-12-05) |
 | G-04 | Long-horizon runs: plan, checkpoint, last test result, next action, resume after disconnect | I8d | Done: plan and log view with resume from the last event (2026-12-05) |
 | G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e | Open |

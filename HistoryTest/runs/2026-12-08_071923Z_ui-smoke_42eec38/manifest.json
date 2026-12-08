@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f9db99d49027722d7384b94758c89d6bd24336f8d7aa42545c1278d62ccd0fe3",
+   "size": 1428
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "b5d3ae79fafc0100c4d6558256aedc57e91704243a547fb99052d0d8a33e4cd3",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "16e446e09d21a00cc9754caf0f6ee42568ce004357a3c724f6e71e1db8b3c39c",
+   "size": 13670
+  },
+  "results/summary.txt": {
+   "sha256": "ef8738f453f88f2cdae7ede33c2b2cdfadc2117af198e588be154a0a5b13ef34",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b344a0db19a447c56d2de6e3c01bc0f8d0ceaed1bb838e05c83e4b86909c43ad",
+  "run_id": "2026-12-08_071922Z_vscode-extension_42eec38"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42eec38",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:19:23Z",
+  "dirty": false,
+  "duration_s": 25.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_071923Z_ui-smoke_42eec38",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. served-model licence label (I8b)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

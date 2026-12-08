@@ -23,6 +23,7 @@ pub mod ext_net;
 pub mod extensions;
 pub mod gateways;
 pub mod gwapi;
+pub mod licence;
 pub mod localbox;
 pub mod long_run;
 pub mod nexus;

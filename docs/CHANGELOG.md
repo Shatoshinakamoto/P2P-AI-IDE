@@ -3,6 +3,22 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Licence refusals and model-licence receipts (I8b, partial)
+
+### Added
+- `core/src/licence.rs` and `vscode-extension/src/gateway/licence.ts` with shared cases `core/tests/vectors/licence.json`:
+  the gateway's licence refusal codes become actionable messages; `X-P2P-Model-License` / `X-P2P-License-Obligations`
+  become an allow-listed receipt (`StreamEnd.licence`).
+- App chat footer shows "model licence … · obligations" after a plain chat answer.
+- Docs: `features/licence-awareness.md`.
+
+### Changed
+- A 403 `licence_conflict` is no longer shown as "the gateway refused the key"; a 503 licence refusal is no longer a bare
+  "HTTP 503" (app and VS Code extension).
+- Evidence: [`core`](../HistoryTest/runs/2026-12-08_071908Z_core_42eec38/RUN.md),
+  [`vscode-extension`](../HistoryTest/runs/2026-12-08_071922Z_vscode-extension_42eec38/RUN.md),
+  [`ui-smoke`](../HistoryTest/runs/2026-12-08_071923Z_ui-smoke_42eec38/RUN.md) (working tree of the commit after 42eec38).
+
 ## 2026-12-08 - Agent workspace view (opt-in), model reply blocks, extension detail panel (HX-3, HX-4, HX-6)
 
 ### Added

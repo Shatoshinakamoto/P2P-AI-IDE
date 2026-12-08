@@ -9,6 +9,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [roadmap/UNIVERSAL-ROADMAP.md](roadmap/UNIVERSAL-ROADMAP.md) | Universal roadmap index with generated totals, and the 2026-12-05 owner goals for the IDE |
 | [commands/universal-roadmap-inventory.md](commands/universal-roadmap-inventory.md) | The census script and its `--check` |
 | [roadmap/HYBRID-IDE-ADE-PLAN.md](roadmap/HYBRID-IDE-ADE-PLAN.md) | Hybrid IDE + ADE plan (HX ids): brainstorm, Develop-tab and network features, Open VSX display, inspirations and licences, PC pass list |
+| [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |

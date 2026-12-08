@@ -132,6 +132,9 @@ pub struct StreamEnd {
     pub finish_reason: Option<String>,
     /// Bytes of answer text received.
     pub chars: usize,
+    /// The model licence the gateway reported for this answer (I8b), when it sent a valid one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub licence: Option<crate::licence::Receipt>,
 }
 
 /// One streamed piece of a tool call. OpenAI streams a call as several pieces with the same `index`: the first
@@ -368,8 +371,9 @@ impl Client {
             .send(body.as_bytes())
             .map_err(map_ureq)?;
         let resp = check_chat_status(resp)?;
+        let receipt = crate::licence::receipt_from(resp.headers());
         let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream(BufReader::new(reader), on_delta)
+        read_stream(BufReader::new(reader), on_delta).map(|end| StreamEnd { licence: receipt, ..end })
     }
 }
 
@@ -398,8 +402,9 @@ impl Client {
             .send(body.as_bytes())
             .map_err(map_ureq)?;
         let resp = check_chat_status(resp)?;
+        let receipt = crate::licence::receipt_from(resp.headers());
         let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream_calls(BufReader::new(reader), on_delta)
+        read_stream_calls(BufReader::new(reader), on_delta).map(|(end, c)| (StreamEnd { licence: receipt, ..end }, c))
     }
 }
 
@@ -439,7 +444,7 @@ pub fn read_stream_calls(
     on_delta: &mut dyn FnMut(&str) -> bool,
 ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
     let mut calls: Vec<ToolCall> = Vec::new();
-    let mut end = StreamEnd { finish_reason: None, chars: 0 };
+    let mut end = StreamEnd { finish_reason: None, chars: 0, licence: None };
     let mut total: u64 = 0;
     let mut line = Vec::new();
     loop {
@@ -499,6 +504,15 @@ fn check_chat_status(resp: ureq::http::Response<ureq::Body>) -> Result<ureq::htt
         let mut body = Vec::new();
         let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
         return Err(crate::routing::refusal(&body).map(NetError::Gateway).unwrap_or(NetError::Status(400)));
+    }
+    if status == 403 || status == 503 {
+        // I8b: a licence refusal becomes a fixed, actionable message; anything else keeps the old meaning.
+        let mut body = Vec::new();
+        let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
+        if let Some(m) = crate::licence::refusal(status, &body) {
+            return Err(NetError::Gateway(m));
+        }
+        return Err(check_status(status).err().unwrap_or(NetError::Status(status)));
     }
     check_status(status)?;
     Ok(resp)
@@ -655,6 +669,34 @@ mod tests {
             String::from_utf8_lossy(&req).to_string()
         });
         (url, h)
+    }
+
+    #[test]
+    fn licence_refusals_and_receipts_i8b() {
+        // A 503 licence refusal becomes the fixed, actionable sentence; the body's text is never shown.
+        let (url, h) = fake("503 Service Unavailable", r#"{"error":{"message":"<b>node-7</b>","code":"licence_unknown"}}"#.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        let err = c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err();
+        h.join().unwrap();
+        assert!(matches!(err, NetError::Gateway(m) if m.contains("unknown licence")));
+        // A 403 licence_conflict is a licence message, a plain 403 stays a key problem.
+        let (url, h) = fake("403 Forbidden", r#"{"error":{"code":"licence_conflict"}}"#.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert!(matches!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Gateway(_)));
+        h.join().unwrap();
+        let (url, h) = fake("403 Forbidden", r#"{"error":{"code":"forbidden"}}"#.to_string());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Auth);
+        h.join().unwrap();
+        // A served answer carries the receipt.
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK\r\nX-P2P-Model-License: Apache-2.0\r\nX-P2P-License-Obligations: attribution,notice", body);
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        let end = c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        h.join().unwrap();
+        let r = end.licence.unwrap();
+        assert_eq!(r.spdx, "Apache-2.0");
+        assert_eq!(r.obligations, vec!["attribution", "notice"]);
     }
 
     #[test]

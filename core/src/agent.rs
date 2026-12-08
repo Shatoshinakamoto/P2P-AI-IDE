@@ -881,7 +881,7 @@ mod tests {
                 } else {
                     on("It subtracts.");
                 }
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0 }, vec![]))
+                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None }, vec![]))
             };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "what does add do".into() }];
@@ -911,7 +911,7 @@ mod tests {
                 if n == 1 {
                     on("Let me look.");
                     return Ok((
-                        StreamEnd { finish_reason: Some("tool_calls".into()), chars: 0 },
+                        StreamEnd { finish_reason: Some("tool_calls".into()), chars: 0, licence: None },
                         vec![
                             ToolCall {
                                 id: "".into(),
@@ -927,7 +927,7 @@ mod tests {
                     ));
                 }
                 on("Fixed the sign.");
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0 }, vec![]))
+                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None }, vec![]))
             };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "fix add".into() }];
@@ -953,7 +953,7 @@ mod tests {
         let mut p = Pending::default();
         let mut step = |_: &[Value], _: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
             Ok((
-                StreamEnd { finish_reason: None, chars: 0 },
+                StreamEnd { finish_reason: None, chars: 0, licence: None },
                 vec![ToolCall { id: "a".into(), name: "list_dir".into(), arguments: r#"{"path":""}"#.into() }],
             ))
         };
@@ -999,7 +999,7 @@ mod tests {
             n += 1;
             seen.push(m.to_vec());
             let c = if n == 1 { calls() } else { vec![] };
-            Ok((StreamEnd { finish_reason: None, chars: 0 }, c))
+            Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, c))
         };
         let mut asked: Vec<RunRequest> = vec![];
         let mut run = |r: &RunRequest| -> Result<RunResult, String> {
@@ -1036,7 +1036,7 @@ mod tests {
             |m: &[Value], _: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
                 n2 += 1;
                 assert!(n2 > 1 || m[0]["content"].as_str().unwrap().contains("cannot run commands"));
-                Ok((StreamEnd { finish_reason: None, chars: 0 }, if n2 == 1 { calls() } else { vec![] }))
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, if n2 == 1 { calls() } else { vec![] }))
             };
         let mut ok_events = 0;
         run_turn(&w, &mut p, &hist, &mut step2, None, &mut |e| {

@@ -118,7 +118,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-6 | Extension detail page and install preview in the Extensions view | Done 2026-12-08 |
 | HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline | Planned |
 | HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display | Planned |
-| HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Planned |
+| HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25) | Partial: refusals + receipts 2026-12-08 |
 | HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board | Planned |
 | HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace | Planned |
 | HX-12 | Show the **served** lane when the gateway starts reporting it (I8a) | Open: waits for the P2P-AI gateway to report it |

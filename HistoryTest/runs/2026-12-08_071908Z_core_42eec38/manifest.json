@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4432359c9b998d9d3899bf5c2fe5ce3943693bb19e38846b6e0fb15284ea25e6",
+   "size": 1322
+  },
+  "command.txt": {
+   "sha256": "3e081600b6528f9477013af52a9a2969b3c417e7d65f163a758d688f8a4e8e07",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "eb0fdd9bc0cd208637e48423a714b98499e4e3911a4b69b3e0957c3486b8a2e6",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "3935415e86dbdb6a733a85938fad25035d4af1895c5a359cefac6f9ac7570d53",
+   "size": 12862
+  },
+  "results/summary.txt": {
+   "sha256": "7ae95a81f632eccf1e2d64a5f7f5613fa328057c294b2dd52c7ce43c14ce95f8",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4b193e367d3fb1631651528804b8ea45356d4f7cbd4e0867f6267681407722ba",
+  "run_id": "2026-12-08_071351Z_ui-smoke_ea1b5fb"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42eec38",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:19:08Z",
+  "dirty": false,
+  "duration_s": 13.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_071908Z_core_42eec38",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core full test suite incl. licence refusals/receipts (I8b)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

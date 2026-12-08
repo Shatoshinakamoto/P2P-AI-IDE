@@ -68,7 +68,9 @@ export interface AccountLink { home: string; audience: string }
 export interface GatewayList { gateways: GatewayView[]; active: string | null }
 export interface GatewayCheck { latency_ms: number; models: string[] }
 export interface Msg { role: "system" | "user" | "assistant"; content: string }
-export interface StreamEnd { finish_reason: string | null; chars: number }
+/** I8b: the model licence a gateway reported for a served answer (allow-listed SPDX and obligation words). */
+export interface LicenceReceipt { spdx: string; obligations: string[] }
+export interface StreamEnd { finish_reason: string | null; chars: number; licence?: LicenceReceipt }
 export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number }
 export interface Chat { id: string; title: string; gateway: string; model: string; created: number; updated: number; messages: ChatMessage[] }
 export interface ChatSummary { id: string; title: string; updated: number; count: number }

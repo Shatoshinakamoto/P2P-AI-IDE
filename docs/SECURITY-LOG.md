@@ -626,3 +626,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** `ade_apply_reply` fixes the actor to the model (prompt-injected blocks cannot approve or finish work); reply and block sizes capped; board file named by a SHA-256 folder key; registry links shown as text, never navigated; all text rendered by React as text
 - **Why it is secure now:** least privilege (NIST AC-6), OWASP LLM01 mitigation, output encoding (ASVS V5.3), input bounds (SI-10)
 - **Verification:** core unit tests and UI smoke 140/140 — `HistoryTest/runs/2026-12-08_071351Z_ade-board_ea1b5fb`, `..._ui-smoke_ea1b5fb`
+
+## 2026-12-08 — Licence refusals and receipts: code-only matching, allow-listed headers
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-209, CWE-117, CWE-79, CWE-113, CWE-345, CWE-400
+- **Severity:** not scored; KEV: not applicable
+- **Affected:** `core/src/licence.rs`, `core/src/client.rs`, `vscode-extension/src/gateway/licence.ts`, `vscode-extension/src/gateway/client.ts`, `app/src/components/ChatView.tsx`
+- **What changed:** 403/503 bodies (≤4 KiB) are matched by error code against a fixed table; body text is never shown; `licence_conflict` is trusted only at 403 and other licence codes only at 503; receipt headers pass SPDX and obligation allow-lists
+- **Why it is secure now:** fixed error messages (ASVS V7.4), input validation (NIST SI-10), output encoding (ASVS V5.3)
+- **Verification:** core `cargo test`, extension `npm test`, UI smoke — `HistoryTest/runs/2026-12-08_071908Z_core_42eec38`, `..._071922Z_vscode-extension_42eec38`, `..._071923Z_ui-smoke_42eec38`

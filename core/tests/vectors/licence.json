@@ -1,0 +1,153 @@
+{
+ "_about": "Shared licence-awareness cases (I8b): core/src/licence.rs and vscode-extension/src/gateway/licence.ts both run them. Gateway contract checked 2026-12-08 at P2P-AI 13015894.",
+ "refusals": [
+  {
+   "why": "licence_conflict at 403",
+   "status": 403,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"licence_conflict\"}}",
+   "want": "this model's licence does not allow serving it on a shared network; pick another model or use your own gateway"
+  },
+  {
+   "why": "licence_denied at 503",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"licence_denied\"}}",
+   "want": "no model on this gateway fits your project's accepted licences for this use; widen the accepted set in the project's licence settings or pick another model"
+  },
+  {
+   "why": "licence_unknown at 503",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"licence_unknown\"}}",
+   "want": "the only models available have an unknown licence and your project does not allow unknown; allow it for this request in the licence settings or pick a model with a known licence"
+  },
+  {
+   "why": "licence_unsatisfied at 503",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"licence_unsatisfied\"}}",
+   "want": "no model on this gateway satisfies your project's licence requirements; check the accepted and required licences in the project's licence settings"
+  },
+  {
+   "why": "licence_pool_denied at 503",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"licence_pool_denied\"}}",
+   "want": "the model is acceptable, but a dataset or component it needs is not licensed for this use; pick another model or change the project's licence settings"
+  },
+  {
+   "why": "no_licence_compatible at 503",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> node-7\", \"code\": \"no_licence_compatible\"}}",
+   "want": "no model in this lane is compatible with your project's licences; pick another gateway or widen the accepted set"
+  },
+  {
+   "why": "licence_conflict must be 403",
+   "status": 503,
+   "body": "{\"error\":{\"code\":\"licence_conflict\"}}",
+   "want": null
+  },
+  {
+   "why": "other licence codes must be 503",
+   "status": 403,
+   "body": "{\"error\":{\"code\":\"licence_denied\"}}",
+   "want": null
+  },
+  {
+   "why": "unknown code",
+   "status": 503,
+   "body": "{\"error\":{\"code\":\"no_capacity\"}}",
+   "want": null
+  },
+  {
+   "why": "not json",
+   "status": 503,
+   "body": "not json",
+   "want": null
+  },
+  {
+   "why": "wrong status",
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"licence_denied\"}}",
+   "want": null
+  },
+  {
+   "why": "string error",
+   "status": 503,
+   "body": "{\"error\":\"licence_denied\"}",
+   "want": null
+  }
+ ],
+ "receipts": [
+  {
+   "why": "expression and obligations",
+   "license": "MIT OR Apache-2.0",
+   "obligations": "attribution, share-alike,BAD Value,<x>",
+   "want": {
+    "spdx": "MIT OR Apache-2.0",
+    "obligations": [
+     "attribution",
+     "share-alike"
+    ]
+   }
+  },
+  {
+   "why": "header injection",
+   "license": "MIT\r\nX-Evil: 1",
+   "obligations": null,
+   "want": null
+  },
+  {
+   "why": "markup",
+   "license": "<script>",
+   "obligations": null,
+   "want": null
+  },
+  {
+   "why": "empty",
+   "license": "",
+   "obligations": null,
+   "want": null
+  },
+  {
+   "why": "spaces only",
+   "license": "   ",
+   "obligations": null,
+   "want": null
+  },
+  {
+   "why": "missing licence",
+   "license": null,
+   "obligations": "attribution",
+   "want": null
+  },
+  {
+   "why": "too long",
+   "license": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "obligations": null,
+   "want": null
+  },
+  {
+   "why": "obligations capped at 16",
+   "license": "MIT",
+   "obligations": "o0,o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11,o12,o13,o14,o15,o16,o17,o18,o19,o20,o21,o22,o23,o24,o25,o26,o27,o28,o29,o30,o31,o32,o33,o34,o35,o36,o37,o38,o39",
+   "want": {
+    "spdx": "MIT",
+    "obligations": [
+     "o0",
+     "o1",
+     "o2",
+     "o3",
+     "o4",
+     "o5",
+     "o6",
+     "o7",
+     "o8",
+     "o9",
+     "o10",
+     "o11",
+     "o12",
+     "o13",
+     "o14",
+     "o15"
+    ]
+   }
+  }
+ ]
+}

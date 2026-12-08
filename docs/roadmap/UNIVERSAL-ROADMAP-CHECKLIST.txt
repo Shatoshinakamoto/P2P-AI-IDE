@@ -24,7 +24,7 @@ Format: [state] source:line (kind) text
 [x] docs/ROADMAP.md:35 (checkbox) **Accounts** Sign in to gateways with a P2P-AI account (ADR-030 phase A3, 2026-11-23; [features/account-sign-in.md](features/account-sign-in.md)): system brows…
 [x] docs/ROADMAP.md:36 (checkbox) **NEXUS Engine** Discover and connect local `nexus-proxy` (`127.0.0.1:11435`, Agent chat + Context Packer + Data Airlock) and `nexus-runtime` (`127.0.0.1:11436…
 [~] docs/ROADMAP.md:49 (checkbox) **I8a Engine-aware chat routing UX (read-only first):** surface gateway engine class (`ollama` / `nexus-proxy` / `nexus-native`) and routing reason in the chat…
-[ ] docs/ROADMAP.md:50 (checkbox) **I8b Licence/profile awareness:** display project licence acceptance/routing profile (from gateway) and show refusal outcomes (`licence_denied/conflict/unknow…
+[~] docs/ROADMAP.md:50 (checkbox) **I8b Licence/profile awareness:** display project licence acceptance/routing profile (from gateway) and show refusal outcomes (`licence_denied/conflict/unknow…
 [x] docs/ROADMAP.md:51 (checkbox) **I8c Tool-only sandbox nodes:** when a selected lane requires tools but no local sandbox, expose "run tools on remote sandbox node" as a mission option; requi…
 [x] docs/ROADMAP.md:52 (checkbox) **I8d Mid-prompt/long-horizon runs:** project plan/checkpoint view (goal, steps, last test result, next action) backed by gateway/agent-run state; resume after…
 [~] docs/ROADMAP.md:53 (checkbox) **I8e Develop-tab parity contract:** share run/artifact ids with P2P-AI-Private/nexus-engine develop tab; IDE remains its own app (no second agent loop impleme…
@@ -40,7 +40,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:118 (table) HX-6 | Extension detail page and install preview in the Extensions view
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:119 (table) HX-7 | Search paging, sort, category filter; "recommended for this folder" from file types, offline
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:120 (table) HX-8 | Install from a local `.vsix` with a visible "not from registry" warning and hash display
-[ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:121 (table) HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25)
+[~] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:121 (table) HX-9 | Licence/profile awareness and actionable refusals (I8b, G-25)
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:122 (table) HX-10 | Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:123 (table) HX-11 | Credits ledger view (what was borrowed, from where, under which licence) per workspace
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:124 (table) HX-12 | Show the **served** lane when the gateway starts reporting it (I8a)
@@ -54,7 +54,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:132 (table) HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:9 (table) G-07 | Show whether a gateway lane is Ollama ("bruteforce") or NEXUS (ternary / hybrid) | I8a
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:10 (table) G-16 | Show the routing reason, engine policy and ladder route the gateway used; no client-side routing | I8a
-[ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:11 (table) G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b
+[~] docs/roadmap/OWNER-GOALS-2026-12-05.md:11 (table) G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:12 (table) G-13 | Offer "run tools on a remote sandbox node" when the lane has no tools, with explicit confirmation | I8c
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:13 (table) G-04 | Long-horizon runs: plan, checkpoint, last test result, next action, resume after disconnect | I8d
 [ ] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e

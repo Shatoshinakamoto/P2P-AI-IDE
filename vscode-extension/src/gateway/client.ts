@@ -26,6 +26,7 @@
 import * as http from "node:http";
 import * as https from "node:https";
 import { MAX_REFUSAL_BYTES, routingHeaders, routingRefusal, type RoutePrefs } from "./routing.ts";
+import { licenceRefusal } from "./licence.ts";
 import {
   MAX_LINE_BYTES,
   MAX_MODELS_BYTES,
@@ -308,6 +309,18 @@ export class GatewayClient {
               reject(m ? new NetError("gateway", m) : new NetError("status", 400));
             },
             () => reject(new NetError("status", 400)),
+          );
+          return;
+        }
+        if (!extra.codes && (code === 403 || code === 503)) {
+          // I8b: a licence refusal becomes a fixed, actionable message; other 403/503 keep their meaning (CWE-209).
+          readCapped(res, MAX_REFUSAL_BYTES).then(
+            (b) => {
+              const m = licenceRefusal(code, b.toString("utf8"));
+              if (m) return reject(new NetError("gateway", m));
+              try { checkStatus(code); } catch (e) { reject(e); }
+            },
+            () => { try { checkStatus(code); } catch (e) { reject(e); } },
           );
           return;
         }

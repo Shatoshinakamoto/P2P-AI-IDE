@@ -205,3 +205,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_061202Z_ade-board_c5f8218,2026-12-08T06:12:02Z,ade-board,c5f8218,,cloud container,pass,10,0,,ADE board and Open VSX detail unit tests
 2026-12-08_071351Z_ade-board_ea1b5fb,2026-12-08T07:13:51Z,ade-board,ea1b5fb,,cloud container,pass,,,,"ADE board, reply blocks, extension detail: core unit tests"
 2026-12-08_071351Z_ui-smoke_ea1b5fb,2026-12-08T07:13:51Z,ui-smoke,ea1b5fb,,cloud container,pass,140,0,,UI smoke incl. Agent workspace and extension detail (HX-3/4/6)
+2026-12-08_071908Z_core_42eec38,2026-12-08T07:19:08Z,core,42eec38,,cloud container,pass,,,,Core full test suite incl. licence refusals/receipts (I8b)
+2026-12-08_071922Z_vscode-extension_42eec38,2026-12-08T07:19:22Z,vscode-extension,42eec38,,cloud container,pass,60,0,0,VS Code extension unit tests incl. shared licence vectors (I8b)
+2026-12-08_071923Z_ui-smoke_42eec38,2026-12-08T07:19:23Z,ui-smoke,42eec38,,cloud container,pass,,,,UI smoke incl. served-model licence label (I8b)

@@ -270,7 +270,7 @@ exports.activate = async (ctx) => {
           const pieces = ["Hello ", "from the gateway. ", "<img src=x onerror=\"window.__xss=1\">", "\n```js\nconst a = 1;\n```"];
           pieces.forEach((text, index) => cb({ index, message: { kind: "delta", text } }));
           cb({ index: pieces.length, end: true });
-          return { finish_reason: "stop", chars: pieces.join("").length };
+          return { finish_reason: "stop", chars: pieces.join("").length, licence: { spdx: "Apache-2.0", obligations: ["attribution"] } };
         }
         case "agent_send": {
           const cb = callbacks.get(args.onEvent.id);
@@ -753,6 +753,9 @@ try {
   await page.getByRole("button", { name: "Stop" }).waitFor({ state: "detached" });
   const plain = window_calls(await page.evaluate(() => window.__calls), "chat_send");
   check("with Tools off the turn is a plain chat, and tool lines are not sent to the model", plain?.messages.at(-1).content === "plain question" && plain.messages.every((m) => m.role === "user" || m.role === "assistant"), JSON.stringify(plain?.messages.map((m) => m.role)));
+  // I8b: the licence the gateway reported for the plain-chat answer is shown in the chat footer, as text.
+  await page.getByText("model licence Apache-2.0 · attribution").waitFor();
+  check("the served model licence is shown after a plain chat answer (I8b)", true);
   await page.screenshot({ path: process.env.SHOT_CHAT ?? join(here, "..", "ui-smoke-chat.png") });
   await page.getByRole("button", { name: "Chat history" }).click();
   await page.getByRole("list", { name: "Saved chats" }).getByText("Explain the timeout").waitFor();

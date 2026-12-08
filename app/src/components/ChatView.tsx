@@ -73,6 +73,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [model, setModel] = useState("");
   // I8a: read-only label of the routing this gateway was asked for ("" = gateway decides).
   const [routeLabel, setRouteLabel] = useState("");
+  // I8b: the licence of the model that served the last plain-chat answer, as the gateway reported it (text only).
+  const [licenceLabel, setLicenceLabel] = useState("");
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -208,10 +210,11 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           show();
         }, useRuns, runner, image);
       } else {
-        await chatSend(model, wire, (t) => {
+        const end = await chatSend(model, wire, (t) => {
           turn[0] = { ...turn[0], content: turn[0].content + t, at: now() };
           show();
         });
+        setLicenceLabel(end.licence ? `model licence ${end.licence.spdx}${end.licence.obligations.length ? ` · ${end.licence.obligations.join(", ")}` : ""}` : "");
       }
     } catch (e) {
       failed = (e as Error).message;
@@ -385,6 +388,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         />
         <div className="flex items-center gap-2 text-xs text-ide-dim">
           <span className="truncate">{gateway.name}{gateway.dev ? " (INSECURE — DEV ONLY)" : ""}</span>
+          {licenceLabel ? <span className="truncate text-ide-dim" title="As the gateway reported it for the last answer. Check the licence's obligations before using the output.">{licenceLabel}</span> : null}
           {routeLabel ? <span className="truncate text-ide-dim" title="Asked of the gateway (Gateways view, Routing). It applies only when the gateway has engine routing on.">{routeLabel}</span> : null}
           <span className="flex-1" />
           {busy ? (

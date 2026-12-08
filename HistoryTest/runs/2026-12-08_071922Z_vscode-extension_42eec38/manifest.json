@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b99cf39411536007cc41acfd0b033fb65e008c73ae49fbf87cdc23d116d3bed8",
+   "size": 1305
+  },
+  "command.txt": {
+   "sha256": "95d061bc1e748e091bda46059ad5fe5a4dc2e7ff8cc77d65b51f7be93b47dfe1",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "bfa3028643d5442d9c7c848925145c312b9a73c366120afc2d5c8524c1013c0c",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "bef71733e55c175faa84bbfb1fe2148a4e2291f6f9cf27ab4c8fe893e1619811",
+   "size": 9753
+  },
+  "results/summary.txt": {
+   "sha256": "1900f3de1d8754890e1d5a8ce243030c3752187747129b825ce77ffa5a1c87b1",
+   "size": 227
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0e6f6f1b47ddf8bcfb0d9097cc6f2636d2b0f87694e71f46ff04bcbfd20d9b70",
+  "run_id": "2026-12-08_071908Z_core_42eec38"
+ },
+ "run": {
+  "area": "vscode-extension",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "42eec38",
+  "count_unit": "packages",
+  "date_utc": "2026-12-08T07:19:22Z",
+  "dirty": false,
+  "duration_s": 0.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_071922Z_vscode-extension_42eec38",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "VS Code extension unit tests incl. shared licence vectors (I8b)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
