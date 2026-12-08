@@ -1,7 +1,9 @@
 # Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)
 
-* **Status:** IDE side built 2026-12-08 (owner goals G-20, G-22). The NEXUS side (an import action in nexus-engine
-  `develop.rs` / `nexus-develop`) is open and belongs to the NEXUS Develop work; until then the export is copied by hand.
+* **Status:** Closed 2026-12-08 (owner goals G-20, G-22). IDE side: the export below. NEXUS side: Develop's
+  `boardImport` action and the "Import from the P2P-AI IDE" card (nexus-engine main 70935931; see nexus-engine
+  `docs/commands/nexus-develop.md`, "boardImport"), tested there with a real IDE export. A top-level `projectId` in the
+  import retargets the records to that Develop project.
 * **Code:** `core/src/ade.rs` (`export_develop`, `id_from_develop`), `app/src-tauri/src/ade.rs` (`ade_export_develop`),
   "Share with NEXUS Develop" in `AgentWorkspaceView.tsx`.
 

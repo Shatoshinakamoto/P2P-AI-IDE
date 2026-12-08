@@ -3,6 +3,12 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Develop parity contract closed (I8e, G-20)
+
+### Changed
+- NEXUS Develop now imports the IDE's export (`boardImport`, nexus-engine main 70935931). Contract page, ROADMAP I8e,
+  plan HX-2 and owner goal G-20 updated (G-20 stays Partial only for the private studio side).
+
 ## 2026-12-08 - Chat context ring (HX-13)
 
 ### Added
