@@ -30,7 +30,7 @@ From `docs/ROADMAP.md`, `docs/roadmap/OWNER-GOALS-2026-12-05.md` and `docs/secur
 | I8e | Develop-tab parity contract: shared run and artifact ids (G-20) | HX-2, HX-3 (id and schema contract, batch 1) |
 | I8f | Terminal/CLI parity (`p2pai` has no mission command) | gateway-side; contract exists |
 | I8g | PC/manual checks | section 8 PC pass list |
-| I9 | Private fork (G-12) | deferred by the owner until I8 is finished |
+| I9 | Private fork (G-12) | Partial 2026-12-08: distribution profile here, master IDE build in P2P-AI-Private (PRV-12) |
 | AUD-IDE-02 | Tauri GTK3 warnings, yanked `pin-project-lite` | upstream; re-check each batch (HX-18) |
 
 ## 3. Brainstorm: what the IDE gains

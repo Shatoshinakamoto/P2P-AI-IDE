@@ -2,7 +2,14 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
-
+## 2026-12-08 — Distribution profiles are validated and only offered through the import preview (I9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (controls for CWE-20, CWE-400, CWE-601, CWE-79, CWE-522, CWE-602)
+- **Severity:** n/a (new feature; the public build's profile is empty)
+- **Affected:** core/src/profile.rs, core/examples/check_profile.rs, app/src-tauri/src/settings_io.rs (`profile_get`), app/src/components/SettingsMove.tsx, app/src-tauri/profile/profile.json
+- **What changed:** a build-time profile is parsed with a strict schema and allow-listed links; its settings preset is re-checked by `settings_io::parse` and applied only by the person's Apply, gateways without keys; links render as text and are never opened.
+- **Why it is secure now:** untrusted-shaped input is held to the same checks as a typed-in gateway (NIST SI-10, AC-3); https-only links with no query or user info (CWE-601, NIST SC-8).
+- **Verification:** [core](../HistoryTest/runs/2026-12-08_111311Z_core_6e09e26/RUN.md) 220 passed incl. hostile-link tests; [UI smoke](../HistoryTest/runs/2026-12-08_111325Z_ui-smoke_6e09e26/RUN.md) 168 passed; [Tauri check](../HistoryTest/runs/2026-12-08_111325Z_tauri-check_6e09e26/RUN.md).
 
 ## 2026-12-08 — Served engine label is allow-listed text (HX-12)
 - **Type:** hardening

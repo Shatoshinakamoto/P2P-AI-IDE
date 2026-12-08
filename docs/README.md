@@ -18,6 +18,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/context-ring.md](features/context-ring.md) | HX-13: Chat context ring (window from /api/show, usage estimate); threat model and limits |
 | [features/explain-folder.md](features/explain-folder.md) | HX-19: "Explain this folder" chat draft from a local overview; prompt-injection fencing |
 | [features/settings-export.md](features/settings-export.md) | HX-16: export/import IDE settings as a file (no keys); threat model |
+| [features/distribution-profile.md](features/distribution-profile.md) | I9/G-12: distribution profiles (build name, settings preset, links) for downstream builds such as the private master IDE |
+| [files/ide-profile-v1.md](files/ide-profile-v1.md) | Format of `p2p-ide-profile/v1`, every key |
 | [files/ide-settings-v1.md](files/ide-settings-v1.md) | Format of the IDE settings file `p2p-ide-settings/v1`, every key |
 | [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway and runtime check scripts: share-code relay e2e, envelope cross-check, project licence view e2e, NEXUS fit e2e |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |

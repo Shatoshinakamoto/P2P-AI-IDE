@@ -3,6 +3,13 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Distribution profiles; private master IDE started (I9 / G-12)
+### Added
+- `app/src-tauri/profile/profile.json` (`p2p-ide-profile/v1`, empty in the public build) and `core/src/profile.rs`; Tauri `profile_get`; Settings → Move settings → **This build** box (name, links as text, **Use this build's preset** through the import preview). `core/examples/check_profile.rs`. Pages: [features/distribution-profile.md](features/distribution-profile.md), [files/ide-profile-v1.md](files/ide-profile-v1.md).
+### Changed
+- I9 / G-12 Partial: the owner asked for the private version; P2P-AI-Private builds it from this repository at a pinned commit plus a generated profile (no fork; private main 4c4c638).
+- Runs: [core](../HistoryTest/runs/2026-12-08_111311Z_core_6e09e26/RUN.md) 220 passed, [UI smoke](../HistoryTest/runs/2026-12-08_111325Z_ui-smoke_6e09e26/RUN.md) 168 passed, [Tauri check](../HistoryTest/runs/2026-12-08_111325Z_tauri-check_6e09e26/RUN.md).
+
 ## 2026-12-08 - Which engine served each answer (HX-12 / I8a done); G-19 done
 ### Added
 - The chat footer (app) and the VS Code chat view show "served by NEXUS Proxy" / "Ollama" / "NEXUS Runtime (native)" from the gateway's `served_model_engine` (P2P-AI 8e9c2a05); a tools turn lists each distinct engine. Engine kinds only, allow-listed. Page: [features/engine-routing.md](features/engine-routing.md).

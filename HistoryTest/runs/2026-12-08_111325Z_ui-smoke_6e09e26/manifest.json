@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "08dda9a4b5f6378fd1df5fa0036a7d73b2ab573b1b1078ae0e6e30f2f22b51cc",
+   "size": 1514
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "a629ed5d06b1f71da87d1f719ea7e5cc18065c4dc6e64d18ed844db0f8f95948",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "37c6475a5fc0e5252c74f0c46e7b3da55c6d0c394dc85b2127a98eb73b90f26b",
+   "size": 17000
+  },
+  "results/summary.txt": {
+   "sha256": "35ec986450f8e1ff4602f82ba661b0e3540611ebf1c19945c0fc380a68fe1a8f",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3bc0e95df6050ae28970de8e1dc1b0b27871f8435654729e859b6ecf451ab890",
+  "run_id": "2026-12-08_111325Z_tauri-check_6e09e26"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6e09e26d562fbbf9069960a4d4e612afe5f72ed3",
+  "count_unit": "",
+  "date_utc": "2026-12-08T11:13:25Z",
+  "dirty": true,
+  "duration_s": 28.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_111325Z_ui-smoke_6e09e26",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke with This build box (I9)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
