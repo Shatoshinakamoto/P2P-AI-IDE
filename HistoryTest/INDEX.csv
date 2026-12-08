@@ -245,3 +245,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_092423Z_ui-smoke_cded9fb,2026-12-08T09:24:23Z,ui-smoke,cded9fb,,cloud container,pass,,,,"UI smoke after agent-turn licence receipts (I8b), rebuilt dist"
 2026-12-08_092614Z_vscode-extension_f9e9394,2026-12-08T09:26:14Z,vscode-extension,f9e9394,,cloud container,pass,63,0,0,Extension unit tests after licence receipts (I8b)
 2026-12-08_092615Z_vscode-extension-view_f9e9394,2026-12-08T09:26:15Z,vscode-extension-view,f9e9394,,cloud container,pass,,,,Chat view webview smoke with the licence label (I8b)
+2026-12-08_093308Z_core_5a1c336,2026-12-08T09:33:08Z,core,5a1c336,,cloud container,pass,,,,core tests with the MCP-NX tool list (HX-17)
+2026-12-08_093330Z_mcp-nx-real_5a1c336,2026-12-08T09:33:30Z,mcp-nx-real,5a1c336,,cloud container,pass,,,,HX-17 MCP-NX tool list against a real nexus-proxy (nexus-engine e79c9bb3)
+2026-12-08_093331Z_ui-smoke_5a1c336,2026-12-08T09:33:31Z,ui-smoke,5a1c336,,cloud container,pass,,,,UI smoke with the MCP tools panel (HX-17)

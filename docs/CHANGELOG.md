@@ -3,6 +3,12 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - MCP tools in NEXUS Proxy, read-only list (HX-17)
+### Added
+- **Network → NEXUS Engine → MCP tools in NEXUS Proxy**: lists the MCP-NX tool catalogue of the local NEXUS Proxy (server, tool, purpose, class, parameter names) with a class filter. Read only; nothing runs. Needs nexus-engine e79c9bb3+ with `NEXUS_MCP_NX=1`. Page: [features/mcp-nx-tools.md](features/mcp-nx-tools.md).
+- `scripts/mcp_tools_e2e.sh`: real proxy check.
+- Runs: [core](../HistoryTest/runs/2026-12-08_093308Z_core_5a1c336/RUN.md) 201 passed, [real proxy](../HistoryTest/runs/2026-12-08_093330Z_mcp-nx-real_5a1c336/RUN.md) 3/3, [UI smoke](../HistoryTest/runs/2026-12-08_093331Z_ui-smoke_5a1c336/RUN.md) 161 passed.
+
 ## 2026-12-08 - Licence receipts on tools turns and in the VS Code extension (I8b)
 ### Added
 - Agent (tools) turns now show the served model licence in the chat footer. A turn lists every distinct licence its steps were served under (at most 8), since a swarm gateway may serve steps from different nodes (`TurnEnd.licences` in core and the extension).

@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — MCP-NX tool list is read-only, loopback-only and allow-listed (HX-17)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-20, CWE-74, CWE-79, CWE-117, CWE-400, CWE-522, CWE-918 addressed)
+- **Severity:** none; new read-only view
+- **Affected:** core/src/mcp_tools.rs, app/src-tauri/src/net.rs, app/src/components/McpToolsPanel.tsx
+- **What changed:** new GET-only reader of NEXUS Proxy `/v1/nexus/mcp/tools`; loopback URL checked before I/O; class filter from three constants; 2 MiB / 500 tools / 16 params caps; names allow-listed, text cleaned, full schemas dropped; no token sent; the panel has no run control.
+- **Why it is secure now:** the IDE cannot execute or be redirected by the listing (OWASP LLM06, NIST AC-6, SC-7) and tool-author text cannot become markup or unbounded state.
+- **Verification:** core 201 passed, real nexus-proxy 3/3 (shown/off/needs token), UI smoke 161 passed: [HistoryTest/runs/2026-12-08_093330Z_mcp-nx-real_5a1c336](../HistoryTest/runs/2026-12-08_093330Z_mcp-nx-real_5a1c336/RUN.md)
+
 ## 2026-12-08 — Licence receipts on tools turns and in the extension stay bounded and text-only (I8b)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (CWE-20, CWE-79, CWE-113, CWE-400 addressed)

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "16ef7dce8f69bf923c148e432d73fc575ad322a77e99921379c85829b2f48b5c",
+   "size": 1504
+  },
+  "command.txt": {
+   "sha256": "3e081600b6528f9477013af52a9a2969b3c417e7d65f163a758d688f8a4e8e07",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "8a8ecabe1d7575b11534f0def67994588b1e12250bc1775d850a760dc2fc87e0",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "86474469f2067449134654b92bbc1b01e488caf9a6d205a4c965c9506593db00",
+   "size": 15285
+  },
+  "results/summary.txt": {
+   "sha256": "2d4771db7ee16ceff4a828875a5d5f58c62dfc621891e7e391d1ab20ee58fbca",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "06c5916a52c4cce5dab9fc8fd9995fd5a4ec1a5674a7c03f7fc872f05a0dec2f",
+  "run_id": "2026-12-08_092615Z_vscode-extension-view_f9e9394"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5a1c33650391020f5688bf48445363f04b8be560",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:33:08Z",
+  "dirty": false,
+  "duration_s": 21.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_093308Z_core_5a1c336",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core tests with the MCP-NX tool list (HX-17)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

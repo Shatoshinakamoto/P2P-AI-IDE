@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6b9740b6f3ca6ca3228ea9de6bdd294a8d8cc234396a3999ea785a2f355ae375",
+   "size": 1667
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "b9f5a20bf64cec97b76c6c0753ca36716bcf786897b1971c2d011dcd0b4c8b31",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "bd158efc3b24dbe5350700ae41e8dae151e43c9b953c5b963073555626e05a9d",
+   "size": 16461
+  },
+  "results/summary.txt": {
+   "sha256": "c5c66210c332f9d429fc0faccf8a26d1cf26d51009790f29c6a152fa2fc52d98",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ed3fd72fdf0557b7706c9bee99b0e0a0f4d6fb20910862e2270f39d6429ea370",
+  "run_id": "2026-12-08_093330Z_mcp-nx-real_5a1c336"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5a1c33650391020f5688bf48445363f04b8be560",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:33:31Z",
+  "dirty": true,
+  "duration_s": 28.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_093331Z_ui-smoke_5a1c336",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke with the MCP tools panel (HX-17)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,4 +1,4 @@
-# Gateway and runtime check scripts (HX-16, HX-9, HX-13)
+# Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)
 
 Development tests, not shipped. Both run as a normal user (no privileges needed); loopback only.
 
@@ -46,3 +46,16 @@ Development tests, not shipped. Both run as a normal user (no privileges needed)
   `P2PIDE_REAL_FIT_MODEL`), restarts with the route off and checks 404.
 - **Security:** loopback only, no keys, `mktemp` folder removed; reads model headers only (no GPU work).
 - **Output / exit codes:** `PASS`/`FAIL` lines; non-zero when the runtime does not start.
+
+## `scripts/mcp_tools_e2e.sh`
+
+- **Purpose:** real check of the MCP tools list (HX-17) against nexus-proxy (nexus-engine e79c9bb3 or newer).
+- **Synopsis:** `scripts/mcp_tools_e2e.sh <nexus-proxy-binary> <path-to-core>` (no flags). Build the proxy with
+  `cargo build -p nexus-proxy --bin nexus-proxy` in nexus-engine.
+- **What it does:** starts the proxy on `127.0.0.1:18435` with a temp `--db-path` so it creates its schema, adds three
+  test tool cards with a parameterized SQLite insert, then runs `cargo test --lib real_proxy_listing_hx17`
+  (`P2PIDE_REAL_MCP_URL`, `P2PIDE_REAL_MCP_EXPECT`) with `NEXUS_MCP_NX=1` (list), without it (off) and with a random
+  throwaway `NEXUS_MANAGEMENT_TOKEN` (needs NEXUS Desktop).
+- **Security:** loopback only; the token is made with `secrets.token_hex` and never printed; `mktemp` folder removed;
+  no upstream model is contacted; no GPU work.
+- **Output / exit codes:** `PASS`/`FAIL` per case; exit 1 when any case fails or the proxy does not start.

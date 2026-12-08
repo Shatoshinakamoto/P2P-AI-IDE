@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "161bd6a72e62be3c2075cbfa126f5f37df7d9f1e91d5a29f69796d05ec743464",
+   "size": 1656
+  },
+  "command.txt": {
+   "sha256": "bfe6eb71739ee9c99b8557bc3c3519c16357563c8401345d1e7046fc3aaa0cc3",
+   "size": 147
+  },
+  "environment.md": {
+   "sha256": "06b0671f010b093aacc4ade47e1d505554d63440e32ca4dbd2a53cec7c144174",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "66d208982e495072eeefd922b8aebbc99dd87a3f74a21e8c46dc7cf3547b926f",
+   "size": 810
+  },
+  "results/summary.txt": {
+   "sha256": "be6264702bbf90b6486ed8bba27c6bcf0185366ffda50217bb1cfbdc555fb0c1",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "95b11d7efd5daec9f07a17c7169233cbd0f059854b19450efe50ef313b3dded0",
+  "run_id": "2026-12-08_093308Z_core_5a1c336"
+ },
+ "run": {
+  "area": "mcp-nx-real",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5a1c33650391020f5688bf48445363f04b8be560",
+  "count_unit": "",
+  "date_utc": "2026-12-08T09:33:30Z",
+  "dirty": false,
+  "duration_s": 1.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_093330Z_mcp-nx-real_5a1c336",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish P2P-AI-IDE as hybrid IDE and ADE",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "HX-17 MCP-NX tool list against a real nexus-proxy (nexus-engine e79c9bb3)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
