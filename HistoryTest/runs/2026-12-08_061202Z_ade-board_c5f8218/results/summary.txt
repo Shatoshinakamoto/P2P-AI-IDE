@@ -1,0 +1,11 @@
+id: 2026-12-08_061202Z_ade-board_c5f8218
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 10
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.2
+commit: c5f8218
+machine: cloud

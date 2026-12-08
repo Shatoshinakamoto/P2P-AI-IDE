@@ -202,3 +202,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-05_151835Z_webview_7b6b144,2026-12-05T15:18:35Z,webview,7b6b144,,cloud container,pass,,,,"IDE app: type check, tests, build, Tauri shell check (I8c/I8d UI)"
 2026-12-05_151846Z_vscode-ext_7b6b144,2026-12-05T15:18:46Z,vscode-ext,7b6b144,,cloud container,pass,,,,VS Code extension tests and build (I8c/I8d shared vectors)
 2026-12-07_043753Z_project-memory_ec400da,2026-12-07T04:37:53Z,project-memory,ec400da,,cloud container,pass,9,0,0,"Project memory snapshot: sync tool security tests, check, gitleaks"
+2026-12-08_061202Z_ade-board_c5f8218,2026-12-08T06:12:02Z,ade-board,c5f8218,,cloud container,pass,10,0,,ADE board and Open VSX detail unit tests

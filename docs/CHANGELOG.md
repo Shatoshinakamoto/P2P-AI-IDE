@@ -3,6 +3,15 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Hybrid IDE + ADE: plan, agent-workspace board, extension detail record
+
+### Added
+- `docs/roadmap/HYBRID-IDE-ADE-PLAN.md`: inventory of open items, brainstorm (Develop tab, P2P-AI network features,
+  NEXUS runtime, Open VSX display), inspirations with licence notes, HX-1..HX-20 task table, PC pass list.
+- `core/src/ade.rs` (opt-in): per-workspace board with person/model actors and evidence-based completion; 7 tests.
+- `core/src/ext_detail.rs` (opt-in): Open VSX detail record (licence, rating, links, dependencies) as capped text; 3 tests.
+- Docs: `features/ade-board.md`. Evidence: [`HistoryTest/runs/2026-12-08_061202Z_ade-board_c5f8218`](../HistoryTest/runs/2026-12-08_061202Z_ade-board_c5f8218/RUN.md).
+
 ## 2026-12-07 - Project memory and settings copied into the repository
 
 ### Added

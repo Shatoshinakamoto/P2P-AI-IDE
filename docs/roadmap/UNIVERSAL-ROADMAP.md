@@ -20,4 +20,5 @@ same way nexus-engine and P2P-AI do it (maintainer request, 2026-12-05).
 |---|---|---|
 | [ROADMAP.md](../ROADMAP.md) | Repository roadmap | Phases I0-I9, side tracks, the Pass 6 integration backlog |
 | [OWNER-GOALS-2026-12-05.md](OWNER-GOALS-2026-12-05.md) | Owner goals 2026-12-05 | The 2026-12-05 owner goals that touch the IDE |
+| [HYBRID-IDE-ADE-PLAN.md](HYBRID-IDE-ADE-PLAN.md) | Repository roadmap | Hybrid IDE + ADE tasks HX-1..HX-20 |
 | [security-audit-2026-12-05.md](../security-audit-2026-12-05.md) | Security | 2026-12-05 audit open findings |

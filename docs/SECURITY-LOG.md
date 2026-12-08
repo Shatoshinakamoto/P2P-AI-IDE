@@ -608,3 +608,12 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Why it is secure now:** NIST AC-6, AU-3, SI-10; ASVS V12.3.1, V14.4.
 - **Verification:** `HistoryTest/runs/2026-11-17_045740Z_core_fe528ba` (10 unit tests with malicious paths, links,
   sizes and conflicts), `HistoryTest/runs/2026-11-17_045806Z_ui-smoke_fe528ba`.
+
+## 2026-12-08 — ADE board: model cannot finish work without evidence
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-284, CWE-345, CWE-862, CWE-20, CWE-22
+- **Severity:** not scored (new opt-in feature); KEV: not applicable
+- **Affected:** `core/src/ade.rs`, `core/src/ext_detail.rs` (new, not yet wired to the window)
+- **What changed:** person-only approve/record/remove/instructions; completion bound to the approved command digest; capped, validated input; https-only link filter for registry text
+- **Why it is secure now:** deny by default, least privilege (NIST AC-6), evidence before done (SA-11), input validation (SI-10)
+- **Verification:** `cargo test --lib -- ade ext_detail` (see changelog for the HistoryTest run)

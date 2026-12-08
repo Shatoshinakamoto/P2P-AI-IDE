@@ -11,12 +11,14 @@
 //! Dependencies: serde, serde_json, sha2, ureq (see Cargo.toml).
 
 pub mod accounts;
+pub mod ade;
 pub mod agent;
 pub mod chats;
 pub mod client;
 pub mod container;
 pub mod discovery;
 pub mod electron_host;
+pub mod ext_detail;
 pub mod ext_net;
 pub mod extensions;
 pub mod gateways;

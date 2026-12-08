@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1bb649cfef9136b84cd2931d1d68a062fbd5eff7870fbff3c4791eb1a1d6bfd7",
+   "size": 1310
+  },
+  "command.txt": {
+   "sha256": "08d9c41247bca1bec7ba36db20d5f9999a28c9b212fedbed2b9461a74482ec64",
+   "size": 101
+  },
+  "environment.md": {
+   "sha256": "faaed33aace69994159236a483c73588379decdef6970128984fe61094602c5e",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "60d73f57c285fe103ed04768ff945f3297dea694cbf68bd366f7415b511c5b35",
+   "size": 1200
+  },
+  "results/summary.txt": {
+   "sha256": "9516a04028d27ba6983a8b593a02e05660e86383569c8d7f2bc2338e8d98df9e",
+   "size": 235
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6edadf591a896dd347cdf09b806e0b54551eab518f156e0078c2e3f2790402d5",
+  "run_id": "2026-12-07_043753Z_project-memory_ec400da"
+ },
+ "run": {
+  "area": "ade-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c5f8218",
+  "count_unit": "",
+  "date_utc": "2026-12-08T06:12:02Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_061202Z_ade-board_c5f8218",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ADE board and Open VSX detail unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
