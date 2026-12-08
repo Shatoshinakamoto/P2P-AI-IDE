@@ -33,6 +33,9 @@ ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 ed25519-dalek = "3.0.0"
 base64 = "0.22.1"
 getrandom = "0.2.17"
+# HX-16 share codes: AES-256-GCM + HKDF-SHA256 from ring, already in Cargo.lock through rustls (no new code
+# downloaded). Vetted primitives only (CWE-327); same envelope as NEXUS settings_pack.rs.
+ring = "0.17.14"
 cap-std = "4.0.3"
 # Phase I6a: read .vsix extension packages (zip). Only the pure-Rust deflate reader (flate2 with miniz_oxide);
 # no AES, bzip2, lzma or zstd code. SECURITY: archive entries are checked before anything is written (extensions.rs).

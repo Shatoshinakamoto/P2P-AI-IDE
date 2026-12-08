@@ -350,6 +350,76 @@ impl Client {
         Ok((parse_models(&body)?, ms))
     }
 
+    /// HX-16: stores an encrypted settings envelope on this gateway's settings-share relay (P2P-AI
+    /// `PUT /v1/settings-shares/{id}`). Only the lookup id, ciphertext and the revoke token's hash are sent.
+    ///
+    /// Security: id and hash must be 32/64 lower-case hex (CWE-20, CWE-113); 404 means the relay is off there.
+    pub fn share_put(&self, id: &str, envelope: &[u8], expires: i64, max_uses: u32, revoke_hash: &str) -> Result<(), NetError> {
+        let hex_ok = |s: &str, n: usize| s.len() == n && s.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c));
+        if !crate::settings_share::is_lookup_id(id) || !hex_ok(revoke_hash, 64) || envelope.len() > crate::settings_share::MAX_ENVELOPE {
+            return Err(NetError::BadRequest("bad share"));
+        }
+        let resp = self
+            .authorize(self.short.put(format!("{}/v1/settings-shares/{id}", self.base)))
+            .header("Content-Type", "application/octet-stream")
+            .header("X-Share-Expires", expires.to_string())
+            .header("X-Share-Max-Uses", max_uses.to_string())
+            .header("X-Share-Revoke-Hash", revoke_hash)
+            .send(envelope)
+            .map_err(map_ureq)?;
+        match resp.status().as_u16() {
+            201 | 200 => Ok(()),
+            404 => Err(NetError::Gateway("this gateway does not keep settings shares (its owner has them off)")),
+            409 => Err(NetError::Gateway("that share code is taken; try again")),
+            413 => Err(NetError::TooLarge),
+            507 => Err(NetError::Gateway("the gateway's share store is full; try later")),
+            s => check_status(s),
+        }
+    }
+
+    /// HX-16: fetches an envelope (counts one use on the relay). None = unknown, expired or used up.
+    ///
+    /// Security: answer capped at [`crate::settings_share::MAX_ENVELOPE`]; still untrusted until it opens.
+    pub fn share_get(&self, id: &str) -> Result<Option<Vec<u8>>, NetError> {
+        if !crate::settings_share::is_lookup_id(id) {
+            return Err(NetError::BadRequest("bad share"));
+        }
+        let resp = self.authorize(self.short.get(format!("{}/v1/settings-shares/{id}", self.base))).call().map_err(map_ureq)?;
+        let status = resp.status().as_u16();
+        if status == 404 {
+            return Ok(None);
+        }
+        check_status(status)?;
+        let mut buf = Vec::new();
+        resp.into_body()
+            .into_reader()
+            .take(crate::settings_share::MAX_ENVELOPE as u64 + 1)
+            .read_to_end(&mut buf)
+            .map_err(|_| NetError::BadAnswer)?;
+        if buf.len() > crate::settings_share::MAX_ENVELOPE {
+            return Err(NetError::TooLarge);
+        }
+        Ok(Some(buf))
+    }
+
+    /// HX-16: removes a share early with its revoke token. Ok(false) = already gone.
+    pub fn share_delete(&self, id: &str, token: &str) -> Result<bool, NetError> {
+        if !crate::settings_share::is_lookup_id(id) || !crate::settings_share::is_revoke_token(token) {
+            return Err(NetError::BadRequest("bad share"));
+        }
+        let resp = self
+            .authorize(self.short.delete(format!("{}/v1/settings-shares/{id}", self.base)))
+            .header("X-Share-Revoke-Token", token)
+            .call()
+            .map_err(map_ureq)?;
+        match resp.status().as_u16() {
+            204 | 200 => Ok(true),
+            404 => Ok(false),
+            403 => Err(NetError::Gateway("that revoke token does not match this share")),
+            s => check_status(s).map(|_| false),
+        }
+    }
+
     /// HX-13: the model's context window from the gateway's Ollama-style `POST /api/show`, or None when the gateway
     /// does not offer it (404 and other non-2xx answers are "unknown", not errors).
     ///
@@ -746,6 +816,65 @@ mod tests {
         assert_eq!(c.context_window("tiny").unwrap_err(), NetError::Auth);
         h.join().unwrap();
         assert!(c.context_window("bad model\n").is_err());
+    }
+
+    #[test]
+    fn settings_share_relay_calls_hx16() {
+        let code = crate::settings_share::ShareCode::random().unwrap();
+        let id = code.lookup_id();
+        let (_tok, hash) = crate::settings_share::revoke_token().unwrap();
+        let (url, h) = fake("201 Created", String::new());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        c.share_put(&id, b"NXE-test", 1_900_000_000, 1, &hash).unwrap();
+        let req = h.join().unwrap();
+        assert!(req.starts_with(&format!("PUT /v1/settings-shares/{id}")), "{req}");
+        assert!(req.to_ascii_lowercase().contains(&format!("x-share-revoke-hash: {hash}")) && req.contains("NXE-test"));
+        let (url, h) = fake("404 Not Found", String::new());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert!(matches!(c.share_put(&id, b"NXE", 1, 1, &hash), Err(NetError::Gateway(m)) if m.contains("off")));
+        h.join().unwrap();
+        let (url, h) = fake("404 Not Found", String::new());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
+        assert_eq!(c.share_get(&id).unwrap(), None);
+        h.join().unwrap();
+        // Bad ids never reach the network.
+        assert!(c.share_get("../x").is_err() && c.share_put("ABC", b"", 0, 0, &hash).is_err() && c.share_delete(&id, "zz").is_err());
+    }
+
+    /// Real P2P-AI gateway relay (HX-16): run with `P2PIDE_REAL_RELAY=http://127.0.0.1:<port>` against a gateway
+    /// started with `GATEWAY_SETTINGS_SHARES=open` (see docs/features/settings-export.md). Skipped otherwise.
+    #[test]
+    fn real_relay_round_trip_hx16() {
+        let Ok(url) = std::env::var("P2PIDE_REAL_RELAY") else { return };
+        use crate::settings_share as ss;
+        let c = Client::new(&gw(&url), Some("p2p_unused_in_open_mode".into())).unwrap();
+        let bundle = br#"{"schema":"p2p-ide-settings/v1","exported_at":0,"gateways":[{"name":"Team","url":"https://gw.example.org","kind":"manual"}]}"#;
+        // 1. share with one use, fetch, open, parse; a second fetch finds nothing.
+        let code = ss::ShareCode::random().unwrap();
+        let (_t, hash) = ss::revoke_token().unwrap();
+        let exp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64 + 3600;
+        c.share_put(&code.lookup_id(), &ss::seal(bundle, &code).unwrap(), exp, 1, &hash).unwrap();
+        let env = c.share_get(&code.lookup_id()).unwrap().expect("share present");
+        let b = crate::settings_io::parse(&ss::open(&env, &code).unwrap()).unwrap();
+        assert_eq!(b.gateways[0].name, "Team");
+        assert_eq!(c.share_get(&code.lookup_id()).unwrap(), None, "use limit");
+        println!("PASS real relay: share, fetch, open, parse, use limit");
+        // 2. revoke: wrong token refused, right token removes it.
+        let code = ss::ShareCode::random().unwrap();
+        let (tok, hash) = ss::revoke_token().unwrap();
+        c.share_put(&code.lookup_id(), &ss::seal(bundle, &code).unwrap(), exp, 5, &hash).unwrap();
+        let (other, _) = ss::revoke_token().unwrap();
+        assert!(matches!(c.share_delete(&code.lookup_id(), &other), Err(NetError::Gateway(_))));
+        assert!(c.share_delete(&code.lookup_id(), &tok).unwrap());
+        assert_eq!(c.share_get(&code.lookup_id()).unwrap(), None);
+        println!("PASS real relay: wrong revoke token refused, right one removes");
+        // 3. the relay stored ciphertext only: a wrong code cannot open what another code fetched.
+        let code = ss::ShareCode::random().unwrap();
+        c.share_put(&code.lookup_id(), &ss::seal(bundle, &code).unwrap(), exp, 1, &hash).unwrap();
+        let env = c.share_get(&code.lookup_id()).unwrap().unwrap();
+        assert!(!env.windows(4).any(|w| w == b"Team"));
+        assert_eq!(ss::open(&env, &ss::ShareCode::random().unwrap()), Err(ss::WRONG));
+        println!("PASS real relay: stored bytes are ciphertext; wrong code refused");
     }
 
     #[test]

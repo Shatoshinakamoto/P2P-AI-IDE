@@ -97,3 +97,79 @@ pub async fn settings_import_apply(app: AppHandle, bundle: String) -> Result<usi
     crate::audit("settings", if r.is_ok() { "imported" } else { "import_refused" });
     r.map_err(|e| e.message())
 }
+
+/// What the person keeps after making a share code (HX-16 part 2). Shown once in the UI, never logged.
+#[derive(Serialize)]
+pub struct ShareMade {
+    code: String,
+    revoke_token: String,
+    expires_at: i64,
+    max_uses: u32,
+}
+
+/// Encrypts the settings bundle and stores it on the active gateway's settings-share relay.
+///
+/// Security: end-to-end encrypted (core settings_share.rs); the gateway sees the lookup id and ciphertext only.
+/// `days` 1..=30, `max_uses` 1..=10 (allow-listed, CWE-20).
+#[tauri::command]
+pub async fn settings_share_create(app: AppHandle, days: u32, max_uses: u32) -> Result<ShareMade, String> {
+    use p2p_ide_core::settings_share as ss;
+    if !(1..=ss::MAX_DAYS).contains(&days) || !(1..=10).contains(&max_uses) {
+        return Err("bad input".into());
+    }
+    let dir = data_dir(&app)?;
+    let list = GatewayStore::new(&dir).load().map_err(|e| e.message().to_string())?;
+    let routes = RoutingStore::new(&dir).load().map_err(|e| e.message().to_string())?;
+    let plain = serde_json::to_vec(&settings_io::export(&list, &routes, &installed_ids(&app), now()))
+        .map_err(|_| "internal error".to_string())?;
+    let client = crate::net::active_client(&app)?;
+    let expires_at = now() + i64::from(days) * 86_400;
+    let made = tauri::async_runtime::spawn_blocking(move || -> Result<ShareMade, String> {
+        let code = ss::ShareCode::random().map_err(str::to_string)?;
+        let env = ss::seal(&plain, &code).map_err(str::to_string)?;
+        let (token, hash) = ss::revoke_token().map_err(str::to_string)?;
+        client.share_put(&code.lookup_id(), &env, expires_at, max_uses, &hash).map_err(|e| e.message())?;
+        Ok(ShareMade { code: code.display(), revoke_token: token, expires_at, max_uses })
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?;
+    crate::audit("settings", if made.is_ok() { "share_created" } else { "share_refused" });
+    made
+}
+
+/// Fetches and opens a share code from the active gateway and previews it (uses one of the code's uses).
+#[tauri::command]
+pub async fn settings_share_open(app: AppHandle, code: String) -> Result<ImportPick, String> {
+    use p2p_ide_core::settings_share as ss;
+    let code = ss::ShareCode::parse(&code).map_err(str::to_string)?;
+    let client = crate::net::active_client(&app)?;
+    let env = tauri::async_runtime::spawn_blocking(move || client.share_get(&code.lookup_id()).map(|e| (e, code)))
+        .await
+        .map_err(|_| "internal error".to_string())?
+        .map_err(|e| e.message())?;
+    let (env, code) = env;
+    let env = env.ok_or("no share for that code here (wrong code, expired, used up, or made on another gateway)")?;
+    let plain = ss::open(&env, &code).map_err(str::to_string)?;
+    let bundle = settings_io::parse(&plain).map_err(|e| e.message())?;
+    let dir = data_dir(&app)?;
+    let list = GatewayStore::new(&dir).load().map_err(|e| e.message().to_string())?;
+    let preview = settings_io::preview(&bundle, &list, &installed_ids(&app));
+    crate::audit("settings", "share_opened");
+    let bundle = serde_json::to_string(&bundle).map_err(|_| "internal error".to_string())?;
+    Ok(ImportPick { bundle, preview })
+}
+
+/// Removes a share early (needs the revoke token shown when it was made).
+#[tauri::command]
+pub async fn settings_share_revoke(app: AppHandle, code: String, token: String) -> Result<bool, String> {
+    use p2p_ide_core::settings_share as ss;
+    let id = ss::ShareCode::parse(&code).map_err(str::to_string)?.lookup_id();
+    let token = token.trim().to_ascii_lowercase();
+    let client = crate::net::active_client(&app)?;
+    let r = tauri::async_runtime::spawn_blocking(move || client.share_delete(&id, &token))
+        .await
+        .map_err(|_| "internal error".to_string())?
+        .map_err(|e| e.message());
+    crate::audit("settings", if r.is_ok() { "share_revoked" } else { "share_revoke_refused" });
+    r
+}

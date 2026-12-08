@@ -276,6 +276,12 @@ exports.activate = async (ctx) => {
           gws.push({ id: hex(), name: "Team <b>gw</b>", url: "https://team.example.org", kind: "manual" });
           return 1;
         }
+        case "settings_share_create": return { code: "3f9a-1c02-77be-d410", revoke_token: "00112233445566778899aabbccddeeff", expires_at: 1900000000, max_uses: args.maxUses };
+        case "settings_share_revoke": return true;
+        case "settings_share_open": {
+          if (!/^[0-9a-f-]{19}$/.test(args.code)) throw "a share code is 16 or 32 hex digits (0-9, a-f)";
+          return { bundle: "{}", preview: { add: ["Coded gw"], already_saved: [], extensions_to_install: [] } };
+        }
         case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
           prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
@@ -1117,6 +1123,18 @@ try {
   await pvw.getByRole("button", { name: "Apply" }).click();
   await page.getByText("Added 1 gateway.").waitFor();
   check("HX-16 Apply adds the gateway and closes the preview", (await mv.getByLabel("Import preview").count()) === 0);
+  await mv.getByRole("button", { name: "Make a share code" }).click();
+  const madeBox = mv.getByLabel("Share code made");
+  await madeBox.getByText("3f9a-1c02-77be-d410").waitFor();
+  const mkCall = window_calls(await page.evaluate(() => window.__calls), "settings_share_create");
+  check("HX-16 share code made with one use and one day", mkCall?.days === 1 && mkCall?.maxUses === 1, JSON.stringify(mkCall ?? {}));
+  await madeBox.getByRole("button", { name: "Revoke" }).click();
+  await page.getByText("Share code revoked.").waitFor();
+  await mv.getByLabel("Share code").fill("3f9a-1c02-77be-d410");
+  await mv.getByRole("button", { name: "Open code" }).click();
+  await mv.getByLabel("Import preview").getByText("Will add: Coded gw").waitFor();
+  check("HX-16 opening a share code shows the same preview before Apply", true);
+  await mv.getByLabel("Import preview").getByRole("button", { name: "Cancel" }).click();
   // HX-14/HX-15: read-only swarm + network-training panel; no switches, names render as text.
   const nn = nx.getByRole("region", { name: "What this computer shares" });
   await nn.getByRole("button", { name: "Show" }).click();

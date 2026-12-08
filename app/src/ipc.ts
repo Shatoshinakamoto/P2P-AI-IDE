@@ -167,6 +167,11 @@ export interface SettingsImportPick { bundle: string; preview: { add: string[]; 
 export const settingsExport = () => call<boolean>("settings_export");
 export const settingsImportPreview = () => call<SettingsImportPick | null>("settings_import_preview");
 export const settingsImportApply = (bundle: string) => call<number>("settings_import_apply", { bundle });
+/** HX-16 part 2: share codes through the active gateway's settings-share relay (end-to-end encrypted). */
+export interface SettingsShareMade { code: string; revoke_token: string; expires_at: number; max_uses: number }
+export const settingsShareCreate = (days: number, maxUses: number) => call<SettingsShareMade>("settings_share_create", { days, maxUses });
+export const settingsShareOpen = (code: string) => call<SettingsImportPick>("settings_share_open", { code });
+export const settingsShareRevoke = (code: string, token: string) => call<boolean>("settings_share_revoke", { code, token });
 /** HX-19: local overview of the open folder and the draft "explain this folder" prompt (nothing is sent). */
 export interface FolderExplain {
   overview: { name: string; files: number; truncated: boolean; languages: [string, number][]; folders: [string, number][]; secret_like: number };
