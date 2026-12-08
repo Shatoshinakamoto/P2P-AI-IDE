@@ -32,6 +32,7 @@ pub mod nexus;
 pub mod mcp_tools;
 pub mod nexus_node;
 pub mod node_host;
+pub mod profile;
 pub mod projects;
 pub mod routing;
 pub mod runner;

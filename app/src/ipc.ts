@@ -185,6 +185,9 @@ export interface SettingsShareMade { code: string; revoke_token: string; expires
 export const settingsShareCreate = (days: number, maxUses: number) => call<SettingsShareMade>("settings_share_create", { days, maxUses });
 export const settingsShareOpen = (code: string) => call<SettingsImportPick>("settings_share_open", { code });
 export const settingsShareRevoke = (code: string, token: string) => call<boolean>("settings_share_revoke", { code, token });
+/** I9 / G-12: the build's distribution profile (empty in the public build). Apply uses settingsImportApply. */
+export interface ProfileView { name: string; links: { label: string; url: string }[]; pick: SettingsImportPick | null }
+export const profileGet = () => call<ProfileView | null>("profile_get");
 /** HX-19: local overview of the open folder and the draft "explain this folder" prompt (nothing is sent). */
 export interface FolderExplain {
   overview: { name: string; files: number; truncated: boolean; languages: [string, number][]; folders: [string, number][]; secret_like: number };

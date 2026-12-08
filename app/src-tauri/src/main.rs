@@ -209,6 +209,7 @@ fn main() {
             settings_io::settings_import_apply,
             settings_io::settings_share_create,
             settings_io::settings_share_open,
+            settings_io::profile_get,
             settings_io::settings_share_revoke,
             net::gateways_list,
             account::accounts_list,

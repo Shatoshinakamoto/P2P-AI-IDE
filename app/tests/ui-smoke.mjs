@@ -282,6 +282,9 @@ exports.activate = async (ctx) => {
           if (!/^[0-9a-f-]{19}$/.test(args.code)) throw "a share code is 16 or 32 hex digits (0-9, a-f)";
           return { bundle: "{}", preview: { add: ["Coded gw"], already_saved: [], extensions_to_install: [] } };
         }
+        // I9 / G-12: a distribution profile as the private master build would carry (names render as text).
+        case "profile_get": return { name: "Master <b>build</b>", links: [{ label: "Boards", url: "https://master.example.org/boards" }],
+          pick: { bundle: "{}", preview: { add: ["Master gw"], already_saved: [], extensions_to_install: [] } } };
         case "project_licence": return { active: true, required_flags: ["commercial-allowed"], required_licences: [],
           accepted_licences: ["apache-2.0", "<b>mit</b>"], uses: ["train"], allow_unknown: false, redistribute: false,
           registry: [{ id: "apache-2.0", spdx: "Apache-2.0", flags: ["permissive", "attribution"] }] };
@@ -1192,6 +1195,15 @@ try {
   await mv.getByRole("button", { name: "Open code" }).click();
   await mv.getByLabel("Import preview").getByText("Will add: Coded gw").waitFor();
   check("HX-16 opening a share code shows the same preview before Apply", true);
+  await mv.getByLabel("Import preview").getByRole("button", { name: "Cancel" }).click();
+  // I9 / G-12: "This build" shows the profile name and links as text and offers the preset through the preview.
+  const tb = mv.getByLabel("This build");
+  await tb.getByText(/Master <b>build<\/b>/).waitFor();
+  const tbText = await tb.innerText();
+  check("I9 profile name and link render as text, no link element", (await tb.locator("b, a").count()) === 0 && /https:\/\/master\.example\.org\/boards/.test(tbText), tbText.replace(/\s+/g, " "));
+  await tb.getByRole("button", { name: "Use this build's preset" }).click();
+  await mv.getByLabel("Import preview").getByText("Will add: Master gw").waitFor();
+  check("I9 preset opens the same preview before Apply", true);
   await mv.getByLabel("Import preview").getByRole("button", { name: "Cancel" }).click();
   // HX-14/HX-15: read-only swarm + network-training panel; no switches, names render as text.
   const nn = nx.getByRole("region", { name: "What this computer shares" });

@@ -173,3 +173,40 @@ pub async fn settings_share_revoke(app: AppHandle, code: String, token: String) 
     crate::audit("settings", if r.is_ok() { "share_revoked" } else { "share_revoke_refused" });
     r
 }
+
+/// The build's distribution profile, as the Settings panel shows it (I9 / G-12).
+#[derive(Serialize)]
+pub struct ProfileView {
+    name: String,
+    links: Vec<p2p_ide_core::profile::Link>,
+    /// The preset as an import preview; Apply goes through `settings_import_apply` (re-validated there).
+    pick: Option<ImportPick>,
+}
+
+/// The profile file embedded at build time. The public build ships an empty one; a downstream build (P2P-AI-Private
+/// master IDE) replaces `app/src-tauri/profile/profile.json` in its pinned copy (consume, do not fork).
+const PROFILE: &[u8] = include_bytes!("../profile/profile.json");
+
+/// Returns the build's profile, or None for the plain public build. Changes nothing.
+///
+/// Security: the embedded file is validated by `profile::parse` (strict schema, https links, settings checks);
+/// a bad file shows an error instead of being half used (fail closed, CWE-20).
+#[tauri::command]
+pub async fn profile_get(app: AppHandle) -> Result<Option<ProfileView>, String> {
+    use p2p_ide_core::profile;
+    let p = profile::parse(PROFILE)?;
+    if p.is_empty() {
+        return Ok(None);
+    }
+    let pick = match &p.settings {
+        Some(b) => {
+            let dir = data_dir(&app)?;
+            let list = GatewayStore::new(&dir).load().map_err(|e| e.message().to_string())?;
+            let preview = settings_io::preview(b, &list, &installed_ids(&app));
+            let bundle = serde_json::to_string(b).map_err(|_| "internal error".to_string())?;
+            Some(ImportPick { bundle, preview })
+        }
+        None => None,
+    };
+    Ok(Some(ProfileView { name: p.name, links: p.links, pick }))
+}

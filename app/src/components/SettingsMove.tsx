@@ -6,9 +6,13 @@
  * Security: files are chosen in the OS dialog by Rust; keys and account links are never in the file; import shows a
  * preview first and Apply adds gateways WITHOUT keys (Rust re-validates the bundle). Extension ids are listed for the
  * person to install from Open VSX; nothing is installed here (CWE-494). All text is rendered as React text (CWE-79).
+ *
+ * I9 / G-12: when the build carries a distribution profile (for example the owner's private master IDE), a
+ * "This build" box shows its name, its links as text to copy (the IDE never opens them; Rust allows https links
+ * only) and its settings preset through the same preview + Apply path as a settings file.
  */
-import { useState } from "react";
-import { settingsExport, settingsImportApply, settingsImportPreview, settingsShareCreate, settingsShareOpen, settingsShareRevoke, type SettingsImportPick, type SettingsShareMade } from "../ipc.ts";
+import { useEffect, useState } from "react";
+import { profileGet, type ProfileView, settingsExport, settingsImportApply, settingsImportPreview, settingsShareCreate, settingsShareOpen, settingsShareRevoke, type SettingsImportPick, type SettingsShareMade } from "../ipc.ts";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
 
@@ -17,6 +21,11 @@ export function SettingsMove({ onDone, onNotice }: { onDone: () => void; onNotic
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<SettingsShareMade | null>(null);
   const [code, setCode] = useState("");
+  const [profile, setProfile] = useState<ProfileView | null>(null);
+  // Read once on mount; the profile is fixed for this build (onNotice is not a dependency so a parent re-render
+  // doesn't re-read it).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { profileGet().then(setProfile, (e) => onNotice((e as Error).message ?? String(e))); }, []);
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
     try { await f(); } catch (e) { onNotice((e as Error).message ?? String(e)); } finally { setBusy(false); }
@@ -25,6 +34,17 @@ export function SettingsMove({ onDone, onNotice }: { onDone: () => void; onNotic
     <section aria-label="Move settings" className="mt-2 rounded border border-ide-line p-2 text-xs">
       <div className="font-semibold text-ide-bright">Move settings</div>
       <p className="mt-0.5 text-[11px] text-ide-dim">Gateways (no keys), routing choices and the extension list, as a JSON file.</p>
+      {profile ? (
+        <div className="mt-1.5 space-y-1 rounded border border-ide-line/60 p-1.5" aria-label="This build">
+          <p>This build: <span className="text-ide-bright">{profile.name || "(no name)"}</span></p>
+          {profile.links.map((l) => (
+            <p key={l.url}>{l.label}: <span className="select-all font-mono">{l.url}</span></p>
+          ))}
+          {profile.pick ? (
+            <button type="button" className={btn} disabled={busy} onClick={() => setPick(profile.pick)}>Use this build's preset</button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mt-1.5 flex gap-1.5">
         <button type="button" className={btn} disabled={busy} onClick={() => void run(async () => { if (await settingsExport()) onNotice("Settings saved (no keys in the file)."); })}>Export to file</button>
         <button type="button" className={btn} disabled={busy} onClick={() => void run(async () => setPick(await settingsImportPreview()))}>Import from file</button>
