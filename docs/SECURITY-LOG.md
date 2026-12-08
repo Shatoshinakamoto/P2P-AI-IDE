@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Settings share codes: end-to-end encryption; 64-bit online-guess risk accepted (HX-16)
+- **Type:** hardening + accepted risk
+- **CVE / CWE / advisory:** none; CWE-311, CWE-327, CWE-329, CWE-345, CWE-640, CWE-532, CWE-400, CWE-20
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/settings_share.rs`, `core/src/client.rs` (`share_put/get/delete`), `app/src-tauri/src/settings_io.rs`, `app/src/components/SettingsMove.tsx`, `core/Cargo.toml` (`ring` 0.17.14 direct)
+- **What changed:** settings shared by code are sealed with AES-256-GCM under an HKDF-SHA256 key from a random 64-bit code; the gateway gets a one-way lookup id, ciphertext and the SHA-256 of a 128-bit revoke token. Defaults: one use, one day (max 30 days, 10 uses).
+- **Why it is secure now:** NIST SC-8/SC-28 (gateway cannot read settings), SP 800-38D/RFC 5869 via `ring`. Accepted risk: a 64-bit code could be guessed by trying lookup ids online against the gateway; bounded by one use, short expiry and the gateway's per-IP limits (same decision as NEXUS).
+- **Verification:** core lib 189 passed; real gateway relay 4/4; Python cross-check 3/3; UI smoke 156; cargo audit clean (6 allowed warnings in Tauri); HistoryTest runs `*_3a0229b`.
+
 ## 2026-12-08 — IDE settings file carries no secrets; import validates like manual entry (HX-16)
 - **Type:** hardening (new untrusted input file)
 - **CVE / CWE / advisory:** none; CWE-312, CWE-522, CWE-20, CWE-918, CWE-295, CWE-113, CWE-602, CWE-494, CWE-400, CWE-22

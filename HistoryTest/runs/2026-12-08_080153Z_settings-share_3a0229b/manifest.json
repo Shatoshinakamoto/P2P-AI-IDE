@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9773f6effe9c08a0b3eb6f745c9408d70860b37c0a82c56dea085d7a7653ed0f",
+   "size": 1421
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "5d4e5b3c9cabadc6129e8673c29bf036c3fc942b35443aac33005ae38e13d275",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "120e8abb194772925a842cbacc0fdbabc674f14109a8a5d980a98d68c14d8d7c",
+   "size": 12527
+  },
+  "results/summary.txt": {
+   "sha256": "fd0256cbd61e953a1cd5373b68545d96d00546e993e85407570dd5903b33ce2c",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ba57d1d81044cf1b9b1c0c0268494c3cba850e1213dd784682e93eea06b455a1",
+  "run_id": "2026-12-08_075545Z_ui-smoke_92179f9"
+ },
+ "run": {
+  "area": "settings-share",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:01:53Z",
+  "dirty": false,
+  "duration_s": 11.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_080153Z_settings-share_3a0229b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core lib tests incl. settings_share + relay client (HX-16)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

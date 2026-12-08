@@ -3,6 +3,15 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Settings share codes (HX-16 part 2)
+
+### Added
+- **Make a share code / Open code / Revoke** in Move settings: the settings bundle, end-to-end encrypted, stored on
+  the active P2P-AI gateway's settings-share relay for one use and one day (`core/src/settings_share.rs`,
+  `Client::share_put/get/delete`). Envelope and code compatible with NEXUS. `ring` 0.17.14 is now a direct
+  dependency of core (already in the lockfile). Check scripts: [commands/settings-share-checks.md](commands/settings-share-checks.md).
+- Evidence: [`2026-12-08_080153Z_settings-share_3a0229b`](../HistoryTest/runs/2026-12-08_080153Z_settings-share_3a0229b/RUN.md), [`2026-12-08_080205Z_settings-share-relay_3a0229b`](../HistoryTest/runs/2026-12-08_080205Z_settings-share-relay_3a0229b/RUN.md), [`2026-12-08_080205Z_settings-envelope-xcheck_3a0229b`](../HistoryTest/runs/2026-12-08_080205Z_settings-envelope-xcheck_3a0229b/RUN.md), [`2026-12-08_080210Z_ui-smoke_3a0229b`](../HistoryTest/runs/2026-12-08_080210Z_ui-smoke_3a0229b/RUN.md), [`2026-12-08_080238Z_security-sca_3a0229b`](../HistoryTest/runs/2026-12-08_080238Z_security-sca_3a0229b/RUN.md).
+
 ## 2026-12-08 - Move settings: export and import (HX-16, part 1)
 
 ### Added

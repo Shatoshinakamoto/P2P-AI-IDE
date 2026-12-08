@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "17f455c8e21cd3c35abf7ea9e942bbb607f7777e6bb86ea5c53eca52b2178ce6",
+   "size": 1460
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "95f6c7aa8b3346210281ed792fe422cd3dec5077ae4bddd14fe1ae00f6e39576",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "77711e0a2c414b6a07947aa80d6512219bed041ac9763535f6a8865902e00d1f",
+   "size": 15478
+  },
+  "results/summary.txt": {
+   "sha256": "fb903718423bd8c9b4f687cec20277cee8214410d44fc66ed164197ccf7d3ac6",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fb0f5549a2a6501e7a3ab7f63bc2da87076a2eacca14265e9c4c8f4b1c787293",
+  "run_id": "2026-12-08_080205Z_settings-share-relay_3a0229b"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:02:10Z",
+  "dirty": true,
+  "duration_s": 27.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_080210Z_ui-smoke_3a0229b",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. HX-16 share codes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

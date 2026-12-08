@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd core && cargo test --lib print_envelope_for_cross_check -- --ignored --nocapture 2>/dev/null | python3 -I ../scripts/check_settings_envelope.py

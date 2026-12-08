@@ -1,10 +1,11 @@
-# Move settings: export and import (HX-16, part 1)
+# Move settings: export, import and share codes (HX-16)
 
 ## 1. Overview
 
 **Gateways → Move settings** saves the IDE's setup to a JSON file and loads it on another computer: saved gateways,
-each one's routing choice (I8a), and the list of Open VSX extensions. Keys never go in the file. Share codes through
-the P2P-AI relay (as NEXUS Desktop's Settings › Backup does) are part 2 and not built yet, so HX-16 is Partial.
+each one's routing choice (I8a), and the list of Open VSX extensions. Keys never go in the file. Instead of a file,
+the person can also make a short **share code** (16 hex digits) that works through the active P2P-AI gateway's
+settings-share relay, end-to-end encrypted, like NEXUS Desktop's Settings › Backup.
 
 Idea credit: NEXUS Engine settings export (`settings_bundle.rs`, settings-export thread). Code is new.
 
@@ -43,14 +44,41 @@ Exports and imports are written to the audit log as words only (NIST AU-2).
 
 ## 5. Dependencies
 
-None new. `cargo audit` on core 2026-12-08: no vulnerabilities (see the test run note).
+`ring` 0.17.14 became a direct dependency of core for AES-256-GCM and HKDF (it was already in both lockfiles through
+rustls, so no new code is downloaded). `cargo audit` 2026-12-08: core no vulnerabilities; Tauri 0 vulnerabilities,
+6 allowed unmaintained-crate warnings (GTK3 stack), run `2026-12-08_080238Z_security-sca_3a0229b`. `cargo audit` on core 2026-12-08: no vulnerabilities (see the test run note).
 
 ## 6. Limitations and known risks
 
 - TandemForge and NEXUS entries are not exported (each computer finds its own).
 - Account links are not exported; link again on the new computer.
 - The file holds gateway URLs and pinned CA certificates (not secret, but they describe your setup): keep it private.
-- Share codes (part 2) not built.
+- Share codes work only between computers that use the same gateway, and only when its owner turned the relay on
+  (`GATEWAY_SETTINGS_SHARES=open|keys`, off by default). A 64-bit code can be guessed online only, bounded by one use,
+  one day and the gateway's rate limits (accepted risk, SECURITY-LOG).
+
+## 6a. Share codes
+
+- **Make a share code** (Move settings): exports the same bundle, encrypts it and stores it on the active gateway for
+  **one use and one day**. The code (`xxxx-xxxx-xxxx-xxxx`) and a private revoke token are shown once.
+- **Open code**: type the code on the other computer (same gateway active). It fetches (using the one use), decrypts,
+  validates with the same parser as a file, and shows the same preview before **Apply**.
+- **Revoke** removes it early (sends the revoke token; the gateway stored only its SHA-256).
+
+How it is built (`core/src/settings_share.rs`, `Client::share_put/get/delete`, Tauri `settings_share_create/open/revoke`):
+
+| Piece | Value (compatible with NEXUS `settings_pack.rs` / `settings_share.rs`) |
+|---|---|
+| Code | 8 random bytes from the OS CSPRNG, shown as 16 hex in groups of four |
+| Lookup id | first 16 bytes of SHA-256(`"nexus-settings share id v1\0"` ‖ code), 32 hex |
+| Envelope | `NXE` ‖ 1 ‖ kdf 1 ‖ rounds 0 (u32 LE) ‖ salt 16 ‖ IV 12 ‖ AES-256-GCM ciphertext+tag; header = AAD |
+| Key | HKDF-SHA256(salt, code, info `"nexus-settings envelope v1 aes-256-gcm"`) |
+| Relay | P2P-AI `PUT/GET/DELETE /v1/settings-shares/{id}` with `X-Share-Expires`, `X-Share-Max-Uses`, `X-Share-Revoke-Hash` / `-Token` |
+
+Security: vetted primitives from `ring` (NIST SP 800-38D, RFC 5869; CWE-327), fresh salt and IV per share (CWE-329),
+header bound as AAD (CWE-345), only lookup id + ciphertext + token hash reach the gateway (SC-8, SC-28, CWE-311,
+CWE-640), envelope capped at 256 KiB (CWE-400), codes and tokens never logged (CWE-532), opened bytes still go through
+`settings_io::parse` (CWE-20). A NEXUS code opens here but is refused as "not an IDE settings file".
 
 ## 7. Troubleshooting
 
@@ -59,8 +87,15 @@ None new. `cargo audit` on core 2026-12-08: no vulnerabilities (see the test run
 | this is not a P2P-AI IDE settings file (or it has a bad entry) | Wrong schema, unknown field, or a value that fails the normal checks. |
 | the settings file lists too many gateways or extensions | Over 32 gateways or 200 ids. |
 | "Will add: nothing new" | Every gateway URL is already saved. |
+| this gateway does not keep settings shares | The gateway's owner has `GATEWAY_SETTINGS_SHARES=off` (default). |
+| no share for that code here | Wrong code, expired, already used, revoked, or made on another gateway. |
+| wrong code, or the shared settings were changed | The envelope did not open with this code. |
 
 ## 8. Test evidence
 
 - [`2026-12-08_075529Z_settings-io_92179f9`](../../HistoryTest/runs/2026-12-08_075529Z_settings-io_92179f9/RUN.md): core lib 184 passed, 0 failed.
 - [`2026-12-08_075545Z_ui-smoke_92179f9`](../../HistoryTest/runs/2026-12-08_075545Z_ui-smoke_92179f9/RUN.md): UI smoke 154 passed, 0 failed.
+- [`2026-12-08_080153Z_settings-share_3a0229b`](../../HistoryTest/runs/2026-12-08_080153Z_settings-share_3a0229b/RUN.md): core lib 189 passed, 0 failed (share codes, tamper checks, relay client).
+- [`2026-12-08_080205Z_settings-share-relay_3a0229b`](../../HistoryTest/runs/2026-12-08_080205Z_settings-share-relay_3a0229b/RUN.md): real P2P-AI gateway relay, 4/4 PASS (round trip, use limit, revoke, ciphertext only, off mode).
+- [`2026-12-08_080205Z_settings-envelope-xcheck_3a0229b`](../../HistoryTest/runs/2026-12-08_080205Z_settings-envelope-xcheck_3a0229b/RUN.md): independent Python check of the envelope, 3/3.
+- [`2026-12-08_080210Z_ui-smoke_3a0229b`](../../HistoryTest/runs/2026-12-08_080210Z_ui-smoke_3a0229b/RUN.md): UI smoke 156 passed, 0 failed.

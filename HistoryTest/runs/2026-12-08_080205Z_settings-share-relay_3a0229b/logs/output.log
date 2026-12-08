@@ -1,0 +1,5 @@
+PASS real relay: share, fetch, open, parse, use limit
+PASS real relay: wrong revoke token refused, right one removes
+PASS real relay: stored bytes are ciphertext; wrong code refused
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.01s
+PASS off mode answers 404 (IDE shows 'does not keep settings shares')

@@ -125,7 +125,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-13 | Context ring and fit prediction from the NEXUS runtime | Partial: ring done (3c76ad8; features/context-ring.md); fit prediction open, needs a read-only NEXUS runtime fit route (nexus-fit is CLI only) |
 | HX-14 | Network-training opt-in status (read-only, never enables) | Done (81a0456; features/nexus-node-status.md) |
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
-| HX-16 | Settings export/import with share codes | Partial: file export/import done (92179f9; features/settings-export.md); share codes via the P2P-AI relay open |
+| HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Open: MCP-NX is a library inside nexus-proxy with no HTTP route yet; needs a read-only listing route first |
 | HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch |
 | HX-19 | Native documenter "explain this folder" action | Done (f510371; features/explain-folder.md) |

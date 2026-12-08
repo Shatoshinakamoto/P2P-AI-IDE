@@ -1,0 +1,11 @@
+id: 2026-12-08_080238Z_security-sca_3a0229b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 2.3
+commit: 3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16
+machine: cloud

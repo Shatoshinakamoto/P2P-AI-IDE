@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "754c6b2ce3cc31aa23d58edcdba6ab034f7a6ffac03efaddbdccc13925e72f0f",
+   "size": 1718
+  },
+  "command.txt": {
+   "sha256": "fe0199a1a2490c5d4b43a71389ba2496ea48da0bcbfb47e87d1495339b426024",
+   "size": 120
+  },
+  "environment.md": {
+   "sha256": "d1769cf53265d1f0f929b739398121bb0e74b9551291964a33c89ebc458d2c12",
+   "size": 210
+  },
+  "logs/output.log": {
+   "sha256": "c84a696e6810370f75ead081fea2af1d920833566b79c34b4fb9509aded858e6",
+   "size": 348
+  },
+  "results/summary.txt": {
+   "sha256": "dfb65978b2d31d90cd0d94cc079603802c5f678756e4e652d6e7a6f9ad071636",
+   "size": 300
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c72f7c64a3dd6a7fa5d13c79e6f909fe4c1ed0c42f2b4add1da91696a18e6d8e",
+  "run_id": "2026-12-08_080153Z_settings-share_3a0229b"
+ },
+ "run": {
+  "area": "settings-share-relay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:02:05Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_080205Z_settings-share-relay_3a0229b",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE share codes through a real P2P-AI gateway relay (open + off)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

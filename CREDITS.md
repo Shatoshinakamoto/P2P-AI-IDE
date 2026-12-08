@@ -26,6 +26,7 @@ Microsoft's own products and services.
 |---|---|---|---|
 | **Claude Code** and **Claude desktop** (Anthropic) † | Proprietary | Ask / Plan / Auto style permission modes, per-run approval, plan-and-log views, project instructions that only the person edits; ideas only | <https://claude.com/claude-code> |
 | **NEXUS Engine Desktop, Develop tab** (same owner) | MIT OR Apache-2.0 | Agent workspace board, evidence-before-done rule, record shape and ids shared with Develop (HX-1..HX-4, I8e); no code copied, the IDE has its own implementation | <https://github.com/Shatoshinakamoto/nexus-engine> |
+| **NEXUS Engine settings export and share codes** (same owner) | MIT OR Apache-2.0 | IDE settings file and share codes (HX-16): the share-code envelope layout (NXE header, HKDF context, lookup id) is kept compatible on purpose; documenter idea for "Explain this folder" (HX-19); code written anew | <https://github.com/Shatoshinakamoto/nexus-engine> |
 | **Hermes Agent Kanban** (Nous Research) † | Hermes Agent is MIT | A model may request review but not finish work; board tools a model calls | <https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban> |
 | **FocusQueue** (haelyra) † | No licence stated on the repository page (so: ideas only) | "Today's focus" plus one ordered queue | <https://github.com/haelyra/FocusQueue> |
 | **OpenClaw** (OpenClaw Foundation) † | MIT | Reaching agents from chat channels (planned) | <https://github.com/openclaw/openclaw> |

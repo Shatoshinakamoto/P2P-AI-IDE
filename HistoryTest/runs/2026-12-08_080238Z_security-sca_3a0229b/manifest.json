@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ce1ec3cbcce0333f518027ca445be9498cd70bc2bba920e328036bc852f4964f",
+   "size": 1453
+  },
+  "command.txt": {
+   "sha256": "5d616f2c01fbc413416d16a03d8cb8526126b83980356ddf0248bda0bd968e88",
+   "size": 168
+  },
+  "environment.md": {
+   "sha256": "713b911dcc06cd0f4e59b79ce33024dd8f2a4651f6b9fa40ca7632658302248f",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "553299efad8dca06f491e514b474430656ed81981d2cfd1b84a0715de18749f3",
+   "size": 2128
+  },
+  "results/summary.txt": {
+   "sha256": "6cdea22023ea951969bd9ae7a8db9d74d8cd53f67f0d9bdc84c0394315f03df1",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "86acd34d85b9e753903ff1d559ee68753f5a83b6ee0b3e52dd2dab4647a11189",
+  "run_id": "2026-12-08_080210Z_ui-smoke_3a0229b"
+ },
+ "run": {
+  "area": "security-sca",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:02:38Z",
+  "dirty": true,
+  "duration_s": 2.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_080238Z_security-sca_3a0229b",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "cargo audit core + Tauri after adding ring as a direct dep",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6d80a4a883671763f9118072e79382c5ffa907e60d6d43cf72b5eecb273f4bbd",
+   "size": 1655
+  },
+  "command.txt": {
+   "sha256": "956b5670304e6d2116a025d48a2bbedf175aba4655b818356c044a13eb0d96f1",
+   "size": 218
+  },
+  "environment.md": {
+   "sha256": "3266fb2092995784c678c21fdf7761174aab7bd3434e67872a5c516055f08099",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "8ae9bad9d9fa99f76af4ea8b283abffee59f01b627caf3f31257229f3fa87c79",
+   "size": 159
+  },
+  "results/summary.txt": {
+   "sha256": "2c3a3967f5c4749befe8375dd8a7089aa222e8356734a2d987106eff296e81a5",
+   "size": 304
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fb0f5549a2a6501e7a3ab7f63bc2da87076a2eacca14265e9c4c8f4b1c787293",
+  "run_id": "2026-12-08_080205Z_settings-share-relay_3a0229b"
+ },
+ "run": {
+  "area": "settings-envelope-xcheck",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3a0229b35ad723bc6eb12acbbd4dc89d0eff7f16",
+  "count_unit": "",
+  "date_utc": "2026-12-08T08:02:05Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_080205Z_settings-envelope-xcheck_3a0229b",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "independent Python check of the share envelope (HX-16)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

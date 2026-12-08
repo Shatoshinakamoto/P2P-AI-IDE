@@ -1,0 +1,4 @@
+PASS lookup id matches SHA-256(context || code)[:16]
+PASS header NXE v1 kdf1 rounds0
+PASS AES-256-GCM opens with HKDF key and header as AAD
+3 passed, 0 failed

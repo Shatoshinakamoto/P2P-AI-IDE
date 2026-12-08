@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd core && ~/.cargo/bin/cargo-audit audit; cd ../app/src-tauri && ~/.cargo/bin/cargo-audit audit
