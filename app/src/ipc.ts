@@ -385,6 +385,12 @@ export interface RunPlan {
 }
 export interface EventPage { events: { seq: number; kind: string; text: string }[]; cursor: number; chain_ok: boolean }
 export const missionToolPlan = (kind: "autopilot" | "improve") => call<ToolPlanView>("mission_tool_plan", { kind });
+/** HX-9 / I8b: the linked project's accepted model licences (read-only). */
+export interface ProjectLicence {
+  active: boolean; required_flags: string[]; required_licences: string[]; accepted_licences: string[]; uses: string[];
+  allow_unknown: boolean; redistribute: boolean; registry: { id: string; spdx: string; flags: string[] }[];
+}
+export const projectLicence = () => call<ProjectLicence>("project_licence");
 export const missionPlan = (id: string) => call<RunPlan>("mission_plan", { id });
 export const missionEvents = (id: string, fromStart: boolean) => call<EventPage>("mission_events", { id, fromStart });
 export const missionControl = (id: string, action: "pause" | "resume" | "stop") => call<void>("mission_control", { id, action });

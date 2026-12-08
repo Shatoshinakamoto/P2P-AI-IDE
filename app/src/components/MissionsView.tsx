@@ -21,6 +21,7 @@ import {
 } from "../ipc.ts";
 import { Tip } from "./Tip.tsx";
 import { LongRunPanel } from "./LongRunPanel.tsx";
+import { ProjectLicencePanel } from "./ProjectLicencePanel.tsx";
 
 interface Props {
   gateway: GatewayView | null;
@@ -247,6 +248,10 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
         <Tip text={sw?.improve_available ? "Auto Improve suggests ideas from a summary of the project. It never changes files." : "This gateway does not offer Auto Improve."}>
           <label className="flex items-center gap-2"><input type="checkbox" aria-label="Auto Improve" disabled={!sw?.improve_available || !!busy} checked={!!sw?.auto_improve} onChange={(e) => setSwitch(!!sw?.autopilot, e.target.checked)} /><Sparkles size={14} aria-hidden />Auto Improve</label>
         </Tip>
+      </div>
+
+      <div className={section}>
+        <ProjectLicencePanel />
       </div>
 
       <div className={section}>

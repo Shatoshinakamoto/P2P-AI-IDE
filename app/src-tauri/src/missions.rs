@@ -379,6 +379,19 @@ pub async fn mission_tool_plan(app: AppHandle, state: State<'_, AppState>, kind:
     Ok(ToolPlanView { plan, lane })
 }
 
+/// HX-9 / I8b: the linked project's accepted model licences, read-only (`GET /v1/projects/{id}/licence`).
+///
+/// Security: GET only; the answer is allow-listed in core/src/licence.rs `project_view`; display only (AC-6).
+#[tauri::command]
+pub async fn project_licence(app: AppHandle, state: State<'_, AppState>) -> Result<p2p_ide_core::licence::ProjectLicence, String> {
+    let (client, pid, _) = linked(&app, &state)?;
+    blocking(move || p2p_ide_core::licence::fetch_project(&client, &pid).map_err(|e| match e {
+        NetError::NotOffered => "this gateway does not show project licences yet (needs P2P-AI 58df9f76 or newer)".to_string(),
+        other => msg(other),
+    }))
+    .await
+}
+
 /// The long-run view of one mission (I8d): goal, steps, last test result and next action.
 #[tauri::command]
 pub async fn mission_plan(app: AppHandle, id: String) -> Result<RunPlan, String> {

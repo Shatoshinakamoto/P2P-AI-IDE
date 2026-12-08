@@ -15,6 +15,7 @@ const CODES = new Map<string, string>([
   ["licence_unknown", "the only models available have an unknown licence and your project does not allow unknown; allow it for this request in the licence settings or pick a model with a known licence"],
   ["licence_unsatisfied", "no model on this gateway satisfies your project's licence requirements; check the accepted and required licences in the project's licence settings"],
   ["licence_pool_denied", "the model is acceptable, but a dataset or component it needs is not licensed for this use; pick another model or change the project's licence settings"],
+  ["licence_unresolved", "the gateway could not read this project's licence settings, so it refuses model requests until they are fixed; check the licence block in the project's flow file"],
   ["no_licence_compatible", "no model in this lane is compatible with your project's licences; pick another gateway or widen the accepted set"],
 ]);
 

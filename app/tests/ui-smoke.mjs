@@ -282,6 +282,9 @@ exports.activate = async (ctx) => {
           if (!/^[0-9a-f-]{19}$/.test(args.code)) throw "a share code is 16 or 32 hex digits (0-9, a-f)";
           return { bundle: "{}", preview: { add: ["Coded gw"], already_saved: [], extensions_to_install: [] } };
         }
+        case "project_licence": return { active: true, required_flags: ["commercial-allowed"], required_licences: [],
+          accepted_licences: ["apache-2.0", "<b>mit</b>"], uses: ["train"], allow_unknown: false, redistribute: false,
+          registry: [{ id: "apache-2.0", spdx: "Apache-2.0", flags: ["permissive", "attribution"] }] };
         case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
           prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
@@ -839,6 +842,14 @@ try {
   await page.getByRole("checkbox", { name: "Autopilot" }).check();
   await page.getByRole("button", { name: /Autopilot on/ }).waitFor();
   check("switching Autopilot on for the project shows in the status bar", window_calls(await page.evaluate(() => window.__calls), "switches_set")?.autopilot === true);
+  // HX-9 / I8b: the linked project's accepted licences, read-only, names as text.
+  const lic = page.getByRole("region", { name: "Allowed model licences" });
+  await lic.getByRole("button", { name: "Show" }).click();
+  await lic.getByText(/Accepted: apache-2.0 \(Apache-2.0: permissive, attribution\)/).waitFor();
+  const licText = await lic.innerText();
+  check("HX-9 project licences show accepted set, required flags, uses and unknown policy as text, no switches",
+    /<b>mit<\/b>/.test(licText) && /Must allow: commercial-allowed/.test(licText) && /Unknown licences: refused/.test(licText) &&
+    (await lic.locator("b, input").count()) === 0, licText.replace(/\s+/g, " "));
   await page.getByLabel("Mission goal").fill("Make the tests pass");
   await page.getByRole("button", { name: "Start Autopilot" }).click();
   await page.getByRole("list", { name: "Missions" }).getByText("Make the tests pass").waitFor();

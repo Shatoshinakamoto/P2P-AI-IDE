@@ -9,7 +9,10 @@
 //! Gateway contract (P2P-AI-Gateways/Go, checked 2026-12-08 at P2P-AI 13015894):
 //!   * 403 `licence_conflict` -- the model's licence forbids serving it on a shared network (rule L0).
 //!   * 503 `licence_denied` / `licence_unknown` / `licence_pool_denied` / `licence_unsatisfied` /
-//!     `no_licence_compatible` -- no model in the request's licence set can run.
+//!     `no_licence_compatible` -- no model in the request's licence set can run; 503 `licence_unresolved` -- the
+//!     project's licence policy could not be read, routing fails closed (P2P-AI 58df9f76).
+//!   * `GET /v1/projects/{id}/licence` (P2P-AI 58df9f76, `licence_view.go`): the project's effective accepted set,
+//!     read by [`project_view`] for the read-only "Allowed model licences" display (HX-9).
 //!   * Body shape `{"error":{"message":..., "code":...}}`; headers `X-P2P-Model-License` (SPDX) and
 //!     `X-P2P-License-Obligations` (comma list).
 //!
@@ -39,7 +42,7 @@ pub struct Receipt {
 }
 
 /// Gateway licence codes and the IDE's own, actionable words for them.
-const CODES: [(&str, &str); 6] = [
+const CODES: [(&str, &str); 7] = [
     (
         "licence_conflict",
         "this model's licence does not allow serving it on a shared network; pick another model or use your own gateway",
@@ -59,6 +62,10 @@ const CODES: [(&str, &str); 6] = [
     (
         "licence_pool_denied",
         "the model is acceptable, but a dataset or component it needs is not licensed for this use; pick another model or change the project's licence settings",
+    ),
+    (
+        "licence_unresolved",
+        "the gateway could not read this project's licence settings, so it refuses model requests until they are fixed; check the licence block in the project's flow file",
     ),
     (
         "no_licence_compatible",
@@ -110,6 +117,88 @@ pub fn receipt(license: Option<&str>, obligations: Option<&str>) -> Option<Recei
     Some(Receipt { spdx: spdx.to_string(), obligations })
 }
 
+/// One registry entry the project view names (display only).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RegistryEntry {
+    pub id: String,
+    pub spdx: String,
+    pub flags: Vec<String>,
+}
+
+/// A project's effective licence acceptance, as the gateway's routing applies it (HX-9).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProjectLicence {
+    /// False: the project has no licence block; the gateway's built-in rules still apply.
+    pub active: bool,
+    pub required_flags: Vec<String>,
+    pub required_licences: Vec<String>,
+    pub accepted_licences: Vec<String>,
+    pub uses: Vec<String>,
+    pub allow_unknown: bool,
+    pub redistribute: bool,
+    pub registry: Vec<RegistryEntry>,
+}
+
+/// Most entries kept from any list of the view (CWE-400).
+pub const MAX_VIEW_LIST: usize = 64;
+
+/// Licence ids, flags and uses: lower-case registry tokens (`apache-2.0`, `commercial-allowed`, `train`).
+fn token_ok(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-._+".contains(&b))
+}
+
+fn tokens(v: &Value, key: &str) -> Vec<String> {
+    v.get(key)
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).filter(|s| token_ok(s)).take(MAX_VIEW_LIST).map(str::to_string).collect())
+        .unwrap_or_default()
+}
+
+/// Parses `GET /v1/projects/{id}/licence`. None when it is not a `project.licence` object.
+///
+/// Security: untrusted gateway answer; only allow-listed tokens and SPDX text are kept, lists capped at
+/// [`MAX_VIEW_LIST`] (CWE-20, CWE-400); shown as text only (CWE-79). Display only: the gateway enforces.
+pub fn project_view(v: &Value) -> Option<ProjectLicence> {
+    if v.get("object").and_then(Value::as_str) != Some("project.licence") {
+        return None;
+    }
+    let b = |k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
+    let registry = v
+        .get("registry")
+        .and_then(Value::as_object)
+        .map(|m| {
+            m.iter()
+                .filter(|(id, _)| token_ok(id))
+                .filter_map(|(id, e)| {
+                    let spdx = e.get("spdx").and_then(Value::as_str).filter(|s| spdx_ok(s))?;
+                    Some(RegistryEntry { id: id.clone(), spdx: spdx.to_string(), flags: tokens(e, "flags") })
+                })
+                .take(MAX_VIEW_LIST)
+                .collect()
+        })
+        .unwrap_or_default();
+    Some(ProjectLicence {
+        active: b("active"),
+        required_flags: tokens(v, "required_flags"),
+        required_licences: tokens(v, "required_licences"),
+        accepted_licences: tokens(v, "accepted_licences"),
+        uses: tokens(v, "uses"),
+        allow_unknown: b("allow_unknown"),
+        redistribute: b("redistribute"),
+        registry,
+    })
+}
+
+/// Reads the linked project's licence view from the gateway (`pid` must already pass `projects::id_ok`).
+pub fn fetch_project(client: &crate::client::Client, pid: &str) -> Result<ProjectLicence, crate::client::NetError> {
+    use crate::client::NetError;
+    if !crate::projects::id_ok(pid) {
+        return Err(NetError::BadRequest("bad project id"));
+    }
+    let v = client.api("GET", &format!("/v1/projects/{pid}/licence"), None)?;
+    project_view(&v).ok_or(NetError::BadAnswer)
+}
+
 /// Reads the receipt headers from an HTTP response's header map.
 pub fn receipt_from(h: &ureq::http::HeaderMap) -> Option<Receipt> {
     let get = |n: &str| h.get(n).and_then(|v| v.to_str().ok());
@@ -153,6 +242,50 @@ mod tests {
         assert!(receipt(Some(&"A".repeat(129)), None).is_none());
         let many = (0..40).map(|i| format!("o{i}")).collect::<Vec<_>>().join(",");
         assert_eq!(receipt(Some("MIT"), Some(&many)).unwrap().obligations.len(), 16);
+    }
+
+    #[test]
+    fn project_view_keeps_allow_listed_tokens_hx9() {
+        let v = serde_json::json!({"object": "project.licence", "project_id": "p1", "active": true,
+            "required_flags": ["commercial-allowed", "<b>x</b>"], "required_licences": [],
+            "accepted_licences": ["apache-2.0", "mit", "Bad Id"], "uses": ["train"], "allow_unknown": false,
+            "redistribute": true, "registry": {"apache-2.0": {"spdx": "Apache-2.0", "flags": ["permissive", "attribution"]},
+            "mit": {"spdx": "<script>", "flags": []}}});
+        let p = project_view(&v).unwrap();
+        assert!(p.active && p.redistribute && !p.allow_unknown);
+        assert_eq!(p.required_flags, vec!["commercial-allowed"]);
+        assert_eq!(p.accepted_licences, vec!["apache-2.0", "mit"]);
+        assert_eq!(p.registry, vec![RegistryEntry { id: "apache-2.0".into(), spdx: "Apache-2.0".into(), flags: vec!["permissive".into(), "attribution".into()] }]);
+        assert!(project_view(&serde_json::json!({"object": "project"})).is_none());
+        let many: Vec<String> = (0..100).map(|i| format!("l{i}")).collect();
+        let p = project_view(&serde_json::json!({"object": "project.licence", "accepted_licences": many})).unwrap();
+        assert_eq!(p.accepted_licences.len(), MAX_VIEW_LIST);
+    }
+
+    /// Real gateway (P2P-AI 58df9f76+): `P2PIDE_REAL_LICENCE_GW`, `P2PIDE_REAL_LICENCE_KEY` (owner key of the
+    /// project), `P2PIDE_REAL_LICENCE_PID`, `P2PIDE_REAL_LICENCE_OTHER_KEY` (a key without access). Skipped otherwise.
+    /// Driver: scripts/project_licence_e2e.sh.
+    #[test]
+    fn real_gateway_project_licence_hx9() {
+        let (Ok(url), Ok(key), Ok(pid), Ok(other)) = (
+            std::env::var("P2PIDE_REAL_LICENCE_GW"),
+            std::env::var("P2PIDE_REAL_LICENCE_KEY"),
+            std::env::var("P2PIDE_REAL_LICENCE_PID"),
+            std::env::var("P2PIDE_REAL_LICENCE_OTHER_KEY"),
+        ) else {
+            return;
+        };
+        let gw = crate::gateways::Gateway { id: "g".into(), name: "g".into(), url, kind: crate::gateways::Kind::Manual, ca_pem: None, account: None };
+        let c = crate::client::Client::new(&gw, Some(key)).unwrap();
+        let p = fetch_project(&c, &pid).unwrap();
+        // A new project has no licence block: inactive, unknown refused.
+        assert!(!p.active && !p.allow_unknown && p.accepted_licences.is_empty());
+        println!("PASS real gateway: project licence view parsed (active={}, accepted={:?})", p.active, p.accepted_licences);
+        let o = crate::client::Client::new(&gw, Some(other)).unwrap();
+        assert!(fetch_project(&o, &pid).is_err());
+        println!("PASS real gateway: a key without access cannot read it");
+        assert!(fetch_project(&c, "../x").is_err());
+        println!("PASS bad project id never reaches the network");
     }
 
     #[test]

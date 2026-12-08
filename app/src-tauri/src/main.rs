@@ -277,6 +277,7 @@ fn main() {
             missions::mission_start,
             missions::mission_control,
             missions::mission_tool_plan,
+            missions::project_licence,
             missions::mission_plan,
             missions::mission_events,
             missions::approvals_list,

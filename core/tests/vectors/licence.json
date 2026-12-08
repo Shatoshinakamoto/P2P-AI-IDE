@@ -72,6 +72,18 @@
    "status": 503,
    "body": "{\"error\":\"licence_denied\"}",
    "want": null
+  },
+  {
+   "why": "licence_unresolved at 503 (P2P-AI 58df9f76)",
+   "status": 503,
+   "body": "{\"error\": {\"message\": \"<b>x</b> flow path\", \"code\": \"licence_unresolved\"}}",
+   "want": "the gateway could not read this project's licence settings, so it refuses model requests until they are fixed; check the licence block in the project's flow file"
+  },
+  {
+   "why": "licence_unresolved at 403 is not a licence answer",
+   "status": 403,
+   "body": "{\"error\": {\"code\": \"licence_unresolved\"}}",
+   "want": null
   }
  ],
  "receipts": [
