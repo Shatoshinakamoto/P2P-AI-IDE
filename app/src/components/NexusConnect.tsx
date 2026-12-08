@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Cpu, Link2, RefreshCw } from "lucide-react";
 import { nexusConnect, nexusStatus, type NexusRole, type NexusStatusView } from "../ipc.ts";
+import { McpToolsPanel } from "./McpToolsPanel.tsx";
 import { NexusNodePanel } from "./NexusNodePanel.tsx";
 
 interface Props {
@@ -188,6 +189,7 @@ export function NexusConnect({ onConnected, onNotice }: Props) {
         </div>
       )}
 
+      {status?.proxy.running ? <McpToolsPanel /> : null}
       {status?.runtime.running ? <NexusNodePanel /> : null}
       {error ? <p role="alert" className="mt-1.5 text-[#f48771]">{error}</p> : null}
     </section>

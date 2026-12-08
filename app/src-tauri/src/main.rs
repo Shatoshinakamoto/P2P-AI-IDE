@@ -232,6 +232,7 @@ fn main() {
             net::nexus_status,
             net::nexus_connect,
             net::nexus_node_status,
+            net::mcp_tools_list,
             net::chat_context_window,
             net::chat_fit,
             net::chat_send,

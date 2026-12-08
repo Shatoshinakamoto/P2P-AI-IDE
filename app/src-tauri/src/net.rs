@@ -371,6 +371,18 @@ pub async fn nexus_node_status() -> Result<p2p_ide_core::nexus_node::NodeStatus,
     tauri::async_runtime::spawn_blocking(p2p_ide_core::nexus_node::read).await.map_err(|_| "internal error".to_string())
 }
 
+/// HX-17: the local NEXUS Proxy's MCP-NX tool list, read-only (`GET /v1/nexus/mcp/tools`).
+/// `class` is None or one of readonly | write | destructive (anything else gives "not available").
+///
+/// Security: GET only, loopback only, no token sent; names allow-listed, text cleaned and capped, full schemas
+/// dropped; nothing here runs a tool. See core/src/mcp_tools.rs (NIST AC-6, SC-7; CWE-918, CWE-400, CWE-79).
+#[tauri::command]
+pub async fn mcp_tools_list(class: Option<String>) -> Result<p2p_ide_core::mcp_tools::ToolsView, String> {
+    tauri::async_runtime::spawn_blocking(move || p2p_ide_core::mcp_tools::read(class.as_deref()))
+        .await
+        .map_err(|_| "internal error".to_string())
+}
+
 /// Verifies a running NEXUS Proxy or NEXUS Runtime service on `127.0.0.1` (default/studio port or explicit
 /// custom unprivileged port), checks `/v1/models`, saves it without an API key, and makes it active.
 #[tauri::command]

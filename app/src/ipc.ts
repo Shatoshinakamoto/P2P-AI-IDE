@@ -216,6 +216,16 @@ export interface NexusNodeStatus {
 }
 /** Reads swarm + network-training status from the local NEXUS Runtime (GET only). */
 export const nexusNodeStatus = () => call<NexusNodeStatus>("nexus_node_status");
+/** HX-17: one MCP-NX tool as the local NEXUS Proxy lists it (names allow-listed and text cleaned in Rust). */
+export interface McpTool { server: string; name: string; description: string; class: "readonly" | "write" | "destructive"; params: string[] }
+/** HX-17: what the IDE can show about the proxy's MCP-NX tools. */
+export type McpToolsView =
+  | { kind: "shown"; tools: McpTool[]; total: number; truncated: boolean }
+  | { kind: "off" }
+  | { kind: "needs_desktop" }
+  | { kind: "unavailable" };
+/** HX-17: read-only MCP-NX tool listing from NEXUS Proxy on this computer. */
+export const mcpToolsList = (cls?: McpTool["class"]) => call<McpToolsView>("mcp_tools_list", { class: cls ?? null });
 /** Connects to a running local NEXUS Proxy or NEXUS Runtime instance (optional custom loopback port). */
 export const nexusConnect = (role: NexusRole, port: number | null = null) =>
   call<GatewayCheck>("nexus_connect", { role, port });

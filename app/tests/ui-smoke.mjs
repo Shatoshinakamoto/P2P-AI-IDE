@@ -545,6 +545,16 @@ exports.activate = async (ctx) => {
           training: { kind: "shown", loop_enabled: true, require_dp: true, more: false,
             models: [{ model: "<b>m1</b>", enabled: true, publish: false }, { model: "m2", enabled: false, publish: false }] },
         };
+        // HX-17: read-only MCP-NX listing; the filter arrives as args.class.
+        case "mcp_tools_list": {
+          const all = [
+            { server: "fs", name: "read_file", description: "Read a file <img src=x onerror=\"window.__xss_mcp=1\">", class: "readonly", params: ["path"] },
+            { server: "fs", name: "delete_path", description: "Delete a path", class: "destructive", params: ["path", "recursive"] },
+            { server: "git", name: "commit", description: "", class: "write", params: [] },
+          ];
+          const tools = args.class ? all.filter((t) => t.class === args.class) : all;
+          return { kind: "shown", tools, total: tools.length, truncated: false };
+        }
         case "nexus_connect": {
           if (args.role !== "proxy" && args.role !== "runtime") throw "bad input";
           const p = args.port ?? (args.role === "proxy" ? 11435 : 11436);
@@ -1163,6 +1173,19 @@ try {
   check("HX-14 network training lists models as text, privacy noise noted, no toggles",
     /<b>m1<\/b>: learning/.test(nnText) && /privacy noise required/.test(nnText) && (await nn.locator("b").count()) === 0 &&
     (await nn.locator("input, [role=switch]").count()) === 0 && (await nn.getByRole("button").count()) === 1);
+  // HX-17: read-only MCP-NX tool list, grouped by server, class filter, no run buttons, text only.
+  const mt = nx.getByRole("region", { name: "MCP tools in NEXUS Proxy" });
+  await mt.getByRole("button", { name: "Show" }).click();
+  await mt.getByText("3 tools").waitFor();
+  const mtText = await mt.innerText();
+  check("HX-17 MCP tools list shows servers, classes and params as text, nothing to run",
+    /fs/.test(mtText) && /delete_path \(can delete things\)/.test(mtText) && /takes path, recursive/.test(mtText) &&
+    (await mt.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_mcp)) === undefined &&
+    (await mt.getByRole("button").count()) === 1, mtText.replace(/\s+/g, " ").slice(0, 200));
+  await mt.getByLabel("Tool class").selectOption("destructive");
+  await mt.getByText("1 tool", { exact: true }).waitFor();
+  const mtCall = window_calls(await page.evaluate(() => window.__calls), "mcp_tools_list");
+  check("HX-17 class filter asks the proxy for that class only", mtCall?.class === "destructive" && !/read_file/.test(await mt.innerText()), JSON.stringify(mtCall));
   await nx.getByRole("button", { name: "Connect Proxy" }).click();
   const savedList = page.getByRole("list", { name: "Saved gateways" });
   const nxProxyRow = savedList.locator("li", { hasText: "NEXUS Proxy (this computer)" });
