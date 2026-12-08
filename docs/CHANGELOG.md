@@ -3,6 +3,13 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Explain this folder (HX-19)
+
+### Added
+- Chat button that drafts an "explain this project" message from a local overview (languages, folders, manifests,
+  docs layout, README excerpt); nothing is sent until Send. Page: [features/explain-folder.md](features/explain-folder.md).
+- Evidence: [`2026-12-08_075125Z_folder-explain_f510371`](../HistoryTest/runs/2026-12-08_075125Z_folder-explain_f510371/RUN.md), [`2026-12-08_075141Z_ui-smoke_f510371`](../HistoryTest/runs/2026-12-08_075141Z_ui-smoke_f510371/RUN.md).
+
 ## 2026-12-08 - Develop parity contract closed (I8e, G-20)
 
 ### Changed

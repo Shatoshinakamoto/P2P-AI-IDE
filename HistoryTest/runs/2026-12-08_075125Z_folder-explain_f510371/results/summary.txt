@@ -1,0 +1,11 @@
+id: 2026-12-08_075125Z_folder-explain_f510371
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 11.1
+commit: f5103716f7ac46c02d67c32ab5dd3773bb3afc9f
+machine: cloud

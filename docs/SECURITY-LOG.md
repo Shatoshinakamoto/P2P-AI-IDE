@@ -4,6 +4,15 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 
 
 
+## 2026-12-08 — Explain this folder fences folder data and never sends on its own (HX-19)
+- **Type:** hardening (new feature handling untrusted folder text)
+- **CVE / CWE / advisory:** none; OWASP LLM01/LLM06, CWE-117, CWE-200, CWE-400, CWE-59
+- **Severity:** not scored; KEV no
+- **Affected:** `core/src/folder_explain.rs`, `app/src-tauri/src/main.rs` (`folder_explain`), `app/src/components/ChatView.tsx`
+- **What changed:** README text and names are fenced as data (fence markers in the README neutralised), secret-like names counted not named, walk capped; the result only fills the chat draft.
+- **Why it is secure now:** the person reviews every byte before it is sent; injected instructions are framed as data.
+- **Verification:** core lib 182 passed (hostile README test), UI smoke 152 passed (no send on click); HistoryTest `2026-12-08_075125Z_folder-explain_f510371`, `2026-12-08_075141Z_ui-smoke_f510371`.
+
 ## 2026-12-08 — Chat context ring reads /api/show with an allow-list (HX-13)
 - **Type:** hardening (new untrusted input)
 - **CVE / CWE / advisory:** none; controls for CWE-20, CWE-1284, CWE-400, CWE-79

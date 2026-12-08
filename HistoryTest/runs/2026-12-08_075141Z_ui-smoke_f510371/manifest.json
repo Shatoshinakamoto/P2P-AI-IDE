@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "70b5f3c8ca3f040df6f43549a526d4d0b869cc45984277d71d8d75052679a1ca",
+   "size": 1495
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "93026682a27dcafc3aa3bdc961fae29fe23a5884022102b64d934ce79d9a0572",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "6cd0640a5c06e049341e59754639d77cae663f7537e0e105a03c495a3d25bced",
+   "size": 15014
+  },
+  "results/summary.txt": {
+   "sha256": "5e140ce5f33f766b388366c5d406e60c2a05648e938311ed0387b751c49f0ea7",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "37debc8decfc0bf9126eba514d5768b1bbd2d59c8445447d36f994adec50d20a",
+  "run_id": "2026-12-08_075125Z_folder-explain_f510371"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f5103716f7ac46c02d67c32ab5dd3773bb3afc9f",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:51:41Z",
+  "dirty": true,
+  "duration_s": 27.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_075141Z_ui-smoke_f510371",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. HX-19 Explain this folder",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

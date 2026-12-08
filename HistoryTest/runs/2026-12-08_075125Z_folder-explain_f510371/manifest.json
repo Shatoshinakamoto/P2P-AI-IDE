@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1cbbb93e9dfc8b66f5c39240fa0596cc0497072cf16e387327a8239923d9fb7b",
+   "size": 1364
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "06c0370f2b1369e4566da5ba2e9513a08bee5a908956c07b4ba686bbacf70b98",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "2ee77041a27a85091a1e4632a238b17157fbf6f8c6367931d2380b2205692c34",
+   "size": 11955
+  },
+  "results/summary.txt": {
+   "sha256": "2c994cd981e131478910b8a979c3f0c6277f923262a4c67d4c40c73a8597c718",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "21649673337f89d7135b5518805953a4b16564990a741a15ff4ce28ac161f005",
+  "run_id": "2026-12-08_074741Z_ui-smoke_3c76ad8"
+ },
+ "run": {
+  "area": "folder-explain",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f5103716f7ac46c02d67c32ab5dd3773bb3afc9f",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:51:25Z",
+  "dirty": false,
+  "duration_s": 11.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_075125Z_folder-explain_f510371",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core lib tests incl. folder_explain (HX-19)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
