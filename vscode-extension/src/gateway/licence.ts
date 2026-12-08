@@ -50,3 +50,20 @@ export function licenceReceipt(license: string | null | undefined, obligations: 
   const obs = (obligations ?? "").split(",").map((o) => o.trim()).filter((o) => OBLIGATION.test(o)).slice(0, 16);
   return { spdx, obligations: obs };
 }
+
+/** I8b: the most distinct receipts one agent turn keeps (bounded memory and display; CWE-400). */
+export const MAX_TURN_LICENCES = 8;
+
+/** Adds `r` to `list` when it is new and the list has room (an agent turn's steps may be served by different nodes). */
+export function addReceipt(list: LicenceReceipt[], r: LicenceReceipt | undefined): void {
+  if (!r || list.length >= MAX_TURN_LICENCES) return;
+  if (list.some((x) => x.spdx === r.spdx && x.obligations.join(",") === r.obligations.join(","))) return;
+  list.push(r);
+}
+
+/** The chat label for receipts, same words as the IDE app; "" when none. Shown with textContent only (CWE-79). */
+export function licenceText(rs: LicenceReceipt[]): string {
+  if (rs.length === 0) return "";
+  const one = (r: LicenceReceipt) => `${r.spdx}${r.obligations.length ? ` · ${r.obligations.join(", ")}` : ""}`;
+  return `${rs.length === 1 ? "model licence" : "model licences"} ${rs.map(one).join("; ")}`;
+}

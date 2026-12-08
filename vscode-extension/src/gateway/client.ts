@@ -26,7 +26,7 @@
 import * as http from "node:http";
 import * as https from "node:https";
 import { MAX_REFUSAL_BYTES, routingHeaders, routingRefusal, type RoutePrefs } from "./routing.ts";
-import { licenceRefusal } from "./licence.ts";
+import { licenceReceipt, licenceRefusal, type LicenceReceipt } from "./licence.ts";
 import {
   MAX_LINE_BYTES,
   MAX_MODELS_BYTES,
@@ -52,6 +52,20 @@ export interface StreamEnd {
   finishReason: string | null;
   /** Bytes of answer text received. */
   chars: number;
+  /** I8b: the model licence the gateway reported for this answer, when its headers held a valid one. */
+  licence?: LicenceReceipt;
+}
+
+/**
+ * I8b: reads the receipt headers of a served answer (same names as core/src/licence.rs `receipt_from`).
+ * SECURITY: values are allow-listed and capped by `licenceReceipt` (CWE-20, CWE-113); a repeated header is ignored.
+ */
+function receiptOf(res: http.IncomingMessage): LicenceReceipt | undefined {
+  const one = (n: string): string | undefined => {
+    const v = res.headers[n];
+    return typeof v === "string" ? v : undefined;
+  };
+  return licenceReceipt(one("x-p2p-model-license"), one("x-p2p-license-obligations"));
 }
 
 /** What the client needs about a gateway. */
@@ -165,7 +179,9 @@ export class GatewayClient {
       throw new NetError("bad_request", "the chat is larger than 2 MiB; start a new chat");
     }
     const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal, { route: true });
-    return readStream(res, onDelta, signal);
+    const licence = receiptOf(res);
+    const end = await readStream(res, onDelta, signal);
+    return licence ? { ...end, licence } : end;
   }
 
   /**
@@ -189,8 +205,9 @@ export class GatewayClient {
     }
     const res = await this.request("POST", "/v1/chat/completions", body, "text/event-stream", CHAT_TIMEOUT_MS, signal, { route: true });
     const calls: ToolCall[] = [];
+    const licence = receiptOf(res);
     const end = await readStream(res, onDelta, signal, calls);
-    return { end, calls };
+    return { end: licence ? { ...end, licence } : end, calls };
   }
 
   /**

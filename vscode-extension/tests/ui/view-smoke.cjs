@@ -20,6 +20,12 @@ const ext = require("node:path").resolve(__dirname, "../..");
       messages: [{ role: "user", content: "Fix the total in orders.py" }, { role: "tool", content: "read_file orders.py", ok: true }, { role: "tool", content: "read_file .env", ok: false }, { role: "tool", content: "edit_file orders.py", ok: true }, { role: "assistant", content: "The total used a minus sign. I changed it to plus and added a test." }],
       changes: [{ rel: "orders.py", created: false, added: 1, removed: 1 }, { rel: "tests/test_orders.py", created: true, added: 12, removed: 0 }] });
   });
+  // I8b: the end of a turn shows the served licence(s) as text; markup in it stays text.
+  await p.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { type: "end", finish: "stop", licence: "model licences Apache-2.0 · attribution; <b>MIT</b>" } })));
+  const lic = await p.evaluate(() => { const e = document.getElementById("licence"); return { text: e.textContent, hidden: e.hidden, tags: e.querySelectorAll("*").length }; });
+  const licOk = lic.text === "model licences Apache-2.0 · attribution; <b>MIT</b>" && !lic.hidden && lic.tags === 0;
+  console.log(licOk ? "licence label: pass" : "licence label: fail " + JSON.stringify(lic));
+  if (!licOk) process.exitCode = 1;
   await p.click("text=Accept >> nth=0");
   const sent = await p.evaluate(() => window.sent);
   console.log(JSON.stringify(sent));

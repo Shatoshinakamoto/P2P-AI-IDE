@@ -33,6 +33,7 @@
  */
 import { NetError, checkMessages, type Msg, type ToolCall } from "../gateway/checks.ts";
 import type { StreamEnd } from "../gateway/client.ts";
+import { addReceipt, type LicenceReceipt } from "../gateway/licence.ts";
 import { WsError, type Workspace } from "./workspace.ts";
 
 export const MAX_STEPS = 12;
@@ -174,6 +175,8 @@ export interface TurnEnd {
   finishReason: string | null;
   /** The answer text of the last step (what the chat keeps as the assistant message). */
   text: string;
+  /** I8b: every distinct model licence the gateway reported across the turn's steps, at most 8. */
+  licences: LicenceReceipt[];
 }
 
 /** The model seam: sends the messages with the tool definitions and streams text to `onDelta`. */
@@ -441,7 +444,7 @@ export async function runTurn(
 ): Promise<TurnEnd> {
   checkMessages(history);
   const msgs: unknown[] = [{ role: "system", content: SYSTEM_PROMPT }, ...history.map((m) => ({ role: m.role, content: m.content }))];
-  const end: TurnEnd = { steps: 0, toolCalls: 0, pending: 0, finishReason: null, text: "" };
+  const end: TurnEnd = { steps: 0, toolCalls: 0, pending: 0, finishReason: null, text: "", licences: [] };
   let budget = MAX_TURN_RESULT_BYTES;
   while (end.steps < MAX_STEPS) {
     if (signal?.aborted) throw new NetError("stopped");
@@ -453,6 +456,7 @@ export async function runTurn(
     });
     end.finishReason = r.end.finishReason;
     end.text = text;
+    addReceipt(end.licences, r.end.licence);
     const calls = r.calls.filter((c) => c.name !== "");
     if (calls.length === 0) break;
     const wire = calls.map((c, i) => ({

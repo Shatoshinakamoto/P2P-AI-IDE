@@ -23,3 +23,4 @@ textarea { width: 100%; box-sizing: border-box; resize: vertical; background: va
 #changelist .rel { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #changelist .stat { opacity: 0.8; }
 .routing { opacity: 0.75; font-size: 0.9em; margin-left: 0.5em; }
+.licence { font-size: 11px; opacity: 0.8; margin: 2px 8px; }

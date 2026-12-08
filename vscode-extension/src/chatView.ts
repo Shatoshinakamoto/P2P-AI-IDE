@@ -19,6 +19,7 @@
  */
 import * as vscode from "vscode";
 import { routingLabel } from "./gateway/routing.ts";
+import { licenceText } from "./gateway/licence.ts";
 import { GatewayClient } from "./gateway/client.ts";
 import { NetError, modelOk, type Msg } from "./gateway/checks.ts";
 import { AcctError } from "./accounts.ts";
@@ -183,6 +184,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       };
       const ws = this.toolsOn() ? this.review.folder() : undefined;
       let finish: string | null;
+      let licence = "";
       if (ws) {
         // X2: an agent turn. Tool steps are shown as they happen; proposals go to the review list, never to disk.
         const end = await runTurn(
@@ -202,11 +204,15 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
           turn.signal,
         );
         finish = end.finishReason;
+        licence = licenceText(end.licences);
       } else {
-        finish = (await client.chatStream(model, this.messages, onText, turn.signal)).finishReason;
+        const end = await client.chatStream(model, this.messages, onText, turn.signal);
+        finish = end.finishReason;
+        licence = licenceText(end.licence ? [end.licence] : []);
       }
       this.messages.push(answer);
-      this.post({ type: "end", finish });
+      // I8b: the served model licence(s) go to the view as plain text, shown with textContent.
+      this.post({ type: "end", finish, licence });
       return { answer: answer.content };
     } catch (e) {
       // A stopped or failed turn keeps what arrived, so the chat can go on.
@@ -274,6 +280,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 <div id="toolsbar"><label><input id="tools" type="checkbox"> Tools</label> <span id="toolsnote"></span></div>
 <section id="changes" hidden><h2>Changes to review</h2><ul id="changelist"></ul></section>
 <main id="log" aria-live="polite"></main>
+<p id="licence" class="licence" hidden title="As the gateway reported it for the last answer. Check the licence's obligations before using the output."></p>
 <p id="error" role="alert" hidden></p>
 <form id="form">
   <textarea id="input" rows="3" placeholder="Ask the gateway's model (Ctrl+Enter to send)"></textarea>

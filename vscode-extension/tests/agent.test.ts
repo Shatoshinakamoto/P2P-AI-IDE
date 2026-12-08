@@ -223,3 +223,18 @@ test("streamed tool calls are assembled by index with caps", () => {
   assert.throws(() => addPieces([], [{ index: 8, id: "", name: "x", args: "" }]), (e: unknown) => e instanceof NetError && e.kind === "too_large");
   assert.throws(() => addPieces([], [{ index: 0, id: "", name: "x", args: "a".repeat((1 << 20) + 1) }]), (e: unknown) => e instanceof NetError && e.kind === "too_large");
 });
+
+test("I8b: a turn collects each step's licence receipt once", async () => {
+  const { ws, dir } = tmp("hello\n");
+  let n = 0;
+  const lic = (spdx: string) => ({ spdx, obligations: [] as string[] });
+  const step: StepFn = async () => {
+    n++;
+    const licence = n === 2 ? lic("MIT") : lic("Apache-2.0");
+    if (n < 3) return { end: { finishReason: "tool_calls", chars: 0, licence }, calls: [call("read_file", { path: "f.txt" })] };
+    return { end: { finishReason: "stop", chars: 0, licence }, calls: [] };
+  };
+  const end = await runTurn(ws, new Pending(), [{ role: "user", content: "x" }], step, () => {});
+  assert.deepEqual(end.licences, [lic("Apache-2.0"), lic("MIT")]);
+  rm(dir);
+});

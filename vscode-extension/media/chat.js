@@ -99,6 +99,9 @@
         break;
       case "end":
         current = null;
+        // I8b: the served model licence(s), as plain text (textContent, never HTML; CWE-79).
+        $("licence").textContent = typeof m.licence === "string" ? m.licence : "";
+        $("licence").hidden = !$("licence").textContent;
         break;
       case "error":
         if (current && current.textContent === "") current.remove();
