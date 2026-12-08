@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "716a1678ebebf72af6146c060203a48b92e45dc6fb7086045b244b4807f84253",
+   "size": 1342
+  },
+  "command.txt": {
+   "sha256": "95afef35d466ed4122fac7670ec1346c49dde79f64cad3ad2e8d4a8c098722d0",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "aeee1c61754ca91b08c6c40f6891e40bdb0dc3cd5ee880f8613df8924a381822",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "b1dcc360575c93c86ae2a26da133389a9f36a22450a17367e80314f74dd1fcd7",
+   "size": 14339
+  },
+  "results/summary.txt": {
+   "sha256": "a805cb82f4db5e27d4b037cfe9e22bf41fc7942b73848f91683b23bd2ab778d4",
+   "size": 236
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2d35dad21685c3c1abd5529f7ce248d3e3bbaeb3b139e6111ce6ea6e42569a37",
+  "run_id": "2026-12-08_073845Z_ade-board_61ec8bf"
+ },
+ "run": {
+  "area": "ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "61ec8bf",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:38:45Z",
+  "dirty": false,
+  "duration_s": 26.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_073845Z_ui-smoke_61ec8bf",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 148,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "UI smoke incl. credits ledger (HX-11)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

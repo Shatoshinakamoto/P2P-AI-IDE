@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d4246f3169478b518b8e4a5952c15d6d341dfb9d73829e4a054aa746e35b0182",
+   "size": 1285
+  },
+  "command.txt": {
+   "sha256": "f35a634fcc7be9fcf0a13a8f36acdebd4b943988d196291c2bba69f1b8532cbe",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "9bc768187465f0438c6dbcc17aecd84d253a6018c016326cd7dd09ab1aef3ac0",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "73d3fb701710996534301ca9ea3f3a14a5feecd3666f45f778a6a0403280d002",
+   "size": 1284
+  },
+  "results/summary.txt": {
+   "sha256": "a417682ab751068d9566f2c701b6945ea3bf07bd9cc2db638c42803c086f385f",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e9d9a46a3bdce7911982a34e1dadf87394924b2e627c3fc1f53e3fdaf763dcf5",
+  "run_id": "2026-12-08_073458Z_security-sca_b0393a1"
+ },
+ "run": {
+  "area": "ade-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "61ec8bf",
+  "count_unit": "",
+  "date_utc": "2026-12-08T07:38:45Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-08_073845Z_ade-board_61ec8bf",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ADE board incl. credits ledger (HX-11)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

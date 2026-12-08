@@ -28,9 +28,9 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 9] = [
+const ACTIONS: [&str; 12] = [
     "itemAdd", "itemMove", "itemLinkCheck", "itemRemove", "noteAdd", "checkAdd", "checkApprove", "checkRecord",
-    "instructionsSet",
+    "instructionsSet", "creditAdd", "creditConfirm", "creditRemove",
 ];
 
 fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {

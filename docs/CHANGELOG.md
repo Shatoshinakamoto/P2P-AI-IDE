@@ -3,6 +3,13 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - Agent workspace credits ledger (HX-11)
+
+### Added
+- Board actions `creditAdd` (model entries unconfirmed), `creditConfirm`, `creditRemove` (person); `credits` field
+  (older boards load with none). Credits section in the Agent workspace.
+- Evidence: [`2026-12-08_073845Z_ade-board_61ec8bf`](../HistoryTest/runs/2026-12-08_073845Z_ade-board_61ec8bf/RUN.md), [`2026-12-08_073845Z_ui-smoke_61ec8bf`](../HistoryTest/runs/2026-12-08_073845Z_ui-smoke_61ec8bf/RUN.md).
+
 ## 2026-12-08 - CREDITS.md
 
 ### Added

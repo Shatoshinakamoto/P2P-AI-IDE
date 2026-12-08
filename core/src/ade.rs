@@ -59,6 +59,7 @@ pub const MAX_BODY: usize = 16 * 1024;
 pub const MAX_ARGV: usize = 64;
 pub const MAX_ARG: usize = 1_024;
 pub const MAX_LINKS: usize = 16;
+pub const MAX_CREDITS: usize = 500;
 
 /// Who is acting. `Model` is anything that is not the person at the keyboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -140,6 +141,20 @@ pub struct Note {
     pub at: i64,
 }
 
+/// HX-11: something the work borrowed (code, idea, data, model, tool) and its licence. A model's entry stays
+/// unconfirmed until the person confirms it, so a model cannot vouch for a licence (NIST SA-4, CWE-1357).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Credit {
+    pub id: String,
+    pub what: String,
+    /// `https://` link to the source, or empty.
+    pub source: String,
+    /// Licence as stated by the source (free text, one line), e.g. `MIT`, `no licence stated`.
+    pub licence: String,
+    pub by: String,
+    pub confirmed: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Activity {
     pub at: i64,
@@ -157,6 +172,9 @@ pub struct Board {
     pub checks: Vec<Check>,
     pub notes: Vec<Note>,
     pub activity: Vec<Activity>,
+    /// HX-11; boards saved before this field load with none.
+    #[serde(default)]
+    pub credits: Vec<Credit>,
 }
 
 impl Default for Board {
@@ -169,6 +187,7 @@ impl Default for Board {
             checks: vec![],
             notes: vec![],
             activity: vec![],
+            credits: vec![],
         }
     }
 }
@@ -279,7 +298,8 @@ fn person_only(actor: Actor) -> R<()> {
 ///
 /// Actions: `itemAdd {kind,title,body?}`, `itemMove {id,state}`, `itemLinkCheck {id,check}`,
 /// `itemRemove {id}` (person), `noteAdd {title,body}`, `checkAdd {title,argv,workdir?}`,
-/// `checkApprove {id}` (person), `checkRecord {id,passed}` (person), `instructionsSet {text}` (person).
+/// `checkApprove {id}` (person), `checkRecord {id,passed,digest?}` (person), `instructionsSet {text}` (person),
+/// `creditAdd {what,licence,source?}` (model entries unconfirmed), `creditConfirm {id}` / `creditRemove {id}` (person).
 pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> R<Value> {
     let out = match action {
         "itemAdd" => {
@@ -407,6 +427,37 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
             c.last_digest = digest(&c.argv, &c.workdir);
             json!({"id": id, "last": c.last})
         }
+        "creditAdd" => {
+            if b.credits.len() >= MAX_CREDITS {
+                return Err(AdeError::Full);
+            }
+            let source = text(p, "source", 2048, true, false)?;
+            // SECURITY: a plain https link or nothing; shown as text, never opened by the view (CWE-601).
+            if !source.is_empty() && crate::ext_detail::safe_link(&source).is_empty() {
+                return Err(AdeError::BadInput);
+            }
+            let c = Credit {
+                id: store::new_id(),
+                what: text(p, "what", MAX_TITLE, true, true)?,
+                source,
+                licence: text(p, "licence", 100, true, true)?,
+                by: actor.as_str().into(),
+                confirmed: actor == Actor::Person,
+            };
+            b.credits.push(c.clone());
+            json!({"credit": c})
+        }
+        "creditConfirm" | "creditRemove" => {
+            person_only(actor)?;
+            let id = id_field(p, "id")?;
+            let i = b.credits.iter().position(|c| c.id == id).ok_or(AdeError::NotFound)?;
+            if action == "creditRemove" {
+                b.credits.remove(i);
+            } else {
+                b.credits[i].confirmed = true;
+            }
+            json!({"id": id})
+        }
         "instructionsSet" => {
             person_only(actor)?;
             b.instructions = text(p, "text", MAX_BODY, false, false)?;
@@ -426,6 +477,8 @@ pub fn validate(b: &Board) -> R<()> {
         || b.checks.len() > MAX_CHECKS
         || b.notes.len() > MAX_NOTES
         || b.activity.len() > MAX_ACTIVITY
+        || b.credits.len() > MAX_CREDITS
+        || b.credits.iter().any(|c| !store::id_ok(&c.id) || c.what.chars().count() > MAX_TITLE)
         || b.instructions.chars().count() > MAX_BODY
     {
         return Err(AdeError::BadInput);
@@ -775,5 +828,22 @@ mod tests {
         assert_eq!(apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": "00"}), 2), Err(AdeError::BadInput));
         apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": d}), 2).unwrap();
         assert!(check_passed(&b.checks[0]));
+    }
+
+    #[test]
+    fn credits_need_the_person_to_confirm() {
+        let mut b = Board::default();
+        let v = apply(&mut b, Actor::Model, "creditAdd", &json!({"what": "FocusQueue layout", "licence": "no licence stated", "source": "https://github.com/haelyra/FocusQueue"}), 1).unwrap();
+        let id = v["credit"]["id"].as_str().unwrap().to_string();
+        assert!(!b.credits[0].confirmed);
+        assert_eq!(apply(&mut b, Actor::Model, "creditConfirm", &json!({"id": id}), 1), Err(AdeError::Denied));
+        apply(&mut b, Actor::Person, "creditConfirm", &json!({"id": id}), 1).unwrap();
+        assert!(b.credits[0].confirmed);
+        assert_eq!(apply(&mut b, Actor::Model, "creditAdd", &json!({"what": "x", "licence": "MIT", "source": "javascript:alert(1)"}), 1), Err(AdeError::BadInput));
+        assert!(apply(&mut b, Actor::Person, "creditAdd", &json!({"what": "y", "licence": "MIT"}), 1).unwrap()["credit"]["confirmed"].as_bool().unwrap());
+        // Old boards without the field still load.
+        let old = r#"{"schema":"ade/v1","rev":0,"instructions":"","items":[],"checks":[],"notes":[],"activity":[]}"#;
+        let ob: Board = serde_json::from_str(old).unwrap();
+        assert!(validate(&ob).is_ok() && ob.credits.is_empty());
     }
 }

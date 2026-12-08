@@ -467,7 +467,8 @@ export type AdeState = "queued" | "focus" | "review" | "done";
 export interface AdeItem { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: "person" | "model"; at: number }
 export interface AdeCheck { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
 export interface AdeNote { id: string; title: string; body: string; by: "person" | "model"; at: number }
-export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[] }
+export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[] }
+export interface AdeCredit { id: string; what: string; source: string; licence: string; by: "person" | "model"; confirmed: boolean }
 export interface AdeBlockResult { action: string; ok: boolean; message: string }
 
 /** The open folder's board. */

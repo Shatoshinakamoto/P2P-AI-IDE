@@ -34,6 +34,7 @@ Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `noteAdd
 |---|---|---|
 | A model marks unverified work done | `done` needs every linked check to have passed with the digest the person approved; else `review` | NIST SA-11 |
 | A model swaps an approved command | Approval and result are bound to SHA-256 of argv (length-prefixed) + workdir; any change no longer matches | CWE-284, CWE-345 |
+| A model vouches for a licence it guessed | model credits are unconfirmed until the person confirms; links https-only, shown as text | NIST SA-4, CWE-601 |
 | A model plants standing instructions | `instructionsSet`, approve, record, remove are person-only; model summaries print titles only | CWE-862, OWASP LLM01 |
 | Injection through titles | one line, no control or bidi characters, capped; closed enums; ids 16 hex | CWE-20, CWE-117, ASVS V5.1 |
 | Path traversal by workspace id | id must pass `store::id_ok` before it names a file | CWE-22 |
@@ -54,7 +55,11 @@ Formal compliance with any framework needs an assessment; these are the controls
    ` ```ade {"action":"itemAdd","kind":"todo","title":"fix parser"} ``` `. Under its reply, click **Apply to Agent
    workspace**; the blocks run as the model (at most 8 per reply, 8 KiB each), so approvals, recording, removal and
    instructions are refused.
-5. Extensions: click the (i) button on a search result to see its licence, publisher, rating, dependencies and links
+5. **Credits** (HX-11): record what the work borrowed, its licence as the source states it and an optional https link.
+   The assistant can add credits with ` ```ade {"action":"creditAdd","what":"…","licence":"MIT"} ``` `; its entries stay
+   "not confirmed" until you click **Confirm** (a model cannot vouch for a licence). The project-wide list is
+   [CREDITS.md](../../CREDITS.md).
+6. Extensions: click the (i) button on a search result to see its licence, publisher, rating, dependencies and links
    before installing. Links are shown as text to copy, never opened by the view.
 
 Tauri commands: `ade_get()`, `ade_act(action, payload)` (person), `ade_apply_reply(reply)` (model, reply ≤ 256 KiB),

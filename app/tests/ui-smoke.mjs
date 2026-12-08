@@ -181,9 +181,9 @@ const fake = () => {
   // Phase I6a: the fake Open VSX and extension store. One theme installs; one extension that runs code is refused.
   const ext = { installed: [] };
   // HX-3: a minimal in-memory Agent workspace board with the core's person-only and evidence rules.
-  const ade = { schema: "ade/v1", rev: 0, instructions: "", items: [], checks: [], notes: [], activity: [] };
+  const ade = { schema: "ade/v1", rev: 0, instructions: "", items: [], checks: [], notes: [], activity: [], credits: [] };
   const adeAct = (actor, action, p) => {
-    const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet"];
+    const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet", "creditConfirm", "creditRemove"];
     if (actor === "model" && personOnly.includes(action)) throw "only the person can do that";
     if (action === "itemAdd") { const it = { id: hex().slice(0, 16), kind: p.kind, state: "queued", title: p.title, body: "", checks: [], by: actor, at: 1 }; ade.items.push(it); }
     else if (action === "itemMove") { const it = ade.items.find((i) => i.id === p.id); const ok = it.checks.every((c) => ade.checks.find((x) => x.id === c)?.last === "pass"); it.state = p.state === "done" && (!ok || (actor === "model")) ? (actor === "person" && !ok ? (() => { throw "only the person can do that"; })() : "review") : p.state; }
@@ -194,6 +194,9 @@ const fake = () => {
     else if (action === "itemLinkCheck") ade.items.find((i) => i.id === p.id).checks.push(p.check);
     else if (action === "noteAdd") ade.notes.push({ id: hex().slice(0, 16), title: p.title, body: p.body ?? "", by: actor, at: 1 });
     else if (action === "instructionsSet") ade.instructions = p.text;
+    else if (action === "creditAdd") ade.credits.push({ id: hex().slice(0, 16), what: p.what, source: p.source ?? "", licence: p.licence, by: actor, confirmed: actor === "person" });
+    else if (action === "creditConfirm") ade.credits.find((c) => c.id === p.id).confirmed = true;
+    else if (action === "creditRemove") ade.credits = ade.credits.filter((c) => c.id !== p.id);
     else throw "that value is not allowed";
     ade.rev += 1; return {};
   };
@@ -1277,6 +1280,15 @@ try {
   check("after approve + pass the person finishes the item", true);
   const modelRes = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("ade_apply_reply", { reply: "```ade\n{\"action\":\"checkApprove\",\"id\":\"x\"}\n```\n```ade\n{\"action\":\"noteAdd\",\"title\":\"from model\"}\n```" }));
   await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  // HX-11: a credit from the assistant is unconfirmed until the person confirms it.
+  await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("ade_apply_reply", { reply: "```ade\n{\"action\":\"creditAdd\",\"what\":\"FocusQueue layout\",\"licence\":\"no licence stated\"}\n```" }));
+  await page.getByRole("button", { name: "Explorer", exact: true }).click();
+  await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  const credits = page.getByRole("region", { name: "Credits" });
+  await credits.getByText("not confirmed · by model").waitFor();
+  await credits.getByRole("button", { name: "Confirm" }).click();
+  await credits.getByText("confirmed · by model").waitFor();
+  check("a model's credit needs the person's confirmation (HX-11)", (await credits.getByText("not confirmed").count()) === 0);
   await page.getByLabel("Develop project id").fill("pj_0123456789abcdef");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const exp = await page.getByLabel("Develop export").inputValue();

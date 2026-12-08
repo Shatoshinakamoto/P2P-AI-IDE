@@ -43,6 +43,10 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
   // I8e: export to NEXUS Develop. The JSON is shown as text for the person to copy; nothing is sent anywhere.
   const [pj, setPj] = useState("");
   const [exported, setExported] = useState("");
+  // HX-11: the credits ledger (what this work borrowed and under which licence).
+  const [cWhat, setCWhat] = useState("");
+  const [cLic, setCLic] = useState("");
+  const [cSrc, setCSrc] = useState("");
 
   const load = useCallback(async () => {
     if (!on || !hasFolder) return;
@@ -172,6 +176,33 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
         <label htmlFor="ade-instr" className="sr-only">Instructions</label>
         <textarea id="ade-instr" rows={3} maxLength={16384} value={instr ?? board.instructions} onChange={(e) => setInstr(e.target.value)} className="rounded border border-ide-line bg-ide-bg p-1 text-ide-bright" />
         {instr !== null && instr !== board.instructions && <button type="button" onClick={() => void act("instructionsSet", { text: instr }, "Saved instructions").then(() => setInstr(null))} className="self-start rounded bg-ide-accent px-2 py-0.5 text-white">Save instructions</button>}
+      </section>
+
+      <section aria-label="Credits" className="flex flex-col gap-1">
+        <h2 className="text-xs uppercase tracking-wide text-ide-dim">Credits ({board.credits?.length ?? 0})</h2>
+        <p className="text-xs text-ide-dim">What this work borrowed and its licence as the source states it. Entries the assistant adds stay unconfirmed until you check them.</p>
+        {(board.credits ?? []).map((c) => (
+          <div key={c.id} className="rounded border border-ide-line p-2 text-xs">
+            <div className="text-ide-bright">{c.what} <span className="text-ide-dim">· {c.licence}</span></div>
+            {c.source && <div className="select-text break-all text-ide-dim">{c.source}</div>}
+            <div className="mt-1 flex gap-1">
+              <span className={c.confirmed ? "text-ide-dim" : "text-[#cca700]"}>{c.confirmed ? `confirmed · by ${c.by}` : `not confirmed · by ${c.by}`}</span>
+              {!c.confirmed && <button type="button" onClick={() => void act("creditConfirm", { id: c.id })} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Confirm</button>}
+              <button type="button" aria-label={`Remove credit ${c.what}`} onClick={() => void act("creditRemove", { id: c.id })} className="rounded p-0.5 hover:bg-ide-hover"><Trash2 size={11} aria-hidden /></button>
+            </div>
+          </div>
+        ))}
+        <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void act("creditAdd", { what: cWhat.trim(), licence: cLic.trim(), source: cSrc.trim() }).then(() => { setCWhat(""); setCLic(""); setCSrc(""); }); }}>
+          <label htmlFor="ade-c-what" className="sr-only">Credit: what was borrowed</label>
+          <input id="ade-c-what" value={cWhat} maxLength={200} onChange={(e) => setCWhat(e.target.value)} placeholder="What was borrowed (idea, code, data, model)" className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+          <div className="flex gap-1">
+            <label htmlFor="ade-c-lic" className="sr-only">Credit: licence</label>
+            <input id="ade-c-lic" value={cLic} maxLength={100} onChange={(e) => setCLic(e.target.value)} placeholder="Licence (e.g. MIT)" className="w-28 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+            <label htmlFor="ade-c-src" className="sr-only">Credit: https link</label>
+            <input id="ade-c-src" value={cSrc} maxLength={2048} onChange={(e) => setCSrc(e.target.value)} placeholder="https:// link (optional)" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+          </div>
+          <button type="submit" disabled={!cWhat.trim() || !cLic.trim()} className="self-start rounded bg-ide-accent px-2 py-0.5 text-white disabled:opacity-50">Add credit</button>
+        </form>
       </section>
 
       <section aria-label="Share with NEXUS Develop" className="flex flex-col gap-1">
