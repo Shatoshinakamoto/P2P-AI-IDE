@@ -135,6 +135,21 @@ pub struct StreamEnd {
     /// The model licence the gateway reported for this answer (I8b), when it sent a valid one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub licence: Option<crate::licence::Receipt>,
+    /// HX-12 / I8a: the engine kind that served this answer, as the gateway reported it in the last chunk
+    /// (P2P-AI 8e9c2a05 `served_model_engine`): one of [`SERVED_ENGINES`], never a node name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub served_engine: Option<String>,
+}
+
+/// The engine kinds the IDE accepts in `served_model_engine` (anything else is dropped; CWE-20).
+pub const SERVED_ENGINES: [&str; 3] = ["ollama", "nexus-proxy", "nexus-native"];
+
+/// Reads `served_model_engine` from one SSE `data:` line, if it holds an allow-listed engine kind.
+pub fn served_engine_of(line: &str) -> Option<String> {
+    let data = line.trim_end_matches(['\r', '\n']).strip_prefix("data:")?.trim_start();
+    let v: Value = serde_json::from_str(data).ok()?;
+    let e = v.get("served_model_engine")?.as_str()?;
+    SERVED_ENGINES.contains(&e).then(|| e.to_string())
 }
 
 /// One streamed piece of a tool call. OpenAI streams a call as several pieces with the same `index`: the first
@@ -574,7 +589,7 @@ pub fn read_stream_calls(
     on_delta: &mut dyn FnMut(&str) -> bool,
 ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
     let mut calls: Vec<ToolCall> = Vec::new();
-    let mut end = StreamEnd { finish_reason: None, chars: 0, licence: None };
+    let mut end = StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None };
     let mut total: u64 = 0;
     let mut line = Vec::new();
     loop {
@@ -600,7 +615,11 @@ pub fn read_stream_calls(
                     return Err(NetError::Stopped);
                 }
             }
-            SseItem::Finish(f) => end.finish_reason = Some(f),
+            SseItem::Finish(f) => {
+                end.finish_reason = Some(f);
+                // HX-12: the gateway puts the served engine on this last chunk (the one with finish_reason).
+                end.served_engine = served_engine_of(text).or(end.served_engine.take());
+            }
             SseItem::Tools(p) => add_pieces(&mut calls, p)?,
             SseItem::Done => return Ok((end, calls)),
             SseItem::Error => return Err(NetError::Upstream),
@@ -799,6 +818,24 @@ mod tests {
             String::from_utf8_lossy(&req).to_string()
         });
         (url, h)
+    }
+
+    #[test]
+    fn served_engine_comes_from_the_last_chunk_hx12() {
+        // P2P-AI 8e9c2a05: the chunk with finish_reason carries served_model_engine (engine kind only).
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"hi\"}}]}\n\n\
+                    data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}],\"served_model_engine\":\"nexus-proxy\"}\n\n\
+                    data: [DONE]\n\n";
+        let end = read_stream(body.as_bytes(), &mut |_| true).unwrap();
+        assert_eq!(end.served_engine.as_deref(), Some("nexus-proxy"));
+        // A node name or any other value is dropped; an older gateway sends nothing.
+        for bad in ["node-7.example", "<b>x</b>", ""] {
+            let body = format!("data: {{\"choices\":[{{\"delta\":{{}},\"finish_reason\":\"stop\"}}],\"served_model_engine\":\"{bad}\"}}\n\ndata: [DONE]\n\n");
+            assert_eq!(read_stream(body.as_bytes(), &mut |_| true).unwrap().served_engine, None);
+        }
+        let old = "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
+        assert_eq!(read_stream(old.as_bytes(), &mut |_| true).unwrap().served_engine, None);
+        assert_eq!(serde_json::to_value(read_stream(old.as_bytes(), &mut |_| true).unwrap()).unwrap().get("served_engine"), None);
     }
 
     #[test]

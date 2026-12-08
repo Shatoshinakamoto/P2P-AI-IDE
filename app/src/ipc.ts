@@ -76,7 +76,14 @@ export function licenceText(rs: LicenceReceipt[]): string {
   const one = (r: LicenceReceipt) => `${r.spdx}${r.obligations.length ? ` · ${r.obligations.join(", ")}` : ""}`;
   return `${rs.length === 1 ? "model licence" : "model licences"} ${rs.map(one).join("; ")}`;
 }
-export interface StreamEnd { finish_reason: string | null; chars: number; licence?: LicenceReceipt }
+export interface StreamEnd { finish_reason: string | null; chars: number; licence?: LicenceReceipt; served_engine?: string }
+/** HX-12 / I8a: words for the engine kinds the gateway reports (allow-listed in core/src/client.rs). */
+const ENGINE_WORDS: Record<string, string> = { "ollama": "Ollama", "nexus-proxy": "NEXUS Proxy", "nexus-native": "NEXUS Runtime (native)" };
+/** HX-12: "served by ..." for the engine kinds that served an answer or a turn; "" when the gateway sent none. */
+export function servedText(engines: string[]): string {
+  const words = engines.map((e) => ENGINE_WORDS[e]).filter((w): w is string => !!w);
+  return words.length ? `served by ${words.join(" and ")}` : "";
+}
 export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number }
 export interface Chat { id: string; title: string; gateway: string; model: string; created: number; updated: number; messages: ChatMessage[] }
 export interface ChatSummary { id: string; title: string; updated: number; count: number }
@@ -253,7 +260,7 @@ export type AgentEvent =
   | { kind: "tool"; name: string; target: string; ok: boolean }
   | { kind: "approval"; id: string; summary: string; runner: string }
   | { kind: "run"; id: string; result: RunResult };
-export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; licences?: LicenceReceipt[] }
+export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; licences?: LicenceReceipt[]; served_engines?: string[] }
 /** A file the assistant wants to change, waiting for review. */
 export interface ChangeView { rel: string; created: boolean; added: number; removed: number }
 export interface ChangeText { rel: string; before: string; after: string; created: boolean }

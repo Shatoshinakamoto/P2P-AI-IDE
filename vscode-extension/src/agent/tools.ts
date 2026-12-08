@@ -177,6 +177,8 @@ export interface TurnEnd {
   text: string;
   /** I8b: every distinct model licence the gateway reported across the turn's steps, at most 8. */
   licences: LicenceReceipt[];
+  /** HX-12: distinct engine kinds the gateway said served the turn's steps. */
+  servedEngines: string[];
 }
 
 /** The model seam: sends the messages with the tool definitions and streams text to `onDelta`. */
@@ -444,7 +446,7 @@ export async function runTurn(
 ): Promise<TurnEnd> {
   checkMessages(history);
   const msgs: unknown[] = [{ role: "system", content: SYSTEM_PROMPT }, ...history.map((m) => ({ role: m.role, content: m.content }))];
-  const end: TurnEnd = { steps: 0, toolCalls: 0, pending: 0, finishReason: null, text: "", licences: [] };
+  const end: TurnEnd = { steps: 0, toolCalls: 0, pending: 0, finishReason: null, text: "", licences: [], servedEngines: [] };
   let budget = MAX_TURN_RESULT_BYTES;
   while (end.steps < MAX_STEPS) {
     if (signal?.aborted) throw new NetError("stopped");
@@ -457,6 +459,7 @@ export async function runTurn(
     end.finishReason = r.end.finishReason;
     end.text = text;
     addReceipt(end.licences, r.end.licence);
+    if (r.end.servedEngine && !end.servedEngines.includes(r.end.servedEngine)) end.servedEngines.push(r.end.servedEngine);
     const calls = r.calls.filter((c) => c.name !== "");
     if (calls.length === 0) break;
     const wire = calls.map((c, i) => ({

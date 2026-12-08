@@ -18,7 +18,7 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, type ModelFit } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit } from "../ipc.ts";
 import { ContextRing } from "./ContextRing.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
@@ -76,6 +76,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [model, setModel] = useState("");
   // I8a: read-only label of the routing this gateway was asked for ("" = gateway decides).
   const [routeLabel, setRouteLabel] = useState("");
+  // HX-12 / I8a: which engine kind the gateway says served the last answer (text only; "" when not reported).
+  const [servedLabel, setServedLabel] = useState("");
   // I8b: the licence of the model that served the last plain-chat answer, as the gateway reported it (text only).
   const [licenceLabel, setLicenceLabel] = useState("");
   // HX-13: the model's context window (null = the gateway does not say) for the context ring.
@@ -229,12 +231,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         }, useRuns, runner, image, nexusTools);
         // I8b: a tools turn makes several model calls; show every distinct licence the gateway reported for them.
         setLicenceLabel(licenceText(tend.licences ?? []));
+        setServedLabel(servedText(tend.served_engines ?? []));
       } else {
         const end = await chatSend(model, wire, (t) => {
           turn[0] = { ...turn[0], content: turn[0].content + t, at: now() };
           show();
         });
         setLicenceLabel(licenceText(end.licence ? [end.licence] : []));
+        setServedLabel(servedText(end.served_engine ? [end.served_engine] : []));
       }
     } catch (e) {
       failed = (e as Error).message;
@@ -433,6 +437,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         <div className="flex items-center gap-2 text-xs text-ide-dim">
           <span className="truncate">{gateway.name}{gateway.dev ? " (INSECURE — DEV ONLY)" : ""}</span>
           {licenceLabel ? <span className="truncate text-ide-dim" title="As the gateway reported it for the last answer. Check the licence's obligations before using the output.">{licenceLabel}</span> : null}
+          {servedLabel ? <span className="truncate text-ide-dim" data-testid="served-engine" title="As the gateway reported it for the last answer (engine kind only, never a node).">{servedLabel}</span> : null}
           {routeLabel ? <span className="truncate text-ide-dim" title="Asked of the gateway (Gateways view, Routing). It applies only when the gateway has engine routing on.">{routeLabel}</span> : null}
           <span className="flex-1" />
           {busy ? (

@@ -53,3 +53,28 @@ test("I8b: a turn keeps distinct receipts in order, at most 8, and labels them",
   for (let i = 0; i < 20; i++) addReceipt(list, { spdx: `L-${i}`, obligations: [] });
   assert.equal(list.length, MAX_TURN_LICENCES);
 });
+
+test("HX-12: the served engine comes from the last chunk and is allow-listed", async () => {
+  const { servedEngineOf } = await import("../src/gateway/client.ts");
+  const { servedText } = await import("../src/gateway/licence.ts");
+  assert.equal(servedEngineOf('data: {"choices":[{"delta":{},"finish_reason":"stop"}],"served_model_engine":"nexus-proxy"}'), "nexus-proxy");
+  assert.equal(servedEngineOf('data: {"served_model_engine":"node-7.example"}'), undefined);
+  assert.equal(servedEngineOf("data: [DONE]"), undefined);
+  assert.equal(servedText(["nexus-proxy", "ollama"]), "served by NEXUS Proxy and Ollama");
+  assert.equal(servedText(["<b>"]), "");
+  const http = await import("node:http");
+  const { GatewayClient } = await import("../src/gateway/client.ts");
+  const srv = http.createServer((_req, res) => {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: "hi" } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }], served_model_engine: "ollama" })}\n\ndata: [DONE]\n\n`);
+  });
+  await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const url = `http://127.0.0.1:${(srv.address() as import("node:net").AddressInfo).port}`;
+    const end = await new GatewayClient({ url, key: "test-key-0123456789" }).chatStream("m", [{ role: "user", content: "x" }], () => {});
+    assert.equal(end.servedEngine, "ollama");
+  } finally {
+    srv.closeAllConnections();
+    await new Promise<void>((r) => srv.close(() => r()));
+  }
+});

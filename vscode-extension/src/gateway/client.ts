@@ -54,6 +54,24 @@ export interface StreamEnd {
   chars: number;
   /** I8b: the model licence the gateway reported for this answer, when its headers held a valid one. */
   licence?: LicenceReceipt;
+  /** HX-12 / I8a: the engine kind that served the answer (last chunk's `served_model_engine`, allow-listed). */
+  servedEngine?: string;
+}
+
+/** HX-12: the engine kinds accepted from `served_model_engine` (same list as core/src/client.rs; CWE-20). */
+export const SERVED_ENGINES = ["ollama", "nexus-proxy", "nexus-native"] as const;
+
+/** Reads an allow-listed `served_model_engine` from one SSE line, or undefined. */
+export function servedEngineOf(line: string): string | undefined {
+  const m = /^data:\s*(.*)$/.exec(line.replace(/[\r\n]+$/, ""));
+  if (!m) return undefined;
+  try {
+    const v = JSON.parse(m[1]) as { served_model_engine?: unknown };
+    const e = v && typeof v === "object" ? v.served_model_engine : undefined;
+    return typeof e === "string" && (SERVED_ENGINES as readonly string[]).includes(e) ? e : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -418,6 +436,8 @@ export async function readStream(
         return undefined;
       case "finish":
         end.finishReason = item.text;
+        // HX-12: the gateway puts the served engine on this last chunk (P2P-AI 8e9c2a05).
+        end.servedEngine = servedEngineOf(text) ?? end.servedEngine;
         return undefined;
       case "done":
         return "done";

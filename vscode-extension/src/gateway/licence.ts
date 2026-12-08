@@ -67,3 +67,10 @@ export function licenceText(rs: LicenceReceipt[]): string {
   const one = (r: LicenceReceipt) => `${r.spdx}${r.obligations.length ? ` · ${r.obligations.join(", ")}` : ""}`;
   return `${rs.length === 1 ? "model licence" : "model licences"} ${rs.map(one).join("; ")}`;
 }
+
+/** HX-12: words for the served engine kinds; "" when none was reported. Same words as the IDE app. */
+export function servedText(engines: string[]): string {
+  const w: Record<string, string> = { "ollama": "Ollama", "nexus-proxy": "NEXUS Proxy", "nexus-native": "NEXUS Runtime (native)" };
+  const words = engines.map((e) => w[e]).filter((x): x is string => !!x);
+  return words.length ? `served by ${words.join(" and ")}` : "";
+}

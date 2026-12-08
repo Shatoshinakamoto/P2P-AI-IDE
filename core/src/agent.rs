@@ -270,6 +270,8 @@ pub struct TurnEnd {
     /// them from different nodes, so the turn keeps every distinct receipt rather than only the last one.
     /// Display only: the receipts were already allow-listed by `licence::receipt_from`.
     pub licences: Vec<crate::licence::Receipt>,
+    /// HX-12 / I8a: the distinct engine kinds the gateway said served this turn's steps (allow-listed in client.rs).
+    pub served_engines: Vec<String>,
 }
 
 /// The most distinct licence receipts one turn keeps (bounded memory and display; CWE-400).
@@ -644,7 +646,7 @@ pub fn run_turn_with(
     crate::client::check_messages(history)?;
     let mut msgs: Vec<Value> = vec![json!({"role": "system", "content": system_prompt(runner.is_some())})];
     msgs.extend(history.iter().map(|m| json!({"role": m.role, "content": m.content})));
-    let mut end = TurnEnd { steps: 0, tool_calls: 0, pending: 0, finish_reason: None, licences: Vec::new() };
+    let mut end = TurnEnd { steps: 0, tool_calls: 0, pending: 0, finish_reason: None, licences: Vec::new(), served_engines: Vec::new() };
     let mut budget = MAX_TURN_RESULT_BYTES;
     let mut stopped = false;
     while end.steps < MAX_STEPS {
@@ -660,6 +662,12 @@ pub fn run_turn_with(
             }
         })?;
         end.finish_reason = se.finish_reason;
+        // HX-12: each distinct served engine once (at most the three allow-listed kinds).
+        if let Some(e) = se.served_engine {
+            if !end.served_engines.contains(&e) {
+                end.served_engines.push(e);
+            }
+        }
         // I8b: keep each distinct receipt once (bounded), so the chat can show what licensed this turn's output.
         if let Some(r) = se.licence {
             if !end.licences.contains(&r) && end.licences.len() < MAX_TURN_LICENCES {
@@ -926,7 +934,7 @@ mod tests {
                 } else {
                     on("It subtracts.");
                 }
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None }, vec![]))
+                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
             };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "what does add do".into() }];
@@ -960,7 +968,7 @@ mod tests {
                     2 => vec![ToolCall { id: "c".into(), name: "mystery".into(), arguments: "{}".into() }],
                     _ => vec![],
                 };
-                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, calls))
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, calls))
             };
         let mut seen: Vec<String> = vec![];
         let mut extra = |c: &ToolCall| -> Option<(String, String, bool)> {
@@ -1006,12 +1014,15 @@ mod tests {
                 } else {
                     vec![]
                 };
-                Ok((StreamEnd { finish_reason: None, chars: 0, licence }, calls))
+                let served_engine = Some(if n == 2 { "ollama" } else { "nexus-proxy" }.to_string());
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence, served_engine }, calls))
             };
         let hist = vec![Msg { role: "user".into(), content: "look".into() }];
         let end = run_turn(&w, &mut p, &hist, &mut step, None, &mut |_| true).unwrap();
         assert_eq!(end.steps, 4);
         assert_eq!(end.licences, vec![rec("Apache-2.0", &["attribution"]), rec("MIT", &[])]);
+        // HX-12: served engines are kept the same way.
+        assert_eq!(end.served_engines, vec!["nexus-proxy".to_string(), "ollama".to_string()]);
         let _ = fs::remove_dir_all(d);
     }
 
@@ -1028,7 +1039,7 @@ mod tests {
                 if n == 1 {
                     on("Let me look.");
                     return Ok((
-                        StreamEnd { finish_reason: Some("tool_calls".into()), chars: 0, licence: None },
+                        StreamEnd { finish_reason: Some("tool_calls".into()), chars: 0, licence: None, served_engine: None },
                         vec![
                             ToolCall {
                                 id: "".into(),
@@ -1044,7 +1055,7 @@ mod tests {
                     ));
                 }
                 on("Fixed the sign.");
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None }, vec![]))
+                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
             };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "fix add".into() }];
@@ -1070,7 +1081,7 @@ mod tests {
         let mut p = Pending::default();
         let mut step = |_: &[Value], _: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
             Ok((
-                StreamEnd { finish_reason: None, chars: 0, licence: None },
+                StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None },
                 vec![ToolCall { id: "a".into(), name: "list_dir".into(), arguments: r#"{"path":""}"#.into() }],
             ))
         };
@@ -1116,7 +1127,7 @@ mod tests {
             n += 1;
             seen.push(m.to_vec());
             let c = if n == 1 { calls() } else { vec![] };
-            Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, c))
+            Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, c))
         };
         let mut asked: Vec<RunRequest> = vec![];
         let mut run = |r: &RunRequest| -> Result<RunResult, String> {
@@ -1153,7 +1164,7 @@ mod tests {
             |m: &[Value], _: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
                 n2 += 1;
                 assert!(n2 > 1 || m[0]["content"].as_str().unwrap().contains("cannot run commands"));
-                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None }, if n2 == 1 { calls() } else { vec![] }))
+                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, if n2 == 1 { calls() } else { vec![] }))
             };
         let mut ok_events = 0;
         run_turn(&w, &mut p, &hist, &mut step2, None, &mut |e| {

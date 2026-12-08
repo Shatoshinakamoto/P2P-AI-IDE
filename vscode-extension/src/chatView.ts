@@ -19,7 +19,7 @@
  */
 import * as vscode from "vscode";
 import { routingLabel } from "./gateway/routing.ts";
-import { licenceText } from "./gateway/licence.ts";
+import { licenceText, servedText } from "./gateway/licence.ts";
 import { GatewayClient } from "./gateway/client.ts";
 import { NetError, modelOk, type Msg } from "./gateway/checks.ts";
 import { AcctError } from "./accounts.ts";
@@ -204,11 +204,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
           turn.signal,
         );
         finish = end.finishReason;
-        licence = licenceText(end.licences);
+        licence = [licenceText(end.licences), servedText(end.servedEngines)].filter(Boolean).join(" · ");
       } else {
         const end = await client.chatStream(model, this.messages, onText, turn.signal);
         finish = end.finishReason;
-        licence = licenceText(end.licence ? [end.licence] : []);
+        licence = [licenceText(end.licence ? [end.licence] : []), servedText(end.servedEngine ? [end.servedEngine] : [])].filter(Boolean).join(" · ");
       }
       this.messages.push(answer);
       // I8b: the served model licence(s) go to the view as plain text, shown with textContent.

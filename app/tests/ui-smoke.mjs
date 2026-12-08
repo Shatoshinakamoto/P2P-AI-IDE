@@ -294,7 +294,7 @@ exports.activate = async (ctx) => {
           const pieces = ["Hello ", "from the gateway. ", "<img src=x onerror=\"window.__xss=1\">", "\n```js\nconst a = 1;\n```"];
           pieces.forEach((text, index) => cb({ index, message: { kind: "delta", text } }));
           cb({ index: pieces.length, end: true });
-          return { finish_reason: "stop", chars: pieces.join("").length, licence: { spdx: "Apache-2.0", obligations: ["attribution"] } };
+          return { finish_reason: "stop", chars: pieces.join("").length, licence: { spdx: "Apache-2.0", obligations: ["attribution"] }, served_engine: "nexus-proxy" };
         }
         case "agent_send": {
           const cb = callbacks.get(args.onEvent.id);
@@ -338,7 +338,7 @@ exports.activate = async (ctx) => {
           pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return [\"<b>fixed</b>\"]\n", created: false });
           pending.set("src/new_util.py", { before: "", after: "x = 1\n", created: true });
           // I8b: a tools turn reports every distinct licence its steps were served under.
-          return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }] };
+          return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }], served_engines: ["nexus-proxy", "ollama"] };
         }
         case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
@@ -806,6 +806,7 @@ try {
   // I8b: the tools turn's licence receipts (two distinct ones here) are shown in the chat footer, as text.
   await page.getByText("model licences Apache-2.0 · attribution; MIT").waitFor();
   check("a tools turn shows every distinct served model licence (I8b)", true);
+  check("HX-12 a tools turn shows which engines served it", (await page.getByTestId("served-engine").innerText()) === "served by NEXUS Proxy and Ollama");
   const changesBox = page.getByRole("list", { name: "Pending changes" });
   await changesBox.getByText("src/orders.py").waitFor();
   check("proposed edits are listed under Changes and not written yet", (await page.evaluate(() => window.__file("src/orders.py"))) === "def orders():\n    return []\n");
@@ -839,6 +840,7 @@ try {
   // I8b: the licence the gateway reported for the plain-chat answer is shown in the chat footer, as text.
   await page.getByText("model licence Apache-2.0 · attribution").waitFor();
   check("the served model licence is shown after a plain chat answer (I8b)", true);
+  check("HX-12 a plain answer shows the engine that served it", (await page.getByTestId("served-engine").innerText()) === "served by NEXUS Proxy");
   await page.screenshot({ path: process.env.SHOT_CHAT ?? join(here, "..", "ui-smoke-chat.png") });
   await page.getByRole("button", { name: "Chat history" }).click();
   await page.getByRole("list", { name: "Saved chats" }).getByText("Explain the timeout").waitFor();
