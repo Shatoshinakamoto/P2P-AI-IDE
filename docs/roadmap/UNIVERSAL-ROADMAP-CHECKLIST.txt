@@ -57,7 +57,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:11 (table) G-25 | Show the project's licence acceptance and licence refusals as actionable messages | I8b
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:12 (table) G-13 | Offer "run tools on a remote sandbox node" when the lane has no tools, with explicit confirmation | I8c
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:13 (table) G-04 | Long-horizon runs: plan, checkpoint, last test result, next action, resume after disconnect | I8d
-[~] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
+[x] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
 [~] docs/roadmap/OWNER-GOALS-2026-12-05.md:15 (table) G-19 | Same agent-loop contract as `p2pai chat` and the future NEXUS CLI | I8f
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:16 (table) G-22 | The NEXUS desktop reserves an IDE/ADE tab; the IDE stays its own app until it drops in there | I8h
 [-] docs/roadmap/OWNER-GOALS-2026-12-05.md:17 (table) G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9

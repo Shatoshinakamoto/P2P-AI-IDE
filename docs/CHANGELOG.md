@@ -3,6 +3,10 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-08 - G-20 done: the private studio imports the IDE export
+### Changed
+- Owner goal G-20 is Done: P2P-AI-Private Boards can import the IDE's "Share with NEXUS Develop" file with the same `it_` ids (private main f8fed64; tests archived in that repo, HistoryTest/runs/2026-12-08_105210Z_web-boards_f8fed64). [develop-parity-contract.md](features/develop-parity-contract.md) updated.
+
 ## 2026-12-08 - The agent can use read-only NEXUS tools (HX-17 done)
 ### Added
 - Chat bar **NEXUS** toggle (off by default): with Tools on, the agent is offered the local NEXUS Proxy's read-only MCP-NX tools. Every call shows a "NEXUS tool request" card with the tool id and arguments; nothing runs before **Allow tool**. Calls go through NEXUS `POST /nexus/tools/execute`, so NEXUS policy, approvals and guardrail still apply. Page: [features/mcp-nx-tools.md](features/mcp-nx-tools.md).
