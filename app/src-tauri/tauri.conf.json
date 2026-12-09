@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "P2P-AI IDE",
+  "productName": "NEXUS P2P IDE",
   "version": "0.1.0",
   "identifier": "org.p2p-ai.ide",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "P2P-AI IDE",
+        "title": "NEXUS P2P IDE",
         "width": 1400,
         "height": 900,
         "resizable": true,
@@ -38,12 +38,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "P2P-AI",
+    "publisher": "NEXUS P2P Network",
     "copyright": "Copyright 2026 Johnathan Edward Brown. Licensed under the Apache License 2.0.",
     "category": "DeveloperTool",
-    "shortDescription": "An agentic code editor for the P2P-AI network",
-    "longDescription": "The P2P-AI IDE is a Monaco-based editor whose chat and tools run on P2P-AI gateways.",
-    "homepage": "https://github.com/Shatoshinakamoto/P2P-AI-IDE",
+    "shortDescription": "An agentic code editor for the NEXUS P2P Network",
+    "longDescription": "The NEXUS P2P IDE is a Monaco-based editor whose chat and tools run on NEXUS P2P Network gateways.",
+    "homepage": "https://github.com/Shatoshinakamoto/nexus-p2p-ide",
     "license": "Apache-2.0",
     "licenseFile": "../../LICENSE",
     "resources": {

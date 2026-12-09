@@ -7,7 +7,7 @@ editor (Monaco), and ask the network's models for help. The assistant can read y
 ![The IDE: explorer, editor and status bar](docs/images/editor.png)
 
 It is a desktop app (Rust + React, built with Tauri) for Windows and Linux. It is for people *using* the network; if
-you want to lend your computer to the network, that is the [P2P-AI desktop app](https://github.com/Shatoshinakamoto/P2P-AI).
+you want to lend your computer to the network, that is the [NEXUS P2P Desktop app](https://github.com/Shatoshinakamoto/nexus-p2p-network).
 
 ## What you can do
 

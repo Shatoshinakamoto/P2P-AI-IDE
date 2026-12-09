@@ -24,7 +24,7 @@ needs a rebuild. Schema: <https://schema.tauri.app/config/2>.
 | `bundle.windows.certificateThumbprint`, `timestampUrl` | `null` | No Authenticode for now (Pheonix's choice, 2026-11-17); the release script sets them per build when a certificate exists |
 | `bundle.windows.webviewInstallMode` | `downloadBootstrapper`, silent | Microsoft's signed WebView2 bootstrapper, only where WebView2 is missing |
 | `bundle.windows.nsis.installMode` | `currentUser` | Per-user install, no administrator prompt (NIST AC-6) |
-| `bundle.*` | icons, all targets | Installers are built and signed by `scripts/release_app.py --app ide` in the P2P-AI repository ([docs](https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/features/desktop-installers.md)); SHA256SUMS is cosign-signed, Authenticode later. `bundle.icon` lists `icons/32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico`: the P2P-AI logo with the purple `</>` IDE badge, built by `branding/make_icons.py --ide-root` in the P2P-AI repository (see [files/app-icons.md](../files/app-icons.md)) |
+| `bundle.*` | icons, all targets | Installers are built and signed by `scripts/release_app.py --app ide` in the NEXUS P2P Network repository ([docs](https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/desktop-installers.md)); SHA256SUMS is cosign-signed, Authenticode later. `bundle.icon` lists `icons/32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.icns`, `icon.ico`: the NEXUS P2P logo with the `</>` IDE badge, built by `branding/make_icons.py --ide-root` in the NEXUS P2P Network repository (see [files/app-icons.md](../files/app-icons.md)) |
 
 CSP directives:
 

@@ -104,7 +104,7 @@ pub const PINS: &[Pin] = &[Pin {
     os: "linux",
     arch: "x86_64",
     version: SERVER_BUILD,
-    url: "https://github.com/Shatoshinakamoto/P2P-AI-IDE/releases/download/node-host-1.145.2/p2pide-node-host-linux-x64-1.145.2.tar.gz",
+    url: "https://github.com/Shatoshinakamoto/nexus-p2p-ide/releases/download/node-host-1.145.2/p2pide-node-host-linux-x64-1.145.2.tar.gz",
     // SECURITY: the archive is accepted only with exactly this hash (NIST SI-7, CWE-494).
     sha256: "75deb573a1841099c9b17bffe5680a6f32e244439480ab3c25579aa4de38d80e",
     commit: SERVER_COMMIT,
@@ -113,7 +113,7 @@ Pin {
     os: "windows",
     arch: "x86_64",
     version: SERVER_BUILD,
-    url: "https://github.com/Shatoshinakamoto/P2P-AI-IDE/releases/download/node-host-1.145.2/p2pide-node-host-win32-x64-1.145.2.tar.gz",
+    url: "https://github.com/Shatoshinakamoto/nexus-p2p-ide/releases/download/node-host-1.145.2/p2pide-node-host-win32-x64-1.145.2.tar.gz",
     // SECURITY: the archive is accepted only with exactly this hash (NIST SI-7, CWE-494).
     sha256: "fdbef6ee11aca9e18573815783cc5e536c1275ac3544e00bce76c6c9fadfd22e",
     commit: SERVER_COMMIT,

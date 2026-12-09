@@ -18,7 +18,7 @@ The build, signing and upload are done by `scripts/release_app.py --app ide --re
 repository, so both desktop apps share one audited release path and one key. The full description, threat model,
 controls (clean tagged tree, licence gate, pinned non-root Linux builder, signed checksums, draft-only upload) and
 troubleshooting are in P2P-AI's
-[docs/features/desktop-installers.md](https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/features/desktop-installers.md).
+[docs/features/desktop-installers.md](https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/desktop-installers.md).
 
 ## How to use it
 

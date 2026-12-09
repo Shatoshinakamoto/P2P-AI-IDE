@@ -8,7 +8,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/Shatoshinakamoto/P2P-AI-IDE"
+    "url": "https://github.com/Shatoshinakamoto/nexus-p2p-ide"
   },
   "engines": {
     "vscode": "^1.95.0"

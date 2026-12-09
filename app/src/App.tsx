@@ -136,7 +136,8 @@ export function App() {
     <Tooltip.Provider>
       <div className="flex h-full flex-col">
         <header className="flex h-[35px] shrink-0 items-center gap-3 border-b border-ide-line bg-ide-side px-3">
-          <span className="font-semibold text-ide-bright">P2P-AI IDE</span>
+          <img src="/logo.png" alt="" width={20} height={20} className="rounded" />
+          <span className="font-semibold text-ide-bright">NEXUS P2P IDE</span>
           <span className="flex-1 truncate text-center text-ide-dim">{ws ? ws.name : "No folder open"}</span>
           <button type="button" onClick={() => void openFolder()} className="flex items-center gap-1 rounded px-2 py-1 hover:bg-ide-hover">
             <FolderOpen size={15} aria-hidden />Open folder

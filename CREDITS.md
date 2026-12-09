@@ -33,4 +33,4 @@ Microsoft's own products and services.
 | **OpenAI Codex** and **OpenCode** † | Apache-2.0 / MIT | Sandbox design and agent workflow; the Windows sandbox code vendored in P2P-AI carries its LICENSE and NOTICE | <https://github.com/openai/codex>, <https://github.com/anomalyco/opencode> |
 | **Google Antigravity** † | Proprietary | Agent manager view (planned) | <https://antigravity.google/> |
 | **TandemForge** (same owner) | see its repository | Local OS sandbox ported from it (I5c), local engine pairing (I7) | <https://github.com/Shatoshinakamoto/TandemForge> |
-| **P2P-AI** (same owner) | Apache-2.0 | Gateway, discovery, missions, licence routing protocols | <https://github.com/Shatoshinakamoto/P2P-AI> |
+| **P2P-AI** (same owner) | Apache-2.0 | Gateway, discovery, missions, licence routing protocols | <https://github.com/Shatoshinakamoto/nexus-p2p-network> |

@@ -15,7 +15,7 @@ source (docs/features/nexus-engine.md), and scripts/live_nexus_e2e.py builds
 them from a nexus-engine checkout for a test. No NEXUS Engine source code is
 copied into this repository (checked 2026-12-01).
 
-P2P-AI (github.com/Shatoshinakamoto/P2P-AI, Apache-2.0): the IDE speaks its
+P2P-AI (github.com/Shatoshinakamoto/nexus-p2p-network, Apache-2.0): the IDE speaks its
 gateway and discovery protocols; core/tests/vectors/discovery-vectors.json is
 an unchanged copy of its decentralized/protocol/vectors/vectors.json.
 
