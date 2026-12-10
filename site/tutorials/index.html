@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorials & Walkthroughs · NEXUS P2P IDE</title>
-<meta name="description" content="Step-by-step tutorials for opening folders, connecting gateways, reviewing agent diffs, running sandboxed tests, and pairing with NEXUS Engine.">
+<meta name="description" content="Step-by-step tutorials for opening folders, connecting gateways, reviewing agent diffs, MCP-NX tools, served-engine routing, distribution profiles, and sandboxed tests.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="../favicon.png" type="image/png">
@@ -19,7 +19,7 @@
   <div class="top-in">
     <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../index.html">Overview</a><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../credits/index.html">Credits</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../index.html">Overview</a><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../credits/index.html">Credits</a></nav>
     <div class="top-tools">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
       <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
@@ -60,7 +60,26 @@
   <li>Choose <strong>Local OS sandbox</strong>, <strong>Docker/Podman container</strong>, or <strong>Gateway node</strong>, then click <strong>Allow run</strong>.</li>
 </ol>
 
-<h2>5. Run the Full IDE Verification Suite</h2>
+<h2 id="mcp-nx">5. Enable Read-Only NEXUS MCP-NX Agent Tools (HX-17)</h2>
+<ol>
+  <li>Ensure a local <a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine</a> runtime is running with MCP tools enabled.</li>
+  <li>In IDE settings, enable the optional <strong>NEXUS MCP-NX (read-only)</strong> tool source.</li>
+  <li>When the agent requests an MCP-NX tool (such as inspecting loaded models or runtime health), review the tool name and arguments on the per-call approval card before clicking <strong>Allow</strong>.</li>
+</ol>
+
+<h2 id="served-engine">6. Inspect Which Engine Served Each Answer (HX-12 / I8a)</h2>
+<ol>
+  <li>Connect your IDE (or the companion <code>vscode-extension/</code>) to a multi-upstream NEXUS P2P gateway.</li>
+  <li>Send a chat prompt; each streamed reply displays the <code>served_model_engine</code> badge showing whether the answer came from your local NEXUS Engine, a TandemForge lane, or a federated P2P peer.</li>
+</ol>
+
+<h2 id="profiles">7. Build with a Distribution Profile (I9 / G-12)</h2>
+<ol>
+  <li>Define a typed distribution profile JSON specifying default gateway endpoints, brand metadata, and policy defaults (see <code>docs/features/distribution-profile.md</code>).</li>
+  <li>Run the build with your profile path so downstream editions stay synced with upstream <code>nexus-p2p-ide</code> without maintaining a fork.</li>
+</ol>
+
+<h2>8. Run the Full IDE Verification Suite</h2>
 <pre><code>cd core &amp;&amp; cargo test
 cd ../app &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run ui-smoke</code></pre>
 
@@ -72,7 +91,7 @@ cd ../app &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run ui-smo
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../credits/index.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../credits/index.html">Credits &amp; licences</a></div>
     <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">NEXUS P2P Network (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>

@@ -19,6 +19,7 @@ const NAV = [
   { title: 'Overview', url: 'index.html', match: 'home' },
   { title: 'Docs', url: 'docs/index.html', match: 'docs' },
   { title: 'Tutorials', url: 'tutorials/index.html', match: 'tutorials' },
+  { title: 'Examples', url: 'examples/index.html', match: 'examples' },
   { title: 'Visuals', url: 'visuals/index.html', match: 'visuals' },
   { title: 'Screenshots', url: 'gallery/index.html', match: 'gallery' },
   { title: 'Credits', url: 'credits/index.html', match: 'credits' },
@@ -90,7 +91,7 @@ ${body}
     <div class="foot-col"><p class="foot-brand">${logo} NEXUS P2P IDE</p>
       <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="${root}docs/index.html">Architecture &amp; Docs</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}visuals/index.html">Interactive Visuals</a><a href="${root}gallery/index.html">Real Screenshots</a><a href="${root}credits/index.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="${root}docs/index.html">Architecture &amp; Docs</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}visuals/index.html">Interactive Visuals</a><a href="${root}gallery/index.html">Real Screenshots</a><a href="${root}credits/index.html">Credits &amp; licences</a></div>
     <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">NEXUS P2P Network (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
@@ -149,20 +150,21 @@ npm test &amp;&amp; npm run build</code></pre>
   {
     url: 'docs/index.html',
     title: 'Architecture & Documentation',
-    description: 'Architecture, workspace layout, security model, and roadmap phases I1–I7 of NEXUS P2P IDE.',
+    description: 'Architecture, workspace layout, security model, MCP-NX tools, distribution profiles, and roadmap phases I1–I9 of NEXUS P2P IDE.',
     section: 'docs',
     body: `
 <h1>Architecture &amp; Documentation</h1>
-<p>NEXUS P2P IDE separates untrusted UI rendering from privileged filesystem, keychain, git, and sandbox operations across three clean layers.</p>
+<p>NEXUS P2P IDE separates untrusted UI rendering from privileged filesystem, keychain, git, and sandbox operations across four clean layers.</p>
 
 <h2>Repository Layout</h2>
 <table>
   <thead><tr><th>Folder</th><th>Role</th></tr></thead>
   <tbody>
-    <tr><td><code>core/</code></td><td>Rust core library: path-confined file I/O with size caps, gateway client, agent tools, missions, git wrapper, and local/container sandboxes.</td></tr>
+    <tr><td><code>core/</code></td><td>Rust core library: path-confined file I/O with size caps, gateway client, engine routing (<code>HX-12</code>), read-only MCP-NX tools (<code>HX-17</code>), missions, git wrapper, distribution profiles (<code>I9</code>), and local/container sandboxes.</td></tr>
     <tr><td><code>app/src-tauri/</code></td><td>Tauri 2 desktop shell: typed IPC commands, native OS folder picker, OS keychain bindings, and strict Content-Security-Policy.</td></tr>
-    <tr><td><code>app/src/</code></td><td>React + TypeScript + Monaco webview: file explorer, search, tabbed editor, agent chat, diff review, source control, missions, and run/test views.</td></tr>
-    <tr><td><code>docs/</code></td><td>Complete user guide, feature threat models, command references, CHANGELOG, SECURITY-LOG, and ROADMAP.</td></tr>
+    <tr><td><code>app/src/</code></td><td>React + TypeScript + Monaco webview: file explorer, search, tabbed editor, agent chat with served-engine badges, diff review, ADE boards, source control, missions, and run/test views.</td></tr>
+    <tr><td><code>vscode-extension/</code></td><td>Companion VS Code / Open VSX extension bringing NEXUS P2P chat, gateway routing, and served-engine badges (<code>HX-12 / I8a</code>) to existing editors.</td></tr>
+    <tr><td><code>docs/</code></td><td>Complete user guide, feature threat models (30+ feature docs), command references, <code>CHANGELOG.md</code>, <code>SECURITY-LOG.md</code>, and <code>ROADMAP.md</code>.</td></tr>
   </tbody>
 </table>
 
@@ -170,22 +172,26 @@ npm test &amp;&amp; npm run build</code></pre>
 <ul>
   <li><strong>Path confinement (CWE-22)</strong>: Every file read, search, and diff stays strictly inside the folder you selected through the native OS picker.</li>
   <li><strong>Diff-before-write</strong>: Models never write directly to disk; proposed edits wait for side-by-side review and stale-file detection.</li>
-  <li><strong>Per-run approval &amp; network-isolated sandboxes</strong>: Commands require explicit approval per run and execute without network access.</li>
-  <li><strong>OS keychain storage (CWE-312)</strong>: Gateway API keys are stored in the OS keychain and never echoed back to the renderer.</li>
+  <li><strong>Per-run &amp; per-tool approval</strong>: Commands and read-only MCP-NX tools (<code>HX-17</code>) require explicit human approval before execution; sandboxes run with zero network egress.</li>
+  <li><strong>OS keychain storage (CWE-312)</strong>: Gateway API keys are stored in the OS keychain and never echoed back to the renderer or exported in NXE share codes.</li>
   <li><strong>Strict webview CSP (CWE-79)</strong>: Model output is always rendered as text, never raw HTML.</li>
 </ul>
 
-<h2>Development Roadmap (Phases I1–I7)</h2>
+<h2>Development Roadmap (Phases I1–I9 &amp; HX)</h2>
 <table>
-  <thead><tr><th>Phase</th><th>Scope</th><th>Status</th></tr></thead>
+  <thead><tr><th>Phase / ID</th><th>Scope</th><th>Status</th></tr></thead>
   <tbody>
-    <tr><td><strong>I1</strong></td><td>Monaco editor, file explorer, tabbed editing, stale-disk guard</td><td>Built</td></tr>
-    <tr><td><strong>I2</strong></td><td>Gateways, signed public directory, OS keychain, streaming chat</td><td>Built</td></tr>
-    <tr><td><strong>I3</strong></td><td>Agent read/search tools and side-by-side diff review</td><td>Built</td></tr>
-    <tr><td><strong>I4</strong></td><td>Missions: Autopilot and Auto Improve workflows</td><td>Built</td></tr>
-    <tr><td><strong>I5</strong></td><td>Git source control, run &amp; test, local OS sandbox, Docker/Podman runner</td><td>Built</td></tr>
-    <tr><td><strong>I6</strong></td><td>Open VSX extension registry, signature verification, Node extension host</td><td>In progress</td></tr>
-    <tr><td><strong>I7</strong></td><td>TandemForge local engine pairing and multi-agent quorum orchestration</td><td>Planned</td></tr>
+    <tr><td><strong>I1</strong></td><td>Monaco editor, file explorer, tabbed editing, stale-disk guard</td><td>Done</td></tr>
+    <tr><td><strong>I2</strong></td><td>Gateways, signed public directory, OS keychain, streaming chat</td><td>Done</td></tr>
+    <tr><td><strong>I3</strong></td><td>Agent read/search tools and side-by-side diff review</td><td>Done</td></tr>
+    <tr><td><strong>I4</strong></td><td>Missions: Autopilot and Auto Improve workflows</td><td>Done</td></tr>
+    <tr><td><strong>I5</strong></td><td>Git source control, run &amp; test, local OS sandbox, Docker/Podman runner</td><td>Done</td></tr>
+    <tr><td><strong>I6</strong></td><td>Open VSX extension registry, SHA-256 &amp; signature verification, isolated Node extension host</td><td>Built / Active</td></tr>
+    <tr><td><strong>I7</strong></td><td>TandemForge local engine pairing and multi-agent quorum orchestration</td><td>Active</td></tr>
+    <tr><td><strong>I8a / HX-12</strong></td><td>Engine routing &amp; <code>served_model_engine</code> attribution badge in desktop IDE and VS Code extension</td><td>Done</td></tr>
+    <tr><td><strong>HX-17</strong></td><td>Optional read-only NEXUS MCP-NX agent tools with per-call approval cards</td><td>Done</td></tr>
+    <tr><td><strong>I9 / G-12</strong></td><td>Typed distribution profiles for downstream &amp; private builds without forking</td><td>Built</td></tr>
+    <tr><td><strong>G-20</strong></td><td>ADE workspace boards compatible with NEXUS Engine Desktop Develop tab &amp; private board import</td><td>Done</td></tr>
   </tbody>
 </table>
 `,
@@ -193,7 +199,7 @@ npm test &amp;&amp; npm run build</code></pre>
   {
     url: 'tutorials/index.html',
     title: 'Tutorials & Walkthroughs',
-    description: 'Step-by-step tutorials for opening folders, connecting gateways, reviewing agent diffs, running sandboxed tests, and pairing with NEXUS Engine.',
+    description: 'Step-by-step tutorials for opening folders, connecting gateways, reviewing agent diffs, MCP-NX tools, served-engine routing, distribution profiles, and sandboxed tests.',
     section: 'tutorials',
     body: `
 <h1>Tutorials &amp; Walkthroughs</h1>
@@ -226,22 +232,87 @@ npm test &amp;&amp; npm run build</code></pre>
   <li>Choose <strong>Local OS sandbox</strong>, <strong>Docker/Podman container</strong>, or <strong>Gateway node</strong>, then click <strong>Allow run</strong>.</li>
 </ol>
 
-<h2>5. Run the Full IDE Verification Suite</h2>
+<h2 id="mcp-nx">5. Enable Read-Only NEXUS MCP-NX Agent Tools (HX-17)</h2>
+<ol>
+  <li>Ensure a local <a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine</a> runtime is running with MCP tools enabled.</li>
+  <li>In IDE settings, enable the optional <strong>NEXUS MCP-NX (read-only)</strong> tool source.</li>
+  <li>When the agent requests an MCP-NX tool (such as inspecting loaded models or runtime health), review the tool name and arguments on the per-call approval card before clicking <strong>Allow</strong>.</li>
+</ol>
+
+<h2 id="served-engine">6. Inspect Which Engine Served Each Answer (HX-12 / I8a)</h2>
+<ol>
+  <li>Connect your IDE (or the companion <code>vscode-extension/</code>) to a multi-upstream NEXUS P2P gateway.</li>
+  <li>Send a chat prompt; each streamed reply displays the <code>served_model_engine</code> badge showing whether the answer came from your local NEXUS Engine, a TandemForge lane, or a federated P2P peer.</li>
+</ol>
+
+<h2 id="profiles">7. Build with a Distribution Profile (I9 / G-12)</h2>
+<ol>
+  <li>Define a typed distribution profile JSON specifying default gateway endpoints, brand metadata, and policy defaults (see <code>docs/features/distribution-profile.md</code>).</li>
+  <li>Run the build with your profile path so downstream editions stay synced with upstream <code>nexus-p2p-ide</code> without maintaining a fork.</li>
+</ol>
+
+<h2>8. Run the Full IDE Verification Suite</h2>
 <pre><code>cd core &amp;&amp; cargo test
 cd ../app &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run ui-smoke</code></pre>
 `,
   },
   {
+    url: 'examples/index.html',
+    title: 'Examples & Recipes',
+    description: 'Copyable configuration recipes and live-stack examples for NEXUS P2P IDE, NEXUS Engine, NEXUS P2P Network, MCP-NX tools, and VS Code companion.',
+    section: 'examples',
+    body: `
+<h1>Examples &amp; Recipes</h1>
+<p>Copy-pasteable workflows showing how NEXUS P2P IDE pairs with <a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine</a> and <a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network</a>.</p>
+
+<h2>Example 1: Full Local Stack (NEXUS Engine + P2P Gateway + IDE)</h2>
+<pre><code># Terminal 1 — Start NEXUS Engine OpenAI-compatible runtime
+nexus-runtime serve --port 11436
+
+# Terminal 2 — Start NEXUS P2P Network gateway pointed at your local runtime
+export NEXUS_UPSTREAM_URL=http://127.0.0.1:11436
+p2pai gateway --listen 127.0.0.1:8080
+
+# Terminal 3 — Launch NEXUS P2P IDE desktop workbench
+cd nexus-p2p-ide/app
+npm ci --ignore-scripts
+npm run tauri dev</code></pre>
+<p>Add <code>http://127.0.0.1:8080</code> under <strong>Gateways</strong> in the IDE. Every answer will display its <code>served_model_engine</code> badge (<code>HX-12 / I8a</code>).</p>
+
+<h2>Example 2: Live Gateway &amp; NEXUS Engine E2E Smoke Check</h2>
+<pre><code># Verify IDE core against a live local NEXUS Engine or gateway
+cd nexus-p2p-ide/app
+npm run test:live-gateway
+npm run test:live-nexus</code></pre>
+<p>See <code>docs/commands/live-gateway-e2e.md</code> and <code>docs/commands/live-nexus-e2e.md</code> for environment variables and expected outputs.</p>
+
+<h2>Example 3: Companion VS Code Extension</h2>
+<pre><code># Build and test the standalone VS Code / Open VSX companion extension
+cd nexus-p2p-ide/vscode-extension
+npm ci --ignore-scripts
+npm test &amp;&amp; npm run compile</code></pre>
+<p>The companion extension shares gateway authentication and displays the same <code>served_model_engine</code> indicator on every chat response.</p>
+
+<h2>Example 4: Capture Real Desktop Screenshots</h2>
+<pre><code># Regenerate all 10 real desktop screenshots shown in the gallery
+cd nexus-p2p-ide/app
+node tests/docs-shots.mjs</code></pre>
+
+<h2>Example 5: Export Non-Secret Settings via NXE Share Code (HX-16)</h2>
+<p>From <strong>Settings &rarr; Export Share Code</strong>, generate an encrypted <code>NXE</code> share envelope (compatible with NEXUS Engine Desktop) containing your gateway URLs, theme, and model routing preferences. OS keychain API keys are intentionally excluded so you can safely share workspace setups across machines.</p>
+`,
+  },
+  {
     url: 'visuals/index.html',
     title: 'Interactive Architecture Visuals',
-    description: 'Interactive step-by-step architecture and security boundary visualizers for NEXUS P2P IDE.',
+    description: 'Interactive step-by-step architecture, ecosystem routing, distribution profile, and security boundary visualizers for NEXUS P2P IDE.',
     section: 'visuals',
     body: `
 <h1>Interactive Architecture Visuals</h1>
-<p>Click through each stage below to inspect the trust boundaries, Rust core modules, and fail-closed security controls inside NEXUS P2P IDE.</p>
+<p>Click through each stage below to inspect the trust boundaries, Rust core modules, ecosystem dataflow, and fail-closed security controls inside NEXUS P2P IDE.</p>
 
 <section class="viz-panel" data-viz-flow="agent">
-  <h2>Agent Edit &amp; Sandboxed Execution Pipeline</h2>
+  <h2>1. Agent Edit &amp; Sandboxed Execution Pipeline</h2>
   <p>Trace how an agent request moves from folder confinement through diff review and sandboxed execution without ever bypassing user approval.</p>
   <div class="viz-stages" data-viz-buttons></div>
   <div class="viz-detail">
@@ -251,9 +322,31 @@ cd ../app &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm run ui-smo
   </div>
 </section>
 
+<section class="viz-panel" data-viz-flow="ecosystem">
+  <h2>2. Full NEXUS Ecosystem Routing &amp; MCP-NX Tools (HX-12 / HX-17)</h2>
+  <p>Follow a prompt from NEXUS P2P IDE or the VS Code extension through a NEXUS P2P Network gateway to NEXUS Engine, returning served-engine attribution and approved MCP-NX tool calls.</p>
+  <div class="viz-stages" data-viz-buttons></div>
+  <div class="viz-detail">
+    <h4 data-viz-title></h4>
+    <p data-viz-body></p>
+    <div class="viz-meta" data-viz-meta></div>
+  </div>
+</section>
+
 <section class="viz-panel" data-viz-flow="extensions">
-  <h2>Open VSX Extension Verification Pipeline</h2>
+  <h2>3. Open VSX Extension Verification Pipeline (I6)</h2>
   <p>Inspect how NEXUS P2P IDE installs and isolates VS Code-compatible extensions with zero Microsoft telemetry.</p>
+  <div class="viz-stages" data-viz-buttons></div>
+  <div class="viz-detail">
+    <h4 data-viz-title></h4>
+    <p data-viz-body></p>
+    <div class="viz-meta" data-viz-meta></div>
+  </div>
+</section>
+
+<section class="viz-panel" data-viz-flow="profiles">
+  <h2>4. Distribution Profiles, ADE Boards &amp; NXE Share Codes (I9 / G-20 / HX-16)</h2>
+  <p>Explore how downstream distributions customize NEXUS P2P IDE, coordinate tasks on ADE boards, and share non-secret settings securely.</p>
   <div class="viz-stages" data-viz-buttons></div>
   <div class="viz-detail">
     <h4 data-viz-title></h4>
@@ -283,39 +376,42 @@ ${SHOTS.map((s) => `  <figure class="shot-card"><img src="../screenshots/${s.fil
     section: 'credits',
     body: `
 <h1>Credits, Licences &amp; Acknowledgments</h1>
-<p><strong>NEXUS P2P IDE</strong> is licensed under the <strong>Apache License, Version 2.0</strong> (see <code>LICENSE</code> and <code>NOTICE</code>). Unless a row notes a bundled library, only ideas, layouts, or workflows informed the design; no source code was copied.</p>
+<p><strong>NEXUS P2P IDE</strong> is licensed under the <strong>Apache License, Version 2.0</strong> (see <a rel="noopener noreferrer" href="${REPO}/blob/main/LICENSE">LICENSE</a>, <a rel="noopener noreferrer" href="${REPO}/blob/main/NOTICE">NOTICE</a>, and <code>app/src-tauri/THIRD-PARTY-NOTICES.txt</code>). Unless a row explicitly notes a bundled library, only ideas, layouts, or workflows informed the design; no source code was copied.</p>
 
 <h2>Editor &amp; Extensions</h2>
 <table>
-  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th></tr></thead>
+  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
   <tbody>
-    <tr><td><strong>Visual Studio Code</strong> (Microsoft)</td><td>MIT (source)</td><td>Workbench layout, extension contribution points, Dark/Light Modern themes; accessed via <code>@codingame/monaco-vscode-api</code> (MIT).</td></tr>
-    <tr><td><strong>VSCodium</strong></td><td>MIT</td><td>Telemetry-free open build model and Eclipse Open VSX registry conventions.</td></tr>
-    <tr><td><strong>Open VSX</strong> (Eclipse Foundation)</td><td>EPL-2.0 (server)</td><td>The sole extension registry contacted by the IDE, with SHA-256 and signature checks before install.</td></tr>
-    <tr><td><strong>Monaco Editor / monaco-vscode-api</strong></td><td>MIT</td><td>Core code editor and diff viewer (bundled).</td></tr>
+    <tr><td><strong>Visual Studio Code</strong> (Microsoft)</td><td>MIT (source)</td><td>Workbench layout, extension contribution points, Dark/Light Modern themes; accessed via <code>@codingame/monaco-vscode-api</code> (bundled, MIT).</td><td><a rel="noopener noreferrer" href="https://github.com/microsoft/vscode">github.com/microsoft/vscode</a></td></tr>
+    <tr><td><strong>VSCodium</strong></td><td>MIT</td><td>Telemetry-free open build model and Eclipse Open VSX registry conventions; isolated Node extension host (<code>I6c</code>).</td><td><a rel="noopener noreferrer" href="https://vscodium.com/">vscodium.com</a></td></tr>
+    <tr><td><strong>Open VSX</strong> (Eclipse Foundation)</td><td>EPL-2.0 (server)</td><td>The sole extension registry contacted by the IDE, with SHA-256 and signature checks before install (<code>I6a–I6d</code>, <code>HX-5..HX-8</code>).</td><td><a rel="noopener noreferrer" href="https://open-vsx.org/">open-vsx.org</a></td></tr>
+    <tr><td><strong>Monaco Editor / monaco-vscode-api</strong></td><td>MIT</td><td>Core code editor and side-by-side diff viewer (bundled).</td><td><a rel="noopener noreferrer" href="https://github.com/CodinGame/monaco-vscode-api">CodinGame/monaco-vscode-api</a></td></tr>
   </tbody>
 </table>
 
 <h2>Agents, Sandboxes &amp; ADE Inspirations</h2>
 <table>
-  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th></tr></thead>
+  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
   <tbody>
-    <tr><td><strong>Claude Code &amp; Claude Desktop</strong> (Anthropic)</td><td>Proprietary</td><td>Ask / Plan / Auto permission modes, per-run approval cards, and user-owned project instructions (ideas only).</td></tr>
-    <tr><td><strong>NEXUS Engine Desktop</strong> (same owner)</td><td>MIT OR Apache-2.0</td><td>Agent workspace board, evidence-before-done rule, and compatible NXE share-code envelope layout.</td></tr>
-    <tr><td><strong>Hermes Agent Kanban</strong> (Nous Research)</td><td>MIT</td><td>Model-driven review workflow where models request review rather than marking work done.</td></tr>
-    <tr><td><strong>OpenAI Codex &amp; OpenCode</strong></td><td>Apache-2.0 / MIT</td><td>Sandbox design and agent plan-act-review workflow.</td></tr>
-    <tr><td><strong>FocusQueue</strong>, <strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various</td><td>Ordered focus queue, chat-channel agent reachability, and agent manager concepts.</td></tr>
-    <tr><td><strong>TandemForge &amp; NEXUS P2P Network</strong> (same owner)</td><td>Apache-2.0</td><td>Local OS sandbox architecture, gateway discovery, missions, and licence routing protocols.</td></tr>
+    <tr><td><strong>Claude Code &amp; Claude Desktop</strong> (Anthropic)</td><td>Proprietary</td><td>Ask / Plan / Auto permission modes, per-run approval cards, plan-and-log views, and user-owned project instructions (ideas only).</td><td><a rel="noopener noreferrer" href="https://claude.com/claude-code">claude.com/claude-code</a></td></tr>
+    <tr><td><strong>NEXUS Engine Desktop</strong> (same owner)</td><td>MIT OR Apache-2.0</td><td>Agent workspace board (<code>HX-1..HX-4</code>, <code>G-20</code>), evidence-before-done rule, and compatible NXE share-code envelope layout (<code>HX-16</code>).</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td></tr>
+    <tr><td><strong>Hermes Agent Kanban</strong> (Nous Research)</td><td>MIT</td><td>Model-driven review workflow where models request review rather than marking work done.</td><td><a rel="noopener noreferrer" href="https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban">hermes-agent docs</a></td></tr>
+    <tr><td><strong>OpenAI Codex &amp; OpenCode</strong></td><td>Apache-2.0 / MIT</td><td>Sandbox design and agent plan-act-review workflow.</td><td><a rel="noopener noreferrer" href="https://github.com/openai/codex">openai/codex</a> · <a rel="noopener noreferrer" href="https://github.com/anomalyco/opencode">anomalyco/opencode</a></td></tr>
+    <tr><td><strong>FocusQueue</strong>, <strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various / MIT</td><td>Ordered focus queue, chat-channel agent reachability, and agent manager concepts.</td><td><a rel="noopener noreferrer" href="https://github.com/haelyra/FocusQueue">FocusQueue</a> · <a rel="noopener noreferrer" href="https://github.com/openclaw/openclaw">OpenClaw</a> · <a rel="noopener noreferrer" href="https://antigravity.google/">Antigravity</a></td></tr>
+    <tr><td><strong>TandemForge &amp; NEXUS P2P Network</strong> (same owner)</td><td>Apache-2.0</td><td>Local OS sandbox architecture (<code>I5c</code>), local engine pairing (<code>I7</code>), gateway discovery, missions, and licence routing protocols.</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td></tr>
   </tbody>
 </table>
 
-<h2>NEXUS Ecosystem Credits &amp; Sites</h2>
-<ul>
-  <li><strong>NEXUS Engine</strong>: <a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on Engine Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></li>
-  <li><strong>NEXUS P2P Network</strong>: <a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/learn/credits.html">Credits on P2P Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></li>
-  <li><strong>NEXUS P2P IDE</strong>: <a rel="noopener noreferrer" href="${REPO}/blob/main/CREDITS.md">CREDITS.md on GitHub</a> · <a rel="noopener noreferrer" href="${REPO}">GitHub</a></li>
-  <li><strong>NEXUS P2P Private</strong>: <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">GitHub</a></li>
-</ul>
+<h2>NEXUS Ecosystem Credits &amp; Live Sites</h2>
+<table>
+  <thead><tr><th>Repository</th><th>Live Docs (Vercel)</th><th>Credits &amp; Source</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on Engine Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></td></tr>
+    <tr><td><strong>NEXUS P2P Network</strong></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">p2p-ai-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/learn/credits.html">Credits on P2P Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></td></tr>
+    <tr><td><strong>NEXUS P2P IDE</strong></td><td><a href="../index.html">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="${REPO}/blob/main/CREDITS.md">CREDITS.md on GitHub</a> · <a rel="noopener noreferrer" href="${REPO}">GitHub</a></td></tr>
+    <tr><td><strong>NEXUS P2P Private</strong></td><td>Private repository</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">GitHub</a></td></tr>
+  </tbody>
+</table>
 `,
   },
 ];

@@ -49,6 +49,55 @@ const FLOWS = {
       meta: 'Runtime: I6a–I6d extension host · Strict webview CSP',
     },
   ],
+  ecosystem: [
+    {
+      title: '1. IDE Chat & Engine Routing (HX-12 / I8a)',
+      body: 'You send a prompt from Agent Chat or the VS Code companion extension. The IDE attaches your selected gateway, licence policy, and target model profile.',
+      meta: 'Files: docs/features/engine-routing.md · docs/features/vscode-extension.md',
+    },
+    {
+      title: '2. Gateway & NEXUS Engine Dispatch',
+      body: 'The NEXUS P2P Network gateway authenticates your key, applies trust-tier and licence-awareness rules, and routes inference to a local NEXUS Engine runtime or a verified peer node.',
+      meta: 'Runtime: nexus-runtime serve --port 11436 · P2P gateway :8080',
+    },
+    {
+      title: '3. Served Engine Attribution Badge',
+      body: 'Every streamed response returns served_model_engine metadata so both the desktop IDE and VS Code extension show exactly which engine and node answered your prompt.',
+      meta: 'Feature: HX-12 / I8a · Transparent provenance on every answer',
+    },
+    {
+      title: '4. Read-Only MCP-NX Tools (HX-17)',
+      body: 'When enabled, the agent can call read-only NEXUS MCP-NX tools (model inspection, runtime status, workspace context) with a mandatory per-call approval card before execution.',
+      meta: 'Boundary: docs/features/mcp-nx-tools.md · Read-only + per-call approval',
+    },
+    {
+      title: '5. Diff Review & Sandboxed Verification',
+      body: 'Code changes land as reviewable Monaco diffs and test commands execute inside a network-isolated local OS sandbox, container, or gateway runner.',
+      meta: 'Rule: Never writes or executes without explicit human approval',
+    },
+  ],
+  profiles: [
+    {
+      title: '1. Distribution Profile Manifest (I9 / G-12)',
+      body: 'Downstream builds (such as private or organizational editions) supply a typed distribution profile specifying default gateways, branding, and locked security policies without forking the core.',
+      meta: 'Spec: docs/features/distribution-profile.md · Zero-fork customization',
+    },
+    {
+      title: '2. ADE Workspace Board (G-20)',
+      body: 'Organize multi-step engineering goals on the ADE board (shared record shape with NEXUS Engine Desktop Develop tab). Agents request review instead of marking tasks done.',
+      meta: 'Spec: docs/features/ade-board.md · Evidence-before-done',
+    },
+    {
+      title: '3. Project Memory Snapshot',
+      body: 'Sync deterministic, user-reviewed project memory snapshots across IDE sessions so agents retain repository conventions without silent prompt injection.',
+      meta: 'Spec: docs/features/project-memory-snapshot.md · User-editable only',
+    },
+    {
+      title: '4. NXE Encrypted Settings Share Codes (HX-16)',
+      body: 'Export non-secret workspace and gateway profiles using the NEXUS Engine-compatible NXE envelope (HKDF context + lookup ID) while keeping OS keychain secrets local.',
+      meta: 'Spec: docs/features/settings-export.md · Secrets never leave keychain',
+    },
+  ],
 };
 
 function initThemeAndNav() {
