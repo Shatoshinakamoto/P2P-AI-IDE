@@ -30,7 +30,7 @@ Format: [state] source:line (kind) text
 [x] docs/ROADMAP.md:53 (checkbox) **I8e Develop-tab parity contract:** share run/artifact ids with P2P-AI-Private/nexus-engine develop tab; IDE remains its own app (no second agent loop impleme…
 [x] docs/ROADMAP.md:54 (checkbox) **I8f Terminal/CLI parity:** document the same agent loop contract for `p2pai chat` / future nexus CLI (text-only, sandbox by default, JSON events). Done 2026-…
 [x] docs/ROADMAP.md:55 (checkbox) **I8h IDE/ADE drop-in tab:** keep the IDE's webview entry and core API embeddable so the NEXUS desktop's reserved IDE/ADE tab (owner goal G-22, 2026-12-05) can…
-[~] docs/ROADMAP.md:56 (checkbox) **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer deci…
+[x] docs/ROADMAP.md:56 (checkbox) **I9 Private fork:** a private fork in P2P-AI-Private for autopilot and auto-improve with the master gateway, only after I8 is finished and the maintainer deci…
 [ ] docs/ROADMAP.md:57 (checkbox) **I8g PC/manual checks still open:** I6a live Open VSX install, I6b webview check, I7 side-by-side TandemForge real-model check, Accounts desktop click-through.
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:113 (table) HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests
 [x] docs/roadmap/HYBRID-IDE-ADE-PLAN.md:114 (table) HX-2 | Share ids and schema with the Develop board (I8e contract page)
@@ -60,12 +60,13 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:14 (table) G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:15 (table) G-19 | Same agent-loop contract as `p2pai chat` and the future NEXUS CLI | I8f
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:16 (table) G-22 | The NEXUS desktop reserves an IDE/ADE tab; the IDE stays its own app until it drops in there | I8h
-[~] docs/roadmap/OWNER-GOALS-2026-12-05.md:17 (table) G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9
+[x] docs/roadmap/OWNER-GOALS-2026-12-05.md:17 (table) G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:18 (table) G-28 | Universal roadmap with totals in this repository | UR-1
 [x] docs/roadmap/OWNER-GOALS-2026-12-05.md:19 (table) G-29 | Security and source audit of this repository | AUD-IDE
 [x] docs/security-audit-2026-12-05.md:29 (table) AUD-IDE-01 | High | CWE-79
-[~] docs/security-audit-2026-12-05.md:30 (table) AUD-IDE-02 | Low | CWE-1104
+[x] docs/security-audit-2026-12-05.md:30 (table) AUD-IDE-02 | Low | CWE-1104
 [x] docs/security-audit-2026-12-05.md:31 (table) AUD-IDE-03 | Low | CWE-354, CWE-345
 [x] docs/security-audit-2026-12-05.md:35 (checkbox) AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit (16 restored byte-exact with notes; 4 were alre…
-[~] docs/security-audit-2026-12-05.md:36 (checkbox) AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite` (2026-12-08: `pin-project-lite` 0.2.17 -> 0.2.19 done; the six GTK3-stack …
-[x] docs/security-audit-2026-12-05.md:37 (checkbox) AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)
+[x] docs/security-audit-2026-12-05.md:36 (checkbox) AUD-IDE-02 Refresh the yanked `pin-project-lite` (0.2.17 -> 0.2.19 done 2026-12-08). Closed 2026-12-12; remaining work: AUD-IDE-02a
+[ ] docs/security-audit-2026-12-05.md:37 (checkbox) AUD-IDE-02a (HW/upstream) Six GTK3-stack warnings wait for a Tauri release that drops GTK3; re-run `cargo audit` on each Tauri bump
+[x] docs/security-audit-2026-12-05.md:38 (checkbox) AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)

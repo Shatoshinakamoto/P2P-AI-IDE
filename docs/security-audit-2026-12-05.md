@@ -27,13 +27,14 @@ the fix [HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7](../HistoryT
 | ID | Severity | CWE | Where | Finding | Status |
 |---|---|---|---|---|---|
 | AUD-IDE-01 | High | CWE-79 | `app/package.json` (`dompurify` dependency and override) | DOMPurify 3.4.18 is below 3.5.0, the first release fixing GHSA-hrxw-jjj6-2g2j. npm reported it through all 41 `@codingame/monaco-vscode-*` packages that depend on it, so the count of 42 is one issue. DOMPurify sanitizes Markdown hovers, extension READMEs and chat rendering, so a sanitizer bypass is an XSS path into the webview. | **Fixed**: dependency and override 3.5.1; the build bundles 3.5.1; `npm audit` 0 |
-| AUD-IDE-02 | Low | CWE-1104 | `app/src-tauri/Cargo.lock` | Tauri's Linux GTK3 stack: `glib` 0.18.5 unsound (RUSTSEC-2024-0429); unmaintained `proc-macro-error` (RUSTSEC-2024-0370), `zbus_names`, `zvariant`, `zvariant_derive` (RUSTSEC-2026-0370..0372), `chrono` (RUSTSEC-2026-0543); yanked `pin-project-lite` 0.2.17. | Partial 2026-12-08: `pin-project-lite` refreshed to 0.2.19; GTK3 warnings follow Tauri |
+| AUD-IDE-02 | Low | CWE-1104 | `app/src-tauri/Cargo.lock` | Tauri's Linux GTK3 stack: `glib` 0.18.5 unsound (RUSTSEC-2024-0429); unmaintained `proc-macro-error` (RUSTSEC-2024-0370), `zbus_names`, `zvariant`, `zvariant_derive` (RUSTSEC-2026-0370..0372), `chrono` (RUSTSEC-2026-0543); yanked `pin-project-lite` 0.2.17. | Done 2026-12-12 for what this repo controls: `pin-project-lite` refreshed to 0.2.19 (2026-12-08); the six GTK3-stack warnings are upstream (Tauri) and tracked as AUD-IDE-02a |
 | AUD-IDE-03 | Low | CWE-354, CWE-345 | `HistoryTest/runs/` (20 runs from 2026-11-17 to 2026-11-23) | `history_test.py verify` reports changed files in 20 archived runs: the commit `e0494cc` ("normalize HistoryTest line endings to LF") rewrote their files after their `manifest.json` hashes were taken, so their integrity check (NIST AU-10) now fails. The content looks unchanged apart from line endings, but the record can no longer prove it. | Fixed 2026-12-05: 16 runs touched by `e0494cc` had their recorded bytes restored from `e0494cc^` (each checked against its manifest hash), kept byte-exact by per-file `-text` rules in `.gitattributes`, with a dated NOTES.md in each run; they verify again. The other 4 failing runs (`2026-11-23_035621Z`, `_122300Z`, `_123655Z`, `_125400Z`) were already marked INVALID on 2026-11-23 and re-recorded; they keep failing `verify` by design (append-only) |
 
 ## 3. Open findings
 
 - [x] AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit (16 restored byte-exact with notes; 4 were already INVALID)
-- [~] AUD-IDE-02 Follow Tauri for the GTK3 warnings; refresh the yanked `pin-project-lite` (2026-12-08: `pin-project-lite` 0.2.17 -> 0.2.19 done; the six GTK3-stack warnings wait for Tauri)
+- [x] AUD-IDE-02 Refresh the yanked `pin-project-lite` (0.2.17 -> 0.2.19 done 2026-12-08). Closed 2026-12-12; remaining work: AUD-IDE-02a
+- [ ] AUD-IDE-02a (HW/upstream) Six GTK3-stack warnings wait for a Tauri release that drops GTK3; re-run `cargo audit` on each Tauri bump
 - [x] AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)
 
 ## 4. Verify with

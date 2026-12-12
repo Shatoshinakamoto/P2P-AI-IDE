@@ -14,6 +14,6 @@ are counted by `scripts/universal_roadmap_inventory.py`. Planning page only: no 
 | G-20 | Share run and artifact ids with the NEXUS Develop tab and the private studio; one agent loop, not two | I8e | Done 2026-12-08: IDE export with shared ids + NEXUS Develop boardImport (nexus 70935931) + P2P-AI-Private Boards "Import from the P2P-AI IDE" (private f8fed64, same it_ ids) |
 | G-19 | Same agent-loop contract as `p2pai chat` and the future NEXUS CLI | I8f | Done 2026-12-08: contract documented; `p2pai mission` drives the same gateway loop (P2P-AI 8e9c2a05) |
 | G-22 | The NEXUS desktop reserves an IDE/ADE tab; the IDE stays its own app until it drops in there | I8h | Done: embedding contract written ([features/embedding-contract.md](../features/embedding-contract.md)) |
-| G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9 | Partial (2026-12-08: pinned public IDE + profile in P2P-AI-Private master/ide; master-only auto-improve open) |
+| G-12 | Private fork into P2P-AI-Private for autopilot and auto-improve, only after the IDE is finished | I9 | Done (2026-12-08: pinned public IDE + profile in P2P-AI-Private master/ide; closed 2026-12-12, remaining: P2P-AI-Private PRV-12a/12b) |
 | G-28 | Universal roadmap with totals in this repository | UR-1 | Done: `docs/roadmap/UNIVERSAL-ROADMAP.md` (2026-12-05) |
 | G-29 | Security and source audit of this repository | AUD-IDE | Done: [security audit](../security-audit-2026-12-05.md) |

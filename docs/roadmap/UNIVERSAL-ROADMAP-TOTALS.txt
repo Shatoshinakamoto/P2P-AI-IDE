@@ -2,15 +2,15 @@ P2P-AI-IDE UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
 Source documents: 4; problems: 0
 
-ENTRIES_TOTAL = 68
-DONE = 61
-PARTIAL = 4
-OPEN = 3
+ENTRIES_TOTAL = 69
+DONE = 65
+PARTIAL = 0
+OPEN = 4
 DEFERRED = 0
 UNMARKED = 0
-NOT_DONE = 7
-DONE_PERCENT_OF_ENTRIES = 89.7
-CHECKBOX_ENTRIES = 34
+NOT_DONE = 4
+DONE_PERCENT_OF_ENTRIES = 94.2
+CHECKBOX_ENTRIES = 35
 TABLE_STATUS_ROWS = 34
 
 These numbers count source entries, NOT distinct engineering work.
@@ -19,12 +19,12 @@ Entries can overlap across documents, be nested, recurring or blocked on hardwar
 Regenerate with: python3 scripts/universal_roadmap_inventory.py
 
 BY CATEGORY
-Owner goals 2026-12-05: total=11; done=10; partial=1; open=0; deferred=0; unmarked=0
-Repository roadmap: total=51; done=47; partial=1; open=3; deferred=0; unmarked=0
-Security: total=6; done=4; partial=2; open=0; deferred=0; unmarked=0
+Owner goals 2026-12-05: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
+Repository roadmap: total=51; done=48; partial=0; open=3; deferred=0; unmarked=0
+Security: total=7; done=6; partial=0; open=1; deferred=0; unmarked=0
 
 BY SOURCE DOCUMENT
-docs/ROADMAP.md: total=31; done=29; partial=1; open=1; deferred=0; unmarked=0
+docs/ROADMAP.md: total=31; done=30; partial=0; open=1; deferred=0; unmarked=0
 docs/roadmap/HYBRID-IDE-ADE-PLAN.md: total=20; done=18; partial=0; open=2; deferred=0; unmarked=0
-docs/roadmap/OWNER-GOALS-2026-12-05.md: total=11; done=10; partial=1; open=0; deferred=0; unmarked=0
-docs/security-audit-2026-12-05.md: total=6; done=4; partial=2; open=0; deferred=0; unmarked=0
+docs/roadmap/OWNER-GOALS-2026-12-05.md: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
+docs/security-audit-2026-12-05.md: total=7; done=6; partial=0; open=1; deferred=0; unmarked=0
