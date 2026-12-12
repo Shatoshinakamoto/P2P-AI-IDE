@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cc6289cb97cfb6e9e2c19b976e9fbe1d188937c52b55a379d910f05a79b41b1e",
+   "size": 1447
+  },
+  "command.txt": {
+   "sha256": "95d061bc1e748e091bda46059ad5fe5a4dc2e7ff8cc77d65b51f7be93b47dfe1",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "7c8220cc5a67e9c91c0d02b75aee21950ab60ee7f0189f87a2fa6bdf046bcb04",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "80302bc55b40cac018af8bbcf110201cb6faa5ac2f60673c03861be793b83631",
+   "size": 10574
+  },
+  "results/summary.txt": {
+   "sha256": "6501c19ca0aa3d3403cd610a2a0840370041e074b11c99c2af4ccddd9d251366",
+   "size": 260
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c46cd66638ed7ac03e3af5369d7e380c8b66367997afc1fa7ecf58c54a6959d0",
+  "run_id": "2026-12-12_144527Z_app-unit_82ce609"
+ },
+ "run": {
+  "area": "vscode-extension",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "82ce609a31d0251b57318141afbb6de7a1128520",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:45:27Z",
+  "dirty": false,
+  "duration_s": 1.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_144527Z_vscode-extension_82ce609",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 64,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-F partial-row closure",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "VS Code extension tests (PRC-F-14 audit)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,11 @@
+id: 2026-12-12_144528Z_tsc-check_82ce609
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 1.3
+commit: 82ce609a31d0251b57318141afbb6de7a1128520
+machine: cloud

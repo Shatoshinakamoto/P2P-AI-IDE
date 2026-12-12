@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a914d4a50d95001f990f6a2330c457a409e3b4dfdb2384538122881575a1b773",
+   "size": 1581
+  },
+  "command.txt": {
+   "sha256": "2d3bdcc0d53a4bbf3fe56313d28abe59ed4246c9b973150ce2e5efaf32e0ae29",
+   "size": 93
+  },
+  "environment.md": {
+   "sha256": "3f385480fdfb5d6f45a862f06a0c38ce7ee1847b423e05153d46413ecd48f716",
+   "size": 242
+  },
+  "logs/output.log": {
+   "sha256": "ccfbf6f163ebfafaed2f090f22dac520de8e623ab8e920a6e9b457dcb752e686",
+   "size": 17642
+  },
+  "results/summary.txt": {
+   "sha256": "ab8718df74d63d3640a636ff1a1a3dfec73501c11aaccfde34502390804ec0d0",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dec14107454498ec7afdf6bb138623453b153cfb122fbcffae1fda6fca835c56",
+  "run_id": "2026-12-08_111325Z_ui-smoke_6e09e26"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "82ce609a31d0251b57318141afbb6de7a1128520",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:45:07Z",
+  "dirty": false,
+  "duration_s": 15.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_144507Z_core_82ce609",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-F partial-row closure",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core unit tests with codexbox, dev_orch, routing_pages (PRC-F-23..F-25)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2fbd0f4ee8696dff4449e962dd891825206f0a9324692e16f3beb53f2e4afdd4",
+   "size": 1409
+  },
+  "command.txt": {
+   "sha256": "7597f46acbcfa009e3ff718a56a919ba9e774fd681099c655a37c4f6780d060b",
+   "size": 74
+  },
+  "environment.md": {
+   "sha256": "470d488798a24e1d958c61d6bfa149aabf63bbc641cab26a69466386cdf47edd",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "61294f5dd116b16ea362847b8a2f986906841e8f122d0fe2f9d58a1cf2c4ce07",
+   "size": 1190
+  },
+  "results/summary.txt": {
+   "sha256": "33a6c0d8e61e761e7f0d2bea325c0bc3c603ff63a24ecbafd855845c733730f6",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1d99b7cf07183c717be430c6dff4f0f6f5320725452d79f6ecd4108304986607",
+  "run_id": "2026-12-12_144507Z_core_82ce609"
+ },
+ "run": {
+  "area": "app-unit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "82ce609a31d0251b57318141afbb6de7a1128520",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:45:27Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_144527Z_app-unit_82ce609",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 8,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-F partial-row closure",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "app unit tests and type check (audit F-12..F-14)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

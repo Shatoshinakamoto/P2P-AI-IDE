@@ -68,4 +68,4 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 
 ## 8. Test evidence
 
-`cargo test dev_orch` in `core/`: 6 tests (off by default, caps only down, locked-down env, pinned start with cleared env and stop, defensive board parsing, loopback calls with the admin key against a stand-in server, allow-listed peers and setup lines). Run folder: see CHANGELOG 2026-12-12.
+`cargo test dev_orch` in `core/`: 6 tests (off by default, caps only down, locked-down env, pinned start with cleared env and stop, defensive board parsing, loopback calls with the admin key against a stand-in server, allow-listed peers and setup lines). Run: [core, 2026-12-12](../../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md), 235 passed in total.

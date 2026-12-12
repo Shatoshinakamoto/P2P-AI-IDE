@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** core/src/codexbox.rs, core/src/dev_orch.rs, core/src/routing_pages.rs, core/src/localbox.rs (visibility only)
 - **What changed:** a Seatbelt profile that is constant text with `-D` path parameters (deny default, job-folder writes only, no network); helper and gateway programs run only when pinned by absolute path and SHA-256 and re-hashed at each start; the Dev-Orchestrator sidecar gets a cleared environment, loopback addresses, the gateway's lock-down settings and a per-launch 256-bit admin key; routing setups are validated with the gateway's own allow-lists (decision model must be loopback).
 - **Why it is secure now:** no path can add sandbox rules; a swapped program is refused; the hub cannot be made public from the IDE; a hostile gateway answer is parsed into capped, cleaned records (NIST AC-3, AC-6, SC-7, SC-39, SI-10, CM-14).
-- **Verification:** `cargo test` in core (hostile paths, hash change, writable file, link, loopback URL bypass strings, hostile board data); live macOS and helper runs are open (PC/HW). Run folders: next entry of the changelog.
+- **Verification:** `cargo test` in core (hostile paths, hash change, writable file, link, loopback URL bypass strings, hostile board data); live macOS and helper runs are open (PC/HW). [core run](../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md) 235 passed.
 - **Accepted risk:** `sandbox-exec` is deprecated by Apple; the hash check and the exec are not atomic; the admin key sits in the child's environment (same-user readable).
 
 ## 2026-12-08 — Distribution profiles are validated and only offered through the import preview (I9)

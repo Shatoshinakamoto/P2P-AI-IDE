@@ -56,4 +56,4 @@ No new crates. No live CVE lookup (no new dependency).
 
 ## 8. Test evidence
 
-`cargo test routing_pages` and `cargo test dev_orch::tests::board` in `core/`. Run folder: see CHANGELOG 2026-12-12.
+`cargo test routing_pages` and `cargo test dev_orch::tests::board` in `core/`. Run: [core, 2026-12-12](../../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md), 235 passed in total.

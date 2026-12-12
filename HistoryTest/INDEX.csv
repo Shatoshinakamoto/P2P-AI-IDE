@@ -258,3 +258,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-08_111311Z_core_6e09e26,2026-12-08T11:13:11Z,core,6e09e26,,cloud container,pass,,,,core tests with distribution profiles (I9)
 2026-12-08_111325Z_tauri-check_6e09e26,2026-12-08T11:13:25Z,tauri-check,6e09e26,,cloud container,pass,,,,Tauri shell builds with profile_get
 2026-12-08_111325Z_ui-smoke_6e09e26,2026-12-08T11:13:25Z,ui-smoke,6e09e26,,cloud container,pass,,,,UI smoke with This build box (I9)
+2026-12-12_144507Z_core_82ce609,2026-12-12T14:45:07Z,core,82ce609,,cloud container,pass,,,,"core unit tests with codexbox, dev_orch, routing_pages (PRC-F-23..F-25)"
+2026-12-12_144527Z_app-unit_82ce609,2026-12-12T14:45:27Z,app-unit,82ce609,,cloud container,pass,8,0,0,app unit tests and type check (audit F-12..F-14)
+2026-12-12_144527Z_vscode-extension_82ce609,2026-12-12T14:45:27Z,vscode-extension,82ce609,,cloud container,pass,64,0,0,VS Code extension tests (PRC-F-14 audit)
+2026-12-12_144528Z_tsc-check_82ce609,2026-12-12T14:45:28Z,tsc-check,82ce609,,cloud container,pass,,,,app TypeScript check

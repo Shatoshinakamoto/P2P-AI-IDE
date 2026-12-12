@@ -82,4 +82,4 @@ Codex crates are in P2P-AI (CVE-2026-87766 bubblewrap note is handled by the hel
 ## 8. Test evidence
 
 `cargo test codexbox` in `core/`: 10 tests (profile constant and deny-default, hostile paths, helper command line, settings fail-closed,
-pin / change / writable / link / inside-folder refusals, off-by-default, run through a stand-in helper and a stand-in `sandbox-exec`, secrets kept out, time-limit kill, backend allow-list). Run folder: see CHANGELOG 2026-12-12.
+pin / change / writable / link / inside-folder refusals, off-by-default, run through a stand-in helper and a stand-in `sandbox-exec`, secrets kept out, time-limit kill, backend allow-list). Run: [core, 2026-12-12](../../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md), 235 passed in total.

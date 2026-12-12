@@ -1,0 +1,11 @@
+id: 2026-12-12_144527Z_app-unit_82ce609
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 8
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.4
+commit: 82ce609a31d0251b57318141afbb6de7a1128520
+machine: cloud

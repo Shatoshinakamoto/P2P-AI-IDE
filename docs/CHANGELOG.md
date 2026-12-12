@@ -12,7 +12,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `core/src/localbox.rs`: `find_program` and `restrict` are `pub(crate)` for the new runner. ROADMAP: new rows M7, M9/M10 IDE, M8/M12; I8g lists the X VSCodium run.
 - I6, I7 and X audited: built; only PC checks remain (I8g). No code change needed.
 - Not done (BUILD/PC/HW): Tauri commands and pages (no GTK/WebKit in the cloud container), live runs on a Mac, with the real helper and the real gateway.
-- Runs: see the run folders linked in the next entry of this file (recorded after the commit).
+- Runs (commit 82ce609): [core](../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md) 235 passed (213 before), [app](../HistoryTest/runs/2026-12-12_144527Z_app-unit_82ce609/RUN.md) 8 passed, [extension](../HistoryTest/runs/2026-12-12_144527Z_vscode-extension_82ce609/RUN.md) 64 passed, [tsc](../HistoryTest/runs/2026-12-12_144528Z_tsc-check_82ce609/RUN.md) clean.
 
 ## 2026-12-08 - Distribution profiles; private master IDE started (I9 / G-12)
 ### Added
