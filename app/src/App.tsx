@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Blocks, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search } from "lucide-react";
+import { Blocks, Boxes, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
 import { gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
@@ -25,11 +25,14 @@ import { ExtNetConsent } from "./components/ExtNetConsent.tsx";
 import { ExtensionsView } from "./components/ExtensionsView.tsx";
 import { AgentWorkspaceView } from "./components/AgentWorkspaceView.tsx";
 import { NetworkView } from "./components/NetworkView.tsx";
+import { DevOrchView } from "./components/DevOrchView.tsx";
+import { RoutingPagesView } from "./components/RoutingPagesView.tsx";
+import { CodexboxPanel } from "./components/CodexboxPanel.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
 import { Tip } from "./components/Tip.tsx";
 
-type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade";
+type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox";
 
 const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "explorer", label: "Explorer", icon: <Files size={22} aria-hidden /> },
@@ -39,6 +42,9 @@ const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "chat", label: "Agent chat", icon: <MessageSquare size={22} aria-hidden /> },
   { id: "missions", label: "Missions: Autopilot and Auto Improve", icon: <Rocket size={22} aria-hidden /> },
   { id: "ade", label: "Agent workspace (opt-in)", icon: <KanbanSquare size={22} aria-hidden /> },
+  { id: "devorch", label: "Dev-Orchestrator (opt-in)", icon: <ServerCog size={22} aria-hidden /> },
+  { id: "routing", label: "Routing pages (opt-in)", icon: <Waypoints size={22} aria-hidden /> },
+  { id: "codexbox", label: "Codex sandbox (opt-in)", icon: <Boxes size={22} aria-hidden /> },
   { id: "network", label: "Gateways", icon: <Network size={22} aria-hidden /> },
   { id: "extensions", label: "Extensions", icon: <Blocks size={22} aria-hidden /> },
 ];
@@ -127,6 +133,12 @@ export function App() {
         return <NetworkView onChanged={setGateways} onNotice={onNotice} />;
       case "extensions":
         return <ExtensionsView onNotice={onNotice} />;
+      case "devorch":
+        return <DevOrchView onNotice={onNotice} />;
+      case "routing":
+        return <RoutingPagesView onNotice={onNotice} />;
+      case "codexbox":
+        return <CodexboxPanel onNotice={onNotice} />;
       case "ade":
         return <AgentWorkspaceView hasFolder={ws !== null} runner={runner} image={runImage} onNotice={onNotice} />;
     }
@@ -159,7 +171,7 @@ export function App() {
               </Tip>
             ))}
           </nav>
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>

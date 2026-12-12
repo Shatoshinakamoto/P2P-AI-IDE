@@ -49,6 +49,7 @@ const LABELS: Record<string, string> = {
   gateway: "Gateway sandbox (no network, changes not kept)",
   "local-os": "Local sandbox on this computer (no network, changes not kept)",
   container: "Local container, Docker or Podman",
+  "codex-local": "Codex-style sandbox on this computer (opt-in, no network, changes not kept)",
 };
 
 export function RunView({ runner, onRunner: setRunner, image, onImage: setImage, onNotice, onOpenMissions, visible, gatewayId }: Props) {
