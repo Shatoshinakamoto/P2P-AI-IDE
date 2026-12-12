@@ -1,0 +1,11 @@
+id: 2026-12-12_150342Z_tauri-check_4906953
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 1.9
+commit: 49069530b051d27b84b418308641061379cd72f0
+machine: cloud

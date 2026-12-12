@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dbccba96e78549c6535b1e176ed12cd6527b49842a1e7da195218141b06d94a9",
+   "size": 1344
+  },
+  "command.txt": {
+   "sha256": "5d5371fff45899ff2803fdd27959da0395924e7593df2f3351236e905b87a067",
+   "size": 112
+  },
+  "environment.md": {
+   "sha256": "7af757915f4d8b79aec7e0a311bcc4cfa657b601e7a1a0d4308cd01179561ee5",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "ce50e8158df7c0db17dc630ed2faee921d2f84773d627b1a70a7b2a570f28f51",
+   "size": 138
+  },
+  "results/summary.txt": {
+   "sha256": "c4ec185decbe8b2b17f8eba8b164cf2ed709591990f0da282fbfa687274536a3",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0845680b05b4367d20e5246014e08dc10f097df672f7eb5282ca03ff2280880c",
+  "run_id": "2026-12-12_150329Z_core_4906953"
+ },
+ "run": {
+  "area": "tauri-check",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "49069530b051d27b84b418308641061379cd72f0",
+  "count_unit": "",
+  "date_utc": "2026-12-12T15:03:42Z",
+  "dirty": false,
+  "duration_s": 1.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_150342Z_tauri-check_4906953",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "cargo check of app/src-tauri (GTK/WebKit installed)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

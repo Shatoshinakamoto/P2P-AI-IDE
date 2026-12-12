@@ -1,0 +1,128 @@
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: peer ids are 40 hex digits only
+ok 1 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 1.251002
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 2 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.226823
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 3 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.284795
+  type: 'test'
+  ...
+# Subtest: ports
+ok 4 - ports
+  ---
+  duration_ms: 0.157038
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 5 - slot caps can only be lowered
+  ---
+  duration_ms: 0.272536
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 6 - settings and codex pin problems
+  ---
+  duration_ms: 0.216631
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 7 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.154797
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 8 - poolLine
+  ---
+  duration_ms: 0.242066
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 9 - routing names and models
+  ---
+  duration_ms: 0.997656
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 10 - combo problems and edits
+  ---
+  duration_ms: 0.622339
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 11 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.232375
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 12 - baseName and dirName split on /
+  ---
+  duration_ms: 0.766665
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 13 - crumbs
+  ---
+  duration_ms: 0.629528
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 14 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.145191
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 15 - sizeLabel
+  ---
+  duration_ms: 0.218715
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 16 - minorOf keeps major.minor
+  ---
+  duration_ms: 2.942285
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 17 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.228594
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 18 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.293577
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 19 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.15772
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 197.577651

@@ -262,3 +262,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_144527Z_app-unit_82ce609,2026-12-12T14:45:27Z,app-unit,82ce609,,cloud container,pass,8,0,0,app unit tests and type check (audit F-12..F-14)
 2026-12-12_144527Z_vscode-extension_82ce609,2026-12-12T14:45:27Z,vscode-extension,82ce609,,cloud container,pass,64,0,0,VS Code extension tests (PRC-F-14 audit)
 2026-12-12_144528Z_tsc-check_82ce609,2026-12-12T14:45:28Z,tsc-check,82ce609,,cloud container,pass,,,,app TypeScript check
+2026-12-12_150329Z_core_4906953,2026-12-12T15:03:29Z,core,4906953,,cloud container,pass,,,,core cargo test after app commands
+2026-12-12_150342Z_tauri-check_4906953,2026-12-12T15:03:42Z,tauri-check,4906953,,cloud container,pass,,,,cargo check of app/src-tauri (GTK/WebKit installed)
+2026-12-12_150344Z_tauri-unit_4906953,2026-12-12T15:03:44Z,tauri-unit,4906953,,cloud container,pass,,,,cargo test of app/src-tauri command checks
+2026-12-12_150346Z_app-unit_4906953,2026-12-12T15:03:46Z,app-unit,4906953,,cloud container,pass,19,0,0,app npm test
+2026-12-12_150346Z_tsc-check_4906953,2026-12-12T15:03:46Z,tsc-check,4906953,,cloud container,pass,,,,app tsc --noEmit

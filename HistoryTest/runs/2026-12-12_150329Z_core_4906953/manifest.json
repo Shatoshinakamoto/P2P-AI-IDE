@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fce3300dd640ddd16d7054bf224ee2f37a6cb14c3446316ff5ce6070320fb0db",
+   "size": 1303
+  },
+  "command.txt": {
+   "sha256": "2d3bdcc0d53a4bbf3fe56313d28abe59ed4246c9b973150ce2e5efaf32e0ae29",
+   "size": 93
+  },
+  "environment.md": {
+   "sha256": "1b1d0688e9d464cba1ed1891e059a4b06cd5dc42e2f9d89f3987cc5de940ee27",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "677a707bae762ff7149b07dbb72816364f22287199395d9774ad8af41ae6f2e8",
+   "size": 17580
+  },
+  "results/summary.txt": {
+   "sha256": "0ed50ac30b51183dcb05b32cb33d24e0d6781d49a47126241f58b8d937739ed7",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "01f8e4712cd977b9b37c1781a7a4199a57437748aded5f4099e4bf2e1ade1a34",
+  "run_id": "2026-12-12_144528Z_tsc-check_82ce609"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "49069530b051d27b84b418308641061379cd72f0",
+  "count_unit": "",
+  "date_utc": "2026-12-12T15:03:29Z",
+  "dirty": false,
+  "duration_s": 12.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_150329Z_core_4906953",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core cargo test after app commands",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

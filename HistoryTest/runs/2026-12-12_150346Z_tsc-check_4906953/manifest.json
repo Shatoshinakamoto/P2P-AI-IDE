@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "21353c48abf87d1125175228b09e138c9ae6b34b11697b1a1acd3c86ec31a42b",
+   "size": 1265
+  },
+  "command.txt": {
+   "sha256": "8bd6c207e2d3827b8c56d6ae0b4a4f9a69ef0ed6f65b4df1c6db5226820c10ce",
+   "size": 98
+  },
+  "environment.md": {
+   "sha256": "34db253591b8445c9bb1ddb00e5d9abbe1c86d3a45406f34a22530a32257b9ea",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "results/summary.txt": {
+   "sha256": "d9d12ae466d5fe09fc1efd49a42a7ff262995e39e5352dceea7fc6c94a1272ce",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3f461e2fd4a3f3965a9c655f22e57092ffd3cbb21184d482c5bf9c304cd5f345",
+  "run_id": "2026-12-12_150346Z_app-unit_4906953"
+ },
+ "run": {
+  "area": "tsc-check",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "49069530b051d27b84b418308641061379cd72f0",
+  "count_unit": "",
+  "date_utc": "2026-12-12T15:03:46Z",
+  "dirty": false,
+  "duration_s": 2.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_150346Z_tsc-check_4906953",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "app tsc --noEmit",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

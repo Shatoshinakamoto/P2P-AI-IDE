@@ -9,6 +9,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Pages: `DevOrchView.tsx`, `RoutingPagesView.tsx`, `CodexboxPanel.tsx`; three opt-in activity-bar entries (off by default); `lib/devorch.ts`, `lib/routingPages.ts` input checks and `tests/devorch.test.ts`.
 ### Changed
 - Features pages and ROADMAP rows M7, M9/M10, M8/M12: commands and pages built; live runs on a Mac, with the real helper and the real gateway stay PC/HW; Windows sidecar launch stays BUILD.
+- Runs (commit 4906953): [core](../HistoryTest/runs/2026-12-12_150329Z_core_4906953/RUN.md) 235 passed, [tauri check](../HistoryTest/runs/2026-12-12_150342Z_tauri-check_4906953/RUN.md) clean, [tauri unit](../HistoryTest/runs/2026-12-12_150344Z_tauri-unit_4906953/RUN.md) 5 passed, [app](../HistoryTest/runs/2026-12-12_150346Z_app-unit_4906953/RUN.md) 19 passed, [tsc](../HistoryTest/runs/2026-12-12_150346Z_tsc-check_4906953/RUN.md) clean.
 - The container got GTK/WebKit (`apt-get install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev`), so `cargo check --locked` of `app/src-tauri` now runs here. The app has no i18n layer, so strings are plain English like the other pages.
 
 ## 2026-12-12 - Dev-Orchestrator, Routing pages and Codex/Seatbelt sandbox cores (PRC-F-23, F-24, F-25); I6, I7, X audited (PRC-F-12 to F-14)

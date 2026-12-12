@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1b60472e3fd35e60aeb7e7ee8b0c9d742f30410c4fb4d442355a6ed14d13594a",
+   "size": 1245
+  },
+  "command.txt": {
+   "sha256": "506da2f18f6fc28a11df47044c1e82b72d2027393de695a8cdece58e992a10e8",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "30e836bf92d92c5d53ec3402ef62e21a7db8b8a965bdc443fc6e062ac747936d",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "5f24687a5de99dbcc2adf0602ad49a8d79ffaf63b46cace1b2f0699874b8999e",
+   "size": 2626
+  },
+  "results/summary.txt": {
+   "sha256": "37c2f9d8ddf8911f3e372335db92795f0f3acfb0fbf56701996b4bd62dc5e037",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8fe7d7397f1efa8fb3e119bd01a0f83fe455997f35a03ec2bee9c70d35a3df9a",
+  "run_id": "2026-12-12_150344Z_tauri-unit_4906953"
+ },
+ "run": {
+  "area": "app-unit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "49069530b051d27b84b418308641061379cd72f0",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T15:03:46Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_150346Z_app-unit_4906953",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 19,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "app npm test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
