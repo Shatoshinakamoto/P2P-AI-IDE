@@ -183,7 +183,7 @@ downloaded. `icacls.exe` from the Windows system folder (never looked up on PATH
   never unpacked cannot be unpacked inside the sandbox. Build once outside the IDE first.
 * Python packages in a user site under `~/.local/lib` are readable; virtual environments under the project
   (`.venv`) are used first.
-* macOS (Seatbelt) is not planned until there is a Mac to test on.
+* macOS (Seatbelt): the profile and runner are built as an opt-in in [codex-local-sandbox.md](codex-local-sandbox.md) (2026-12-12), but have not run on a Mac yet.
 * **Windows, toolchain mode:** the job may start other programs, including `cmd.exe` (npm scripts need it), and can
   write and run files in its job folder and cache (cargo and go run the test programs they build). TandemForge's
   strict child-process policy would stop cargo and npm.

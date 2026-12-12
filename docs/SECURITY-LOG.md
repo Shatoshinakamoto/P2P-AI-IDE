@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-12 — Opt-in sandbox and orchestrator cores are pinned, fail closed and parameterised (PRC-F-23, F-24, F-25)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (controls for CWE-494, CWE-426, CWE-74, CWE-94, CWE-78, CWE-20, CWE-918, CWE-117, CWE-400)
+- **Severity:** n/a (new opt-in code, off by default; no live CVE lookup, no new dependency)
+- **Affected:** core/src/codexbox.rs, core/src/dev_orch.rs, core/src/routing_pages.rs, core/src/localbox.rs (visibility only)
+- **What changed:** a Seatbelt profile that is constant text with `-D` path parameters (deny default, job-folder writes only, no network); helper and gateway programs run only when pinned by absolute path and SHA-256 and re-hashed at each start; the Dev-Orchestrator sidecar gets a cleared environment, loopback addresses, the gateway's lock-down settings and a per-launch 256-bit admin key; routing setups are validated with the gateway's own allow-lists (decision model must be loopback).
+- **Why it is secure now:** no path can add sandbox rules; a swapped program is refused; the hub cannot be made public from the IDE; a hostile gateway answer is parsed into capped, cleaned records (NIST AC-3, AC-6, SC-7, SC-39, SI-10, CM-14).
+- **Verification:** `cargo test` in core (hostile paths, hash change, writable file, link, loopback URL bypass strings, hostile board data); live macOS and helper runs are open (PC/HW). Run folders: next entry of the changelog.
+- **Accepted risk:** `sandbox-exec` is deprecated by Apple; the hash check and the exec are not atomic; the admin key sits in the child's environment (same-user readable).
+
 ## 2026-12-08 — Distribution profiles are validated and only offered through the import preview (I9)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (controls for CWE-20, CWE-400, CWE-601, CWE-79, CWE-522, CWE-602)

@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-12 - Dev-Orchestrator, Routing pages and Codex/Seatbelt sandbox cores (PRC-F-23, F-24, F-25); I6, I7, X audited (PRC-F-12 to F-14)
+### Added
+- `core/src/dev_orch.rs`: opt-in Dev-Orchestrator sidecar (pinned program, loopback, locked-down env, per-launch admin key), slot board and "My sandboxes" parsers, release/unblock bodies, sandbox setup command lines. [features/ide-dev-orchestrator.md](features/ide-dev-orchestrator.md)
+- `core/src/routing_pages.rs`: typed routing setup with the gateway's validation, three presets, check, save and dry-run calls and parsers. [features/ide-routing-pages.md](features/ide-routing-pages.md)
+- `core/src/codexbox.rs`: opt-in macOS Seatbelt profile and `sandbox-exec` runner, pinned `p2p-codexbox-linux` runner ("Codex sandbox on this computer"), remote Codex backend choice for the flow settings. [features/codex-local-sandbox.md](features/codex-local-sandbox.md)
+### Changed
+- `core/src/localbox.rs`: `find_program` and `restrict` are `pub(crate)` for the new runner. ROADMAP: new rows M7, M9/M10 IDE, M8/M12; I8g lists the X VSCodium run.
+- I6, I7 and X audited: built; only PC checks remain (I8g). No code change needed.
+- Not done (BUILD/PC/HW): Tauri commands and pages (no GTK/WebKit in the cloud container), live runs on a Mac, with the real helper and the real gateway.
+- Runs: see the run folders linked in the next entry of this file (recorded after the commit).
+
 ## 2026-12-08 - Distribution profiles; private master IDE started (I9 / G-12)
 ### Added
 - `app/src-tauri/profile/profile.json` (`p2p-ide-profile/v1`, empty in the public build) and `core/src/profile.rs`; Tauri `profile_get`; Settings → Move settings → **This build** box (name, links as text, **Use this build's preset** through the import preview). `core/examples/check_profile.rs`. Pages: [features/distribution-profile.md](features/distribution-profile.md), [files/ide-profile-v1.md](files/ide-profile-v1.md).

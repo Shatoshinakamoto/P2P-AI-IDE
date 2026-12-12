@@ -30,6 +30,9 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/editor-shell.md](features/editor-shell.md) | Phase I1: open a folder, explorer, Monaco tabs, save with conflict check, search; threat model and controls |
 | [features/gateways-and-chat.md](features/gateways-and-chat.md) | Phase I2a: saved gateways (local and manual), keys in the OS keychain, streamed chat, chat history; threat model and controls |
 | [features/engine-routing.md](features/engine-routing.md) | I8a: optional engine policy and route per gateway (Ollama or NEXUS lanes, tier order), read-only status and refusals; threat model and controls |
+| [features/codex-local-sandbox.md](features/codex-local-sandbox.md) | PRC-F-25: macOS Seatbelt sandbox and "Codex sandbox on this computer" runner, remote Codex backend choice (opt-in); threat model and controls |
+| [features/ide-dev-orchestrator.md](features/ide-dev-orchestrator.md) | PRC-F-23: Dev-Orchestrator sidecar, slot board, My sandboxes and setup pages (opt-in) |
+| [features/ide-routing-pages.md](features/ide-routing-pages.md) | PRC-F-24: routing setup editing with the gateway's validation, presets, check, save and dry run |
 | [features/long-runs.md](features/long-runs.md) | I8c/I8d: tool-lane check before an Autopilot mission (public-sandbox confirmation per mission) and the plan-and-log view that resumes after a disconnect |
 | [features/agent-loop-contract.md](features/agent-loop-contract.md) | I8f: the agent-loop contract shared by the IDE, the VS Code extension, `p2pai` and the future NEXUS CLI |
 | [features/embedding-contract.md](features/embedding-contract.md) | I8h: how the NEXUS desktop's IDE/ADE tab can host the IDE later (side-by-side first, in-process later) and what it must keep |
