@@ -37,6 +37,7 @@ pub mod node_host;
 pub mod profile;
 pub mod projects;
 pub mod routing;
+pub mod routing_pages;
 pub mod runner;
 pub mod scm;
 pub mod settings_io;
