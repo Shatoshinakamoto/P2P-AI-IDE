@@ -1,7 +1,8 @@
 # IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)
 
-Status 2026-12-12: **core built and tested in the cloud** (`core/src/routing_pages.rs`, 6 tests + the loopback call test in
-`dev_orch`); no UI yet (Tauri/React pages are BUILD, section 6). Gateway side: P2P-AI `docs/features/gateway-routing-setup.md`.
+Status 2026-12-12: **core, Tauri commands and the page built and tested in the cloud** (`core/src/routing_pages.rs`, 6 tests + the loopback call test in
+`dev_orch`; `routing_pages_*` in `app/src-tauri/src/devorch.rs`; `app/src/components/RoutingPagesView.tsx`). Opt-in: the page works
+only while the Dev-Orchestrator is on and started. A live save and dry run is a PC/HW item (section 6). Gateway side: P2P-AI `docs/features/gateway-routing-setup.md`.
 
 ## 1. Overview
 
@@ -41,7 +42,10 @@ No new crates. No live CVE lookup (no new dependency).
 
 ## 6. Limitations and known risks
 
-* **BUILD:** the Routing pages UI and Tauri commands (no GTK/WebKit in this container); editing an existing setup in a form.
+* **Done 2026-12-12:** the page (activity bar "Routing pages (opt-in)"): presets, add/remove combos, default combo, Check, Save, dry run;
+  commands `routing_pages_presets/preset/get/check/save/dry_run`. The setup from the webview is re-parsed through the core's closed type
+  (unknown fields refused, 64 KiB cap) before any call (CWE-20); the test prompt goes to the loopback sidecar only.
+* **BUILD:** editing pickers, deciders and per-combo budgets in a form (today: combos and the default; use a preset or the JSON file for the rest).
 * **PC/HW:** a save and dry run against the real Go gateway sidecar.
 * The decider's model licence check stays the owner's (P2P-AI plan, choice O8).
 * The IDE's checks follow the gateway source of 2026-12-07; if the gateway adds rules, its answer to `/setup/check` is authoritative.

@@ -1,8 +1,8 @@
 # Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)
 
 Status 2026-12-12: **core built and tested in the cloud** (`core/src/codexbox.rs`, 10 tests); opt-in, off by default.
-Not built here: the Tauri commands and Run-view entry (needs a Tauri build machine), and every live run on a Mac or with
-the real Codex helper (PC/HW list in section 6). Plan: P2P-AI `docs/features/multi-upstream-dev-orchestrators-plan.md`
+Tauri commands (`codexbox_get/set/backends_body`), the Codex sandbox page and the `codex-local` entry in Run and test are built
+(2026-12-12). Not built here: every live run on a Mac or with the real Codex helper (PC/HW list in section 6). Plan: P2P-AI `docs/features/multi-upstream-dev-orchestrators-plan.md`
 phases M8, M11, M12. Linux helper: P2P-AI `docs/features/codex-linux-sandbox.md`.
 
 ## 1. Overview
@@ -64,8 +64,10 @@ Codex crates are in P2P-AI (CVE-2026-87766 bubblewrap note is handled by the hel
 
 * **PC/HW (not run):** a real run on a Mac (`sandbox-exec` profile accepted by the OS, a write outside the job refused, a
   connect refused, `cargo`/`npm` tests inside); a real run with the pinned `p2p-codexbox-linux` and system bubblewrap.
-* **BUILD:** Tauri commands (`codexbox_get/set/run`), the Run view's "Codex sandbox on this computer" entry, the flow
-  settings button, shipping the helper in the installer, macOS builder for node-host pins.
+* **Done 2026-12-12:** commands, `app/src/components/CodexboxPanel.tsx` (switch, helper pin, availability, backend choice shown as
+  flow-settings text) and the runner `codex-local` in `runners_list` / `run_start` (the core re-checks switch, pin and
+  `sandbox-exec` on every run; the OS comes from the build). Saving the shown body into a project's flow settings stays the existing project flow.
+* **BUILD:** shipping the helper in the installer, macOS builder for node-host pins.
 * Cold caches on every run; macOS has no toolchain folders under the home folder (only system folders and the program's folder).
 * The profile is ours, modelled on Codex's approach; it has not been compared with Codex's policy files line by line.
 

@@ -1,7 +1,8 @@
 # IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)
 
-Status 2026-12-12: **core built and tested in the cloud** (`core/src/dev_orch.rs`, 6 tests); opt-in, off by default. Not
-built: Tauri commands and the Dev-Orchestrator view; no live run against the real Go gateway (section 6). Gateway side:
+Status 2026-12-12: **core, Tauri commands and the page built and tested in the cloud** (`core/src/dev_orch.rs`, 6 tests;
+`app/src-tauri/src/devorch.rs`; `app/src/components/DevOrchView.tsx`); opt-in, off by default. Not built: a live run
+against the real Go gateway (section 6). Gateway side:
 P2P-AI `docs/features/dev-orchestrator.md`.
 
 ## 1. Overview
@@ -53,8 +54,11 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 ## 6. Limitations and known risks
 
 * **PC/HW:** start the real Go gateway as sidecar, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end.
-* **BUILD:** Tauri commands and the view (needs a Tauri build machine; this container has no GTK/WebKit), Windows sidecar launch
-  (the sidecar runner is Unix-only here), listing the Dev-Orchestrator publicly (advert), attaching helpers from other computers (needs the gateway's TLS or relay setup).
+* **Done 2026-12-12:** Tauri commands (`devorch_get/set/start/stop/board/peer_action/setup_steps`) and the page (activity bar
+  "Dev-Orchestrator (opt-in)"): off switch, pinned program path and SHA-256, ports, lower-only slot caps, Start/Stop, slot
+  board, My sandboxes, release/unblock, setup command lines (display only). Checks mirrored in `app/src/lib/devorch.ts`; the core stays the authority.
+  Commands reach only the loopback sidecar (CWE-918), take no path or URL from the webview, and stop the sidecar at app exit.
+* **BUILD:** Windows sidecar launch (the sidecar runner is Unix-only; the commands say so), listing the Dev-Orchestrator publicly (advert), attaching helpers from other computers (needs the gateway's TLS or relay setup).
 * The slot board shape is read from the gateway's Go source of 2026-12-07; a changed shape shows an empty board, never a crash.
 
 ## 7. Troubleshooting
@@ -68,4 +72,4 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 
 ## 8. Test evidence
 
-`cargo test dev_orch` in `core/`: 6 tests (off by default, caps only down, locked-down env, pinned start with cleared env and stop, defensive board parsing, loopback calls with the admin key against a stand-in server, allow-listed peers and setup lines). Run: [core, 2026-12-12](../../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md), 235 passed in total.
+App: `cargo check --locked` in `app/src-tauri` (builds against GTK/WebKit), `cargo test` there (5 command checks), `npm test` (devorch.test.ts: hostile hosts, peer ids, paths, caps), `tsc --noEmit`. Core: `cargo test dev_orch` in `core/`: 6 tests (off by default, caps only down, locked-down env, pinned start with cleared env and stop, defensive board parsing, loopback calls with the admin key against a stand-in server, allow-listed peers and setup lines). Run: [core, 2026-12-12](../../HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md), 235 passed in total.

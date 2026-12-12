@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-12 — Tauri commands for the opt-in orchestrator, routing and Codex sandbox pages are allow-listed and loopback-only (PRC-F-23, F-24, F-25)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (controls for CWE-78, CWE-22, CWE-918, CWE-20, CWE-522, CWE-209, CWE-79, CWE-117)
+- **Severity:** n/a (new opt-in code, off by default; no new dependency, no live CVE lookup needed)
+- **Affected:** app/src-tauri/src/devorch.rs, run.rs, main.rs; app/src/components/{DevOrchView,RoutingPagesView,CodexboxPanel}.tsx; app/src/lib/{devorch,routingPages}.ts
+- **What changed:** the webview can send only settings values, a peer id, a host name, a routing setup and a test prompt. The peer action is a two-word allow-list mapped to fixed paths; the setup is re-parsed through the core's closed type (64 KiB, unknown fields refused); all calls go through the core's loopback client, whose admin key never reaches the webview or logs; no shell, no URL from the webview; setup command lines are display-only; the sidecar stops at exit; `codex-local` re-checks switch and pin on every run.
+- **Why it is secure now:** deny by default and least privilege (NIST CM-7, AC-3, AC-6), input validation (SI-10), fixed error words (SI-11), audit lines with fixed words (AU-3).
+- **Verification:** `cargo check --locked` and `cargo test` in app/src-tauri, `cargo test` in core, `npm test`, `tsc --noEmit`; see the run folders linked in the CHANGELOG entry.
+- **Accepted risk:** the UI checks mirror the core's rules and can drift; the core is the authority. Windows sidecar launch is not built.
+
 ## 2026-12-12 — Opt-in sandbox and orchestrator cores are pinned, fail closed and parameterised (PRC-F-23, F-24, F-25)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (controls for CWE-494, CWE-426, CWE-74, CWE-94, CWE-78, CWE-20, CWE-918, CWE-117, CWE-400)
