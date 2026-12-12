@@ -1,0 +1,838 @@
+//! dev_orch -- the IDE's Dev-Orchestrator: a Go gateway sidecar in `dev-orchestrator` role, its slot board and the
+//! sandbox setup pages (roadmap PRC-F-23, ADR-039 phase M7; docs/features/ide-dev-orchestrator.md). Opt-in, off by
+//! default.
+//!
+//! Purpose: a person with several computers can turn the IDE into the owner of a small private "Dev-Orchestrator":
+//! the P2P-AI Go gateway in `GATEWAY_ROLE=dev-orchestrator`, started by the IDE as a loopback-only child process
+//! (the "sidecar"). Nodes (the person's own machines, and helpers who were sent a slot invitation) attach to it and
+//! fill model and tools "slots". The IDE shows the slot board (who holds which place, refusals, blocks), a
+//! "My sandboxes" list (nodes offering a tools place per OS), and generates the setup command lines for the
+//! computers that should join. It also gives the Routing pages ([`crate::routing_pages`]) their gateway.
+//!
+//! Inputs and trust boundaries:
+//!   * the gateway program: chosen by the person by absolute path and SHA-256 (never found on PATH, never from the
+//!     open folder), re-hashed before every start (same check as the Codex helper, [`crate::codexbox::verify_pinned`]);
+//!   * the slot board is the sidecar's own answer over loopback with a per-launch admin key; node names in it are
+//!     the nodes' own claims, so they are cleaned, capped and labelled "claimed" (CWE-117, CWE-79, CWE-400);
+//!   * peer ids typed by the person for release/unblock are checked as 40 hex digits.
+//!
+//! Security controls:
+//!   * The sidecar listens on 127.0.0.1 only; its lock-down settings (`GATEWAY_FEDERATION=off`, `GATEWAY_MASTER=off`,
+//!     `GATEWAY_NODE_OPEN_ENROLLMENT=false`, no public client access, no hub) are always set by the IDE, and the
+//!     gateway itself refuses to start if any is relaxed (NIST AC-6, CM-6, CWE-1188).
+//!   * Slot caps can only be lowered below the gateway's defaults and are checked here as well (NIST AC-6, CWE-20).
+//!   * The admin key is 256 random bits (OS CSPRNG, CWE-330), generated per launch, kept in memory only, and passed
+//!     in the child's environment (readable only by the same user; never written to disk or logged, CWE-312, CWE-532).
+//!   * A cleared environment for the child (CWE-526); stdin/stdout/stderr are null (no secret can reach a log).
+//!   * The child is killed when the IDE stops it or drops the handle; it has its own process group.
+//!   * The setup pages only *print* argument lists for the owner to run on the other computers; the IDE never runs
+//!     them (CWE-78: values are allow-listed so a pasted line cannot carry a second command).
+//!
+//! Dependencies: serde/serde_json, getrandom (already in the crate); [`crate::codexbox`] for the pinned-file check;
+//! [`crate::client`] for the loopback client.
+
+use crate::codexbox::{self, CbError};
+use crate::store::{self, StoreError};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::path::Path;
+
+const FILE: &str = "dev-orchestrator.json";
+const MAX_SETTINGS: u64 = 16 << 10;
+/// Most slot nodes and recent refusals read from the board (the gateway's own caps are 8 + 12 + ..., this is a guard).
+pub const MAX_NODES: usize = 256;
+pub const MAX_RECENT: usize = 64;
+const MAX_TEXT: usize = 128;
+
+/// The gateway's model pools and tools caps: (setting suffix, advert key, default and largest value).
+/// Source: P2P-AI `orchestrator.go` `orchModelPools`, `orchToolsMax`, `orchToolsPerOSMax` (ADR-039 section 4.2).
+pub const POOLS: [(&str, &str, u32); 8] = [
+    ("BIG_NEXUS", "big_nexus", 10),
+    ("BIG_OLLAMA", "big_ollama", 5),
+    ("MEDIUM_NEXUS", "medium_nexus", 20),
+    ("MEDIUM_OLLAMA", "medium_ollama", 10),
+    ("SMALL_NEXUS", "small_nexus", 40),
+    ("SMALL_OLLAMA", "small_ollama", 20),
+    ("TOOLS", "tools", 12),
+    ("TOOLS_PER_OS", "tools_per_os", 3),
+];
+/// Sandbox OS names of the tools places.
+pub const TOOLS_OS: [&str; 4] = ["linux", "windows", "mac", "universal"];
+
+/// Fixed errors, safe to show (no paths, no input text: CWE-209).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DoError {
+    Off,
+    BadPort,
+    BadPool,
+    CapRaised,
+    BadPeer,
+    BadHost,
+    Program(CbError),
+    NotRunning,
+    CouldNotStart,
+    Store(StoreError),
+}
+
+impl DoError {
+    pub fn message(&self) -> &'static str {
+        match self {
+            DoError::Off => "the Dev-Orchestrator is off; turn it on in the Dev-Orchestrator view first",
+            DoError::BadPort => "the port must be a number from 1024 to 65535",
+            DoError::BadPool => "a slot pool name is not one of the gateway's pools",
+            DoError::CapRaised => "a slot cap can only be lowered from the gateway's default, never raised",
+            DoError::BadPeer => "a peer id is 40 hex digits",
+            DoError::BadHost => "the public host must be a plain host name or address (letters, digits, dots, dashes)",
+            DoError::Program(e) => e.message(),
+            DoError::NotRunning => "the Dev-Orchestrator is not running",
+            DoError::CouldNotStart => "the Dev-Orchestrator program could not be started",
+            DoError::Store(e) => e.message(),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------------------------------------------
+
+/// The person's choice. Default: off.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Settings {
+    #[serde(default)]
+    pub enabled: bool,
+    /// Absolute path of the P2P-AI Go gateway program, and its SHA-256 (pinned by the person).
+    #[serde(default)]
+    pub program_path: String,
+    #[serde(default)]
+    pub program_sha256: String,
+    /// Loopback port for the API (default 18080).
+    #[serde(default = "default_port")]
+    pub port: u16,
+    /// Loopback port nodes attach to (default 18090); attaching from other computers needs TLS or a relay (setup pages).
+    #[serde(default = "default_node_port")]
+    pub node_port: u16,
+    /// Lowered caps by advert key (`small_ollama`, `tools`, ...). Empty = the gateway's defaults.
+    #[serde(default)]
+    pub slots: BTreeMap<String, u32>,
+}
+
+fn default_port() -> u16 {
+    18080
+}
+fn default_node_port() -> u16 {
+    18090
+}
+
+impl Default for Settings {
+    fn default() -> Settings {
+        Settings {
+            enabled: false,
+            program_path: String::new(),
+            program_sha256: String::new(),
+            port: default_port(),
+            node_port: default_node_port(),
+            slots: BTreeMap::new(),
+        }
+    }
+}
+
+/// Checks the slot caps: known pools only, never above the default, tools-per-OS not above tools.
+pub fn check_slots(slots: &BTreeMap<String, u32>) -> Result<(), DoError> {
+    for (k, v) in slots {
+        let Some((_, _, max)) = POOLS.iter().find(|(_, key, _)| key == k) else { return Err(DoError::BadPool) };
+        if v > max {
+            return Err(DoError::CapRaised);
+        }
+    }
+    let tools = slots.get("tools").copied().unwrap_or(12);
+    if slots.get("tools_per_os").is_some_and(|v| *v > tools) {
+        return Err(DoError::CapRaised);
+    }
+    Ok(())
+}
+
+/// Checks and normalises settings before they are stored.
+pub fn check_settings(s: &Settings) -> Result<Settings, DoError> {
+    let mut out = s.clone();
+    if out.port < 1024 || out.node_port < 1024 || out.port == out.node_port {
+        return Err(DoError::BadPort);
+    }
+    check_slots(&out.slots)?;
+    out.program_sha256 = out.program_sha256.trim().to_ascii_lowercase();
+    if !out.program_path.is_empty() || !out.program_sha256.is_empty() {
+        if !codexbox::clean_abs(Path::new(&out.program_path)) || !codexbox::sha256_ok(&out.program_sha256) {
+            return Err(DoError::Program(CbError::BadHelperPath));
+        }
+    }
+    Ok(out)
+}
+
+/// Loads the settings; anything missing or damaged means "off" (fail closed).
+pub fn load(dir: &Path) -> Settings {
+    let Ok(bytes) = store::read_capped(&dir.join(FILE), MAX_SETTINGS) else { return Settings::default() };
+    serde_json::from_slice::<Settings>(&bytes).ok().and_then(|s| check_settings(&s).ok()).unwrap_or_default()
+}
+
+pub fn save(dir: &Path, s: &Settings) -> Result<Settings, DoError> {
+    let s = check_settings(s)?;
+    let bytes = serde_json::to_vec_pretty(&s).map_err(|_| DoError::Store(StoreError::Io))?;
+    store::write_atomic(&dir.join(FILE), &bytes).map_err(DoError::Store)?;
+    Ok(s)
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The sidecar's environment
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A fresh admin key: 64 hex digits from the OS CSPRNG (the gateway wants 16 characters or more).
+pub fn new_admin_key() -> Result<String, DoError> {
+    let mut b = [0u8; 32];
+    getrandom::getrandom(&mut b).map_err(|_| DoError::CouldNotStart)?;
+    Ok(b.iter().map(|x| format!("{x:02x}")).collect())
+}
+
+/// The complete environment of the sidecar (nothing else is passed). `routing_file` is the routing setup file
+/// the Routing pages edit; `state_dir` holds the block list.
+///
+/// Security: every lock-down setting the gateway requires in this role is set to its required value here, so a
+/// stray variable in the IDE's own environment can never reach the child (it gets a cleared environment).
+pub fn sidecar_env(
+    s: &Settings,
+    admin_key: &str,
+    routing_file: &Path,
+    state_dir: &Path,
+) -> Result<Vec<(String, String)>, DoError> {
+    let s = check_settings(s)?;
+    if admin_key.len() < 16 || !admin_key.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(DoError::CouldNotStart);
+    }
+    if !codexbox::clean_abs(routing_file) || !codexbox::clean_abs(state_dir) {
+        return Err(DoError::Program(CbError::BadPath));
+    }
+    let mut e: Vec<(String, String)> = vec![];
+    let mut put = |k: &str, v: String| e.push((k.to_string(), v));
+    put("GATEWAY_ROLE", "dev-orchestrator".into());
+    // SECURITY: loopback only (NIST SC-7); non-loopback would also need TLS in the gateway.
+    put("GATEWAY_LISTEN", format!("127.0.0.1:{}", s.port));
+    put("GATEWAY_NODE_LISTEN", format!("127.0.0.1:{}", s.node_port));
+    put("GATEWAY_ADMIN_KEY", admin_key.to_string());
+    // SECURITY: the lock-down the gateway checks at start in this role (dev-orchestrator.md section 2.1).
+    put("GATEWAY_FEDERATION", "off".into());
+    put("GATEWAY_FEDERATION_HUB", "off".into());
+    put("GATEWAY_MASTER", "off".into());
+    put("GATEWAY_DISCOVERY_HUB_URL", String::new());
+    put("GATEWAY_DISCOVERY_CLIENT_ACCESS", "off".into());
+    put("GATEWAY_NODE_OPEN_ENROLLMENT", "false".into());
+    // Not advertised publicly from the IDE: listing is a separate, deliberate step (setup pages).
+    put("GATEWAY_DISCOVERY_ADVERTISE", "off".into());
+    put("GATEWAY_ROUTING_SETUP_FILE", routing_file.to_string_lossy().into_owned());
+    put("GATEWAY_ORCH_BLOCKS_FILE", state_dir.join("blocks.json").to_string_lossy().into_owned());
+    // Lowered caps only (checked above).
+    for (suffix, key, _) in POOLS {
+        if let Some(v) = s.slots.get(key) {
+            put(&format!("GATEWAY_ORCH_SLOTS_{suffix}"), v.to_string());
+        }
+    }
+    Ok(e)
+}
+
+/// The saved-gateway record for the sidecar, so the ordinary client (and Run and test "My Dev-Orchestrator") can talk
+/// to it: plain http on 127.0.0.1 (INSECURE-looking but loopback-only by construction), kind manual.
+pub fn sidecar_gateway(port: u16) -> crate::gateways::Gateway {
+    crate::gateways::Gateway {
+        id: "devorch".into(),
+        name: "My Dev-Orchestrator".into(),
+        url: format!("http://127.0.0.1:{port}"),
+        kind: crate::gateways::Kind::Manual,
+        ca_pem: None,
+        account: None,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Running the sidecar
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A running sidecar. Dropping it stops it.
+#[cfg(unix)]
+pub struct Sidecar {
+    child: std::process::Child,
+    admin_key: String,
+    port: u16,
+}
+
+#[cfg(unix)]
+impl Sidecar {
+    /// Starts the pinned program with the sidecar environment.
+    ///
+    /// Preconditions: the person turned it on (`enabled`). Security: the program is verified (path, hash, owner
+    /// rights, not in `ws_root`) right before the start; the data folder is owner-only; environment cleared.
+    pub fn start(dir: &Path, ws_root: Option<&Path>) -> Result<Sidecar, DoError> {
+        use std::os::unix::process::CommandExt;
+        use std::process::{Command, Stdio};
+        let s = load(dir);
+        if !s.enabled {
+            return Err(DoError::Off);
+        }
+        let program = codexbox::verify_pinned(
+            &s.program_path,
+            &s.program_sha256,
+            ws_root.unwrap_or(Path::new("/nonexistent-root")),
+        )
+        .map_err(DoError::Program)?;
+        let state = dir.join("dev-orchestrator");
+        store::ensure_dir(&state).map_err(DoError::Store)?;
+        let key = new_admin_key()?;
+        let env = sidecar_env(&s, &key, &state.join("routing.json"), &state)?;
+        let mut cmd = Command::new(program);
+        cmd.env_clear().envs(env).current_dir(&state).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        cmd.process_group(0);
+        let child = cmd.spawn().map_err(|_| DoError::CouldNotStart)?;
+        Ok(Sidecar { child, admin_key: key, port: s.port })
+    }
+
+    /// True while the child runs.
+    pub fn running(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    /// The loopback client with the admin key (for the slot board and the Routing pages).
+    pub fn client(&self) -> Result<crate::client::Client, crate::client::NetError> {
+        crate::client::Client::new(&sidecar_gateway(self.port), Some(self.admin_key.clone()))
+    }
+
+    /// Waits until the API port accepts connections (up to `secs`).
+    pub fn wait_ready(&mut self, secs: u64) -> bool {
+        let t = std::time::Instant::now();
+        let addr = std::net::SocketAddr::from(([127, 0, 0, 1], self.port));
+        while t.elapsed().as_secs() < secs {
+            if !self.running() {
+                return false;
+            }
+            if std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_millis(200)).is_ok() {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        false
+    }
+
+    /// Stops the sidecar and everything it started.
+    pub fn stop(&mut self) {
+        let pid = self.child.id() as i32;
+        // SAFETY: kill(2) on the process group created in `start`.
+        unsafe {
+            libc::kill(-pid, libc::SIGTERM);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        unsafe {
+            libc::kill(-pid, libc::SIGKILL);
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+#[cfg(unix)]
+impl Drop for Sidecar {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The slot board
+// ---------------------------------------------------------------------------------------------------------------
+
+/// One node on the slot board. Names and ids are the node's own claims.
+#[derive(Debug, Clone, PartialEq, Serialize, Default)]
+pub struct SlotNode {
+    pub peer_id: String,
+    /// Labelled "claimed" in the UI: the node chose it.
+    pub name_claimed: String,
+    /// `held`, `measuring`, `standby`, ... (cleaned text from the gateway).
+    pub state: String,
+    pub pool: String,
+    /// Tools places held, by OS.
+    pub tools: Vec<String>,
+    pub claimed_pool: String,
+    pub claimed_params_b: f64,
+    pub measured_params_b: f64,
+    pub since: String,
+    pub last_work: String,
+    pub swarm: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Default)]
+pub struct Refusal {
+    pub at: String,
+    pub peer_id: String,
+    pub reason: String,
+}
+
+/// The slot board as the IDE shows it.
+#[derive(Debug, Clone, PartialEq, Serialize, Default)]
+pub struct SlotBoard {
+    /// Caps, places used and places still open, by pool key.
+    pub caps: BTreeMap<String, i64>,
+    pub used: BTreeMap<String, i64>,
+    pub open: BTreeMap<String, i64>,
+    pub nodes: Vec<SlotNode>,
+    pub recent: Vec<Refusal>,
+    pub blocked_keys: i64,
+}
+
+/// Cleans untrusted text: control characters removed, at most [`MAX_TEXT`] characters.
+fn text(v: Option<&Value>) -> String {
+    v.and_then(Value::as_str).unwrap_or("").chars().filter(|c| !c.is_control()).take(MAX_TEXT).collect()
+}
+
+fn num_map(v: Option<&Value>) -> BTreeMap<String, i64> {
+    let mut out = BTreeMap::new();
+    if let Some(o) = v.and_then(Value::as_object) {
+        for (k, x) in o.iter().take(64) {
+            if k.len() <= 40 && k.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
+                // SECURITY: clamp so a hostile number cannot overflow display math (CWE-190).
+                out.insert(k.clone(), x.as_i64().unwrap_or(0).clamp(0, 1_000_000));
+            }
+        }
+    }
+    out
+}
+
+fn peer_ok(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Reads the answer of `GET /v1/admin/orchestrator/slots`. Unknown fields are ignored; counts and text are capped.
+pub fn parse_slot_board(v: &Value) -> SlotBoard {
+    let mut b = SlotBoard {
+        caps: num_map(v.get("caps")),
+        used: num_map(v.get("used")),
+        open: num_map(v.get("open_slots")),
+        blocked_keys: v.get("blocked_keys").and_then(Value::as_i64).unwrap_or(0).clamp(0, 1_000_000),
+        ..Default::default()
+    };
+    if let Some(list) = v.get("nodes").and_then(Value::as_array) {
+        for n in list.iter().take(MAX_NODES) {
+            let peer = text(n.get("peer_id"));
+            if !peer_ok(&peer) {
+                continue;
+            }
+            let tools: Vec<String> = n
+                .get("tools")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .filter(|t| TOOLS_OS.contains(t))
+                        .map(String::from)
+                        .take(4)
+                        .collect()
+                })
+                .unwrap_or_default();
+            b.nodes.push(SlotNode {
+                peer_id: peer,
+                name_claimed: text(n.get("node_name_claimed")),
+                state: text(n.get("state")),
+                pool: text(n.get("pool")),
+                tools,
+                claimed_pool: text(n.get("claimed_pool")),
+                claimed_params_b: n.get("claimed_params_b").and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, 1e6),
+                measured_params_b: n.get("measured_params_b").and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, 1e6),
+                since: text(n.get("since")),
+                last_work: text(n.get("last_work")),
+                swarm: n.get("swarm").and_then(Value::as_bool).unwrap_or(false),
+            });
+        }
+    }
+    if let Some(list) = v.get("recent").and_then(Value::as_array) {
+        for r in list.iter().take(MAX_RECENT) {
+            b.recent.push(Refusal {
+                at: text(r.get("at")),
+                peer_id: text(r.get("peer_id")),
+                reason: text(r.get("reason")),
+            });
+        }
+    }
+    b
+}
+
+/// "My sandboxes": one row per (node, OS) tools place, so the person sees which computers offer which sandbox.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SandboxRow {
+    pub peer_id: String,
+    pub name_claimed: String,
+    pub os: String,
+    pub state: String,
+}
+
+pub fn my_sandboxes(b: &SlotBoard) -> Vec<SandboxRow> {
+    let mut rows = vec![];
+    for n in &b.nodes {
+        for os in &n.tools {
+            rows.push(SandboxRow {
+                peer_id: n.peer_id.clone(),
+                name_claimed: n.name_claimed.clone(),
+                os: os.clone(),
+                state: n.state.clone(),
+            });
+        }
+    }
+    rows
+}
+
+/// Body of `POST /v1/admin/orchestrator/slots/release` or `/unblock`.
+pub fn peer_body(peer_id: &str) -> Result<Value, DoError> {
+    if !peer_ok(peer_id) {
+        return Err(DoError::BadPeer);
+    }
+    Ok(json!({"peer_id": peer_id.to_ascii_lowercase()}))
+}
+
+/// Reads the slot board from a running sidecar.
+pub fn read_board(c: &crate::client::Client) -> Result<SlotBoard, crate::client::NetError> {
+    Ok(parse_slot_board(&c.api("GET", "/v1/admin/orchestrator/slots", None)?))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Setup pages: command lines for the owner to run elsewhere
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A host name or IP literal: letters, digits, dots, dashes, 1-253 characters, no leading dash.
+pub fn host_ok(h: &str) -> bool {
+    !h.is_empty()
+        && h.len() <= 253
+        && !h.starts_with(['-', '.'])
+        && h.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+}
+
+/// What a setup page shows: a title, the argument list (shown as one line; never run by the IDE) and a note.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SetupStep {
+    pub title: &'static str,
+    pub argv: Vec<String>,
+    pub note: &'static str,
+}
+
+/// The `deploy/volunteer/setup.sh` command lines (P2P-AI repository) for (1) the computer that hosts a public Dev-Orchestrator and (2) a helper node that
+/// joins with a slot invitation, and (3) one that adds the owner's own sandbox. Values are allow-listed.
+///
+/// Security: every value is checked (host name, pool names and numbers), and the result is a list of words for display,
+/// so pasting it cannot carry a second command (CWE-78, CWE-88). Caps are lowered only (same rule as `setup.sh`).
+pub fn setup_steps(public_host: &str, slots: &BTreeMap<String, u32>) -> Result<Vec<SetupStep>, DoError> {
+    if !host_ok(public_host) {
+        return Err(DoError::BadHost);
+    }
+    check_slots(slots)?;
+    // setup.sh names pools with dashes (big-nexus, tools-per-os).
+    let pairs: Vec<String> = slots.iter().map(|(k, v)| format!("{}={v}", k.replace('_', "-"))).collect();
+    if pairs.len() > 8 {
+        return Err(DoError::BadPool);
+    }
+    let mut host = vec![
+        "deploy/volunteer/setup.sh".to_string(),
+        "--role".into(),
+        "dev-orchestrator".into(),
+        "--public-host".into(),
+        public_host.into(),
+    ];
+    if !pairs.is_empty() {
+        host.push("--slots".into());
+        host.push(pairs.join(","));
+    }
+    Ok(vec![
+        SetupStep {
+            title: "Host a public Dev-Orchestrator (a computer with a public address)",
+            argv: host,
+            note: "Writes a gateway-only setup, an owner join file and a slot invitation. Behind NAT add --relay and --rendezvous.",
+        },
+        SetupStep {
+            title: "Join as a helper with a slot invitation",
+            argv: vec![
+                "deploy/volunteer/setup.sh".into(),
+                "--role".into(),
+                "node".into(),
+                "--also-join".into(),
+                "orch-invite.p2pjoin".into(),
+                "--help-dev-orchestrators".into(),
+                "ask".into(),
+            ],
+            note: "The invitation carries no token; the node gets a slot by the size of its model and its sandbox.",
+        },
+        SetupStep {
+            title: "Add one of your own computers as a sandbox",
+            argv: vec![
+                "deploy/volunteer/setup.sh".into(),
+                "--role".into(),
+                "node".into(),
+                "--also-join".into(),
+                "orch-owner.p2pjoin".into(),
+                "--node-role".into(),
+                "tools".into(),
+            ],
+            note: "The owner join file carries the enrollment token: keep it private. Owner nodes sit outside the slots; --node-role tools makes this computer a sandbox only.",
+        },
+    ])
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::PathBuf;
+
+    fn tmp(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("p2pide-do-{tag}-{}", store::new_id()));
+        std::fs::create_dir_all(&d).unwrap();
+        d.canonicalize().unwrap()
+    }
+
+    fn sha(p: &Path) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(std::fs::read(p).unwrap()).iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    #[test]
+    fn default_is_off_and_caps_only_go_down() {
+        let d = tmp("set");
+        assert!(!load(&d).enabled);
+        let mut s = Settings::default();
+        s.slots.insert("small_ollama".into(), 21);
+        assert_eq!(save(&d, &s), Err(DoError::CapRaised));
+        s.slots.insert("small_ollama".into(), 5);
+        s.slots.insert("nonsense".into(), 1);
+        assert_eq!(save(&d, &s), Err(DoError::BadPool));
+        s.slots.remove("nonsense");
+        s.slots.insert("tools".into(), 2);
+        s.slots.insert("tools_per_os".into(), 3);
+        assert_eq!(save(&d, &s), Err(DoError::CapRaised), "tools-per-OS above tools");
+        s.slots.insert("tools_per_os".into(), 2);
+        assert!(save(&d, &s).is_ok());
+        assert_eq!(load(&d).slots["small_ollama"], 5);
+        assert_eq!(save(&d, &Settings { port: 80, ..Default::default() }), Err(DoError::BadPort));
+        assert_eq!(save(&d, &Settings { node_port: 18080, ..Default::default() }), Err(DoError::BadPort));
+        std::fs::write(d.join(FILE), r#"{"enabled":true,"extra":1}"#).unwrap();
+        assert!(!load(&d).enabled, "a damaged file fails closed");
+    }
+
+    #[test]
+    fn sidecar_environment_is_locked_down() {
+        let mut s = Settings { enabled: true, ..Default::default() };
+        s.slots.insert("tools".into(), 4);
+        let key = new_admin_key().unwrap();
+        assert_eq!(key.len(), 64);
+        assert_ne!(key, new_admin_key().unwrap());
+        let env: BTreeMap<String, String> =
+            sidecar_env(&s, &key, Path::new("/d/routing.json"), Path::new("/d")).unwrap().into_iter().collect();
+        assert_eq!(env["GATEWAY_ROLE"], "dev-orchestrator");
+        assert_eq!(env["GATEWAY_LISTEN"], "127.0.0.1:18080");
+        assert_eq!(env["GATEWAY_NODE_LISTEN"], "127.0.0.1:18090");
+        for (k, v) in [
+            ("GATEWAY_FEDERATION", "off"),
+            ("GATEWAY_FEDERATION_HUB", "off"),
+            ("GATEWAY_MASTER", "off"),
+            ("GATEWAY_DISCOVERY_HUB_URL", ""),
+            ("GATEWAY_DISCOVERY_CLIENT_ACCESS", "off"),
+            ("GATEWAY_NODE_OPEN_ENROLLMENT", "false"),
+            ("GATEWAY_DISCOVERY_ADVERTISE", "off"),
+        ] {
+            assert_eq!(env[k], v, "{k}");
+        }
+        assert_eq!(env["GATEWAY_ORCH_SLOTS_TOOLS"], "4");
+        assert!(!env.contains_key("GATEWAY_ORCH_SLOTS_BIG_NEXUS"), "unlowered pools keep the gateway default");
+        assert_eq!(env["GATEWAY_ORCH_BLOCKS_FILE"], "/d/blocks.json");
+        // Bad key / path.
+        assert!(sidecar_env(&s, "short", Path::new("/d/r"), Path::new("/d")).is_err());
+        assert!(sidecar_env(&s, &key, Path::new("rel"), Path::new("/d")).is_err());
+        assert_eq!(sidecar_gateway(18080).url, "http://127.0.0.1:18080");
+        crate::gateways::check_url(&sidecar_gateway(18080).url).unwrap();
+    }
+
+    /// A stand-in for the Go gateway: dumps its environment to a file and sleeps.
+    fn fake_gateway(dir: &Path, out: &Path) -> PathBuf {
+        let p = dir.join("p2p-gateway");
+        std::fs::write(&p, format!("#!/bin/sh\nenv > '{}'\nexec sleep 300\n", out.display())).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        p
+    }
+
+    #[test]
+    fn sidecar_starts_pinned_program_with_cleared_environment_and_stops() {
+        std::env::set_var("P2PIDE_TEST_LEAK", "must-not-reach-child");
+        let data = tmp("data");
+        let pd = tmp("prog");
+        let out = pd.join("env.txt");
+        let prog = fake_gateway(&pd, &out);
+        // Off: nothing starts.
+        assert!(matches!(Sidecar::start(&data, None), Err(DoError::Off)));
+        save(
+            &data,
+            &Settings {
+                enabled: true,
+                program_path: prog.to_string_lossy().into(),
+                program_sha256: sha(&prog),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let mut sc = Sidecar::start(&data, None).unwrap();
+        for _ in 0..50 {
+            if out.exists() && std::fs::metadata(&out).map(|m| m.len() > 0).unwrap_or(false) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(sc.running());
+        let env = std::fs::read_to_string(&out).unwrap();
+        assert!(env.contains("GATEWAY_ROLE=dev-orchestrator\n"));
+        assert!(env.contains("GATEWAY_ADMIN_KEY="));
+        assert!(!env.contains("P2PIDE_TEST_LEAK"), "the IDE's own environment must not reach the child");
+        assert!(sc.client().is_ok());
+        let pid = sc.child.id();
+        sc.stop();
+        assert!(!sc.running());
+        assert!(
+            !Path::new(&format!("/proc/{pid}")).exists()
+                || std::fs::read_to_string(format!("/proc/{pid}/stat")).map(|s| s.contains(") Z")).unwrap_or(true)
+        );
+        drop(sc);
+        // A changed program is refused.
+        std::fs::write(&prog, "#!/bin/sh\nexit 0\n").unwrap();
+        assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::HelperChanged))));
+    }
+
+    #[test]
+    fn slot_board_is_read_defensively() {
+        let good = "a".repeat(40);
+        let v = json!({
+            "caps": {"tools": 12, "small_ollama": 20, "Bad Key!": 5},
+            "used": {"tools": 1},
+            "open_slots": {"tools": 11, "small_ollama": 19, "huge": 9_000_000_000_i64},
+            "blocked_keys": 2,
+            "nodes": [
+                {"peer_id": good, "node_name_claimed": "evil\u{1b}[31m\nname", "state": "held", "pool": "small_ollama",
+                 "tools": ["linux", "rm -rf", "mac"], "claimed_pool": "small_ollama", "claimed_params_b": 7.0,
+                 "measured_params_b": 7.2, "since": "2026-12-12T10:00:00Z", "last_work": "", "swarm": false},
+                {"peer_id": "not-a-peer", "state": "held"}
+            ],
+            "recent": [{"at": "t", "peer_id": good, "reason": "no free slot"}]
+        });
+        let b = parse_slot_board(&v);
+        assert_eq!(b.caps.len(), 2, "keys outside the allow-list are dropped");
+        assert_eq!(b.open["huge"], 1_000_000);
+        assert_eq!(b.nodes.len(), 1, "a node with a bad id is dropped");
+        assert_eq!(b.nodes[0].name_claimed, "evil[31mname");
+        assert_eq!(b.nodes[0].tools, vec!["linux", "mac"]);
+        assert_eq!(b.recent[0].reason, "no free slot");
+        let rows = my_sandboxes(&b);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[1].os, "mac");
+        // Hostile shapes do not panic.
+        for v in [json!(null), json!([]), json!({"nodes": "x", "caps": 5, "recent": {}})] {
+            assert!(parse_slot_board(&v).nodes.is_empty());
+        }
+        let many = json!({"nodes": (0..1000).map(|_| json!({"peer_id": "b".repeat(40)})).collect::<Vec<_>>()});
+        assert_eq!(parse_slot_board(&many).nodes.len(), MAX_NODES);
+    }
+
+    /// A one-shot loopback HTTP server: answers each request with the next canned body and records the request head.
+    fn serve(bodies: Vec<String>) -> (u16, std::thread::JoinHandle<Vec<String>>) {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let h = std::thread::spawn(move || {
+            let mut seen = vec![];
+            for body in bodies {
+                let (mut c, _) = l.accept().unwrap();
+                let mut buf = vec![0u8; 16384];
+                let mut n = 0;
+                // Read until the head is complete and the body (if any) has arrived.
+                loop {
+                    let k = c.read(&mut buf[n..]).unwrap();
+                    n += k;
+                    let head = String::from_utf8_lossy(&buf[..n]).to_string();
+                    if let Some(i) = head.find("\r\n\r\n") {
+                        let want = head
+                            .lines()
+                            .find_map(|l| {
+                                l.to_ascii_lowercase()
+                                    .strip_prefix("content-length:")
+                                    .map(|v| v.trim().parse::<usize>().unwrap_or(0))
+                            })
+                            .unwrap_or(0);
+                        if n >= i + 4 + want || k == 0 {
+                            break;
+                        }
+                    }
+                }
+                seen.push(String::from_utf8_lossy(&buf[..n]).to_string());
+                let resp = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                c.write_all(resp.as_bytes()).unwrap();
+            }
+            seen
+        });
+        (port, h)
+    }
+
+    #[test]
+    fn board_and_routing_calls_go_to_the_loopback_sidecar_with_the_admin_key() {
+        let setup = serde_json::to_string(
+            &json!({"setup": crate::routing_pages::preset("ollama-fallback").unwrap(), "sha256": "ab", "budgets": []}),
+        )
+        .unwrap();
+        let (port, h) = serve(vec![
+            json!({"caps": {"tools": 12}, "nodes": [], "recent": []}).to_string(),
+            setup,
+            json!({"valid": true}).to_string(),
+            "{}".to_string(),
+        ]);
+        let gw = sidecar_gateway(port);
+        let c = crate::client::Client::new(&gw, Some("k".repeat(64))).unwrap();
+        assert_eq!(read_board(&c).unwrap().caps["tools"], 12);
+        assert!(crate::routing_pages::read_saved(&c).unwrap().is_some());
+        let mut st = crate::routing_pages::preset("nexus-first").unwrap();
+        assert!(crate::routing_pages::check_remote(&c, &st).unwrap().valid);
+        crate::routing_pages::save_remote(&c, &mut st).unwrap();
+        let seen = h.join().unwrap();
+        assert!(seen[0].starts_with("GET /v1/admin/orchestrator/slots "));
+        assert!(seen[1].starts_with("GET /v1/admin/routing/setup "));
+        assert!(seen[2].starts_with("POST /v1/admin/routing/setup/check "));
+        assert!(seen[3].starts_with("PUT /v1/admin/routing/setup "));
+        for r in &seen {
+            assert!(r.to_ascii_lowercase().contains(&format!("authorization: bearer {}", "k".repeat(64))));
+        }
+        // An invalid setup is refused before anything is sent.
+        let mut bad = crate::routing_pages::Setup::default();
+        bad.picker.default = "ghost".into();
+        assert!(crate::routing_pages::save_remote(&c, &mut bad).is_err());
+    }
+
+    #[test]
+    fn peer_ids_and_setup_pages_are_allow_listed() {
+        assert!(peer_body(&"A".repeat(40)).is_ok());
+        assert_eq!(peer_body("abc"), Err(DoError::BadPeer));
+        assert_eq!(peer_body(&format!("{}; rm -rf /", "a".repeat(30))), Err(DoError::BadPeer));
+        let mut slots = BTreeMap::new();
+        slots.insert("big_ollama".to_string(), 2);
+        slots.insert("tools".to_string(), 4);
+        let steps = setup_steps("orch.example.org", &slots).unwrap();
+        assert_eq!(steps.len(), 3);
+        assert_eq!(steps[0].argv[0], "deploy/volunteer/setup.sh");
+        assert_eq!(steps[0].argv.last().unwrap(), "big-ollama=2,tools=4");
+        assert!(steps[0].argv.contains(&"orch.example.org".to_string()));
+        for bad in ["a b", "x;rm", "-evil", "", "h$(id)", "a/b", &"a".repeat(300)] {
+            assert_eq!(setup_steps(bad, &slots), Err(DoError::BadHost), "{bad}");
+        }
+        slots.insert("small_nexus".to_string(), 41);
+        assert_eq!(setup_steps("h.example", &slots), Err(DoError::CapRaised));
+        slots.remove("small_nexus");
+        assert!(steps[2].argv.ends_with(&["--node-role".to_string(), "tools".to_string()]));
+    }
+}

@@ -18,6 +18,7 @@ pub mod client;
 pub mod codexbox;
 pub mod container;
 pub mod context;
+pub mod dev_orch;
 pub mod discovery;
 pub mod electron_host;
 pub mod ext_detail;
