@@ -23,7 +23,7 @@ use crate::missions::linked;
 use crate::net::data_dir;
 use crate::{audit, AppState};
 use p2p_ide_core::runner::{self, RunInput, RunResult};
-use p2p_ide_core::{container, localbox};
+use p2p_ide_core::{codexbox, container, localbox};
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::ipc::Channel;
@@ -65,10 +65,13 @@ pub async fn runners_list(app: AppHandle, state: State<'_, AppState>) -> Result<
     let (local, cont) = tauri::async_runtime::spawn_blocking(|| (localbox::available(), container::available()))
         .await
         .map_err(|_| "internal error".to_string())?;
+    let codex = crate::devorch::codex_runner_status(&app, &state);
     Ok(vec![
         RunnerView { id: "gateway", available: gateway.is_ok(), reason: gateway.err().unwrap_or_default() },
         RunnerView { id: localbox::RUNNER, available: local.available, reason: local.reason },
         RunnerView { id: container::RUNNER, available: cont.available, reason: cont.reason },
+        // M8/M12: opt-in, off until the person turns it on in the Codex sandbox panel.
+        RunnerView { id: codexbox::RUNNER, available: codex.available, reason: codex.reason },
     ])
 }
 
@@ -100,6 +103,20 @@ pub(crate) fn run_on(
                 .ok_or("open a folder first")?;
             let dir = data_dir(app)?;
             Ok(Box::new(move |req, stage| localbox::run(&ws, req, &dir, stage)))
+        }
+        codexbox::RUNNER => {
+            let ws = state
+                .workspace
+                .lock()
+                .map_err(|_| "internal error".to_string())?
+                .clone()
+                .ok_or("open a folder first")?;
+            let dir = data_dir(app)?;
+            // SECURITY: the core re-checks the switch, the pinned helper (path, SHA-256, owner rights, not inside the
+            // folder) or sandbox-exec on every run; the OS name comes from the build, never the webview (CWE-426).
+            Ok(Box::new(move |req, stage| {
+                codexbox::run(&ws, req, &dir, std::env::consts::OS, std::path::Path::new(codexbox::SANDBOX_EXEC), stage)
+            }))
         }
         container::RUNNER => {
             let ws = state

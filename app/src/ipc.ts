@@ -586,3 +586,88 @@ export const extBrowse = (query: string, category: string, sort: string, offset 
 export const extRecommend = () => call<string[]>("ext_recommend");
 /** HX-8: opens the OS file dialog and installs the picked .vsix; `allowCode` is the person's "I trust this file". */
 export const extInstallLocal = (allowCode: boolean) => call<ExtInstalled | null>("ext_install_local", { allowCode });
+
+// ---- M7 Dev-Orchestrator, M9/M10 Routing pages, M8/M12 Codex sandbox (src-tauri/src/devorch.rs)
+// All three are opt-in and OFF by default. The webview sends only settings values; the core re-checks every one.
+
+/** Settings of the Dev-Orchestrator sidecar (core: dev_orch::Settings). The admin key is never here. */
+export interface DevOrchSettings {
+  enabled: boolean;
+  program_path: string;
+  program_sha256: string;
+  port: number;
+  node_port: number;
+  /** Lowered caps by advert key; empty = the gateway's defaults. */
+  slots: Record<string, number>;
+}
+export interface DevOrchView {
+  settings: DevOrchSettings;
+  running: boolean;
+  /** False where the sidecar launch is not built yet (Windows). */
+  supported: boolean;
+  /** [advert key, default and largest cap] */
+  pools: [string, number][];
+}
+export interface SlotNode {
+  peer_id: string; name_claimed: string; state: string; pool: string; tools: string[]; claimed_pool: string;
+  claimed_params_b: number; measured_params_b: number; since: string; last_work: string; swarm: boolean;
+}
+export interface SlotRefusal { at: string; peer_id: string; reason: string }
+export interface SlotBoard {
+  caps: Record<string, number>; used: Record<string, number>; open: Record<string, number>;
+  nodes: SlotNode[]; recent: SlotRefusal[]; blocked_keys: number;
+}
+export interface SandboxRow { peer_id: string; name_claimed: string; os: string; state: string }
+export interface DevOrchBoard { board: SlotBoard; sandboxes: SandboxRow[] }
+export interface SetupStep { title: string; argv: string[]; note: string }
+
+export const devorchGet = () => call<DevOrchView>("devorch_get");
+/** Saves the settings (only from the person's click); turning it off stops the sidecar. */
+export const devorchSet = (settings: DevOrchSettings) => call<DevOrchView>("devorch_set", { settings });
+export const devorchStart = () => call<DevOrchView>("devorch_start");
+export const devorchStop = () => call<DevOrchView>("devorch_stop");
+export const devorchBoard = () => call<DevOrchBoard>("devorch_board");
+export const devorchPeerAction = (action: "release" | "unblock", peerId: string) => call<null>("devorch_peer_action", { action, peerId });
+export const devorchSetupSteps = (publicHost: string, slots: Record<string, number>) => call<SetupStep[]>("devorch_setup_steps", { publicHost, slots });
+
+/** Routing setup (core: routing_pages::Setup). Kept as loose records: the core validates the closed shape. */
+export interface RoutingCombo {
+  name: string; description?: string; models: string[]; tiers?: string[];
+  max_requests_per_minute?: number; max_tokens_per_hour?: number; rtk?: boolean; rtk_max_tool_chars?: number;
+}
+export interface RoutingPool { combos: RoutingCombo[]; pass_fields?: string[]; inject_relay?: boolean; allow_restart?: boolean }
+export interface RoutingSetup {
+  version: number;
+  picker: Record<string, unknown> & { mode?: string; default?: string; nexus_combo?: string };
+  ollama: RoutingPool;
+  nexus: RoutingPool;
+  decider?: Record<string, unknown>;
+}
+export interface SavedRouting {
+  setup: RoutingSetup; sha256: string; budgets: { combo: string; requests_last_minute: number; tokens_this_hour: number }[];
+  decider_active: string | null; decider_reachable: boolean | null;
+}
+export interface RoutingCheck { valid: boolean; problem: string }
+export interface DryModel { model: string; planned: number; eligible: number; first_node: string; first_tier: string; first_engine_pool: string }
+export interface DryCombo { combo: string; pool: string; tiers: string[]; rtk_saved_chars: number; budget_ok: boolean; models: DryModel[] }
+export interface DryRun { chain: DryCombo[]; why: string[]; trust: string }
+
+export const routingPagesPresets = () => call<string[]>("routing_pages_presets");
+export const routingPagesPreset = (name: string) => call<RoutingSetup>("routing_pages_preset", { name });
+export const routingPagesGet = () => call<SavedRouting | null>("routing_pages_get");
+export const routingPagesCheck = (setup: RoutingSetup) => call<RoutingCheck>("routing_pages_check", { setup });
+export const routingPagesSave = (setup: RoutingSetup) => call<null>("routing_pages_save", { setup });
+export const routingPagesDryRun = (model: string, prompt: string, hasTools: boolean, trust: string) =>
+  call<DryRun>("routing_pages_dry_run", { model, prompt, hasTools, trust });
+
+export interface CodexboxSettings { enabled: boolean; helper_path: string; helper_sha256: string }
+export interface CodexboxView {
+  settings: CodexboxSettings;
+  availability: { available: boolean; backend: "codex-linux" | "seatbelt" | "none"; reason: string };
+  linux_backends: string[];
+  windows_backends: string[];
+}
+export const codexboxGet = () => call<CodexboxView>("codexbox_get");
+export const codexboxSet = (settings: CodexboxSettings) => call<CodexboxView>("codexbox_set", { settings });
+export const codexboxBackendsBody = (linux: string[], windows: string[]) =>
+  call<Record<string, string>>("codexbox_backends_body", { linux, windows });

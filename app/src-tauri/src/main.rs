@@ -27,6 +27,7 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod devorch;
 mod ext;
 mod missions;
 mod net;
@@ -287,6 +288,22 @@ fn main() {
             missions::approval_decide,
             missions::proposals_list,
             missions::proposal_act,
+            devorch::devorch_get,
+            devorch::devorch_set,
+            devorch::devorch_start,
+            devorch::devorch_stop,
+            devorch::devorch_board,
+            devorch::devorch_peer_action,
+            devorch::devorch_setup_steps,
+            devorch::routing_pages_presets,
+            devorch::routing_pages_preset,
+            devorch::routing_pages_get,
+            devorch::routing_pages_check,
+            devorch::routing_pages_save,
+            devorch::routing_pages_dry_run,
+            devorch::codexbox_get,
+            devorch::codexbox_set,
+            devorch::codexbox_backends_body,
             ade::ade_get,
             ade::ade_act,
             ade::ade_apply_reply,
@@ -317,6 +334,8 @@ fn main() {
             // SECURITY: the Node extension host never outlives the app (phase I6c).
             if let tauri::RunEvent::Exit = event {
                 nodehost::stop_all();
+                // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
+                devorch::stop_all();
             }
         });
 }
