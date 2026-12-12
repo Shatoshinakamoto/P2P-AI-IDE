@@ -192,7 +192,7 @@ const SYSTEM_DIRS: [&str; 11] =
 /// Finds `name` on PATH: absolute entries only, never inside the open folder or the job folder, an existing file.
 ///
 /// Security: a program planted in the project cannot be picked up by its name (CWE-426, CWE-427).
-fn find_program(name: &str, path_var: &str, avoid: &[&Path]) -> Option<PathBuf> {
+pub(crate) fn find_program(name: &str, path_var: &str, avoid: &[&Path]) -> Option<PathBuf> {
     if name.contains('/') {
         return None;
     }
@@ -223,11 +223,11 @@ pub(crate) fn cache_dir(data_dir: &Path, ws: &Workspace) -> Result<PathBuf, Stri
 #[cfg(windows)]
 /// Windows: the IDE's data folder is below `%APPDATA%`, whose inherited ACL already allows only the person, the
 /// system and administrators (CWE-276); the sandbox's own SID is added by `win::grant` where a job needs it.
-fn restrict(_p: &Path) {}
+pub(crate) fn restrict(_p: &Path) {}
 
 #[cfg(unix)]
 /// Makes a folder owner-only (0700). SECURITY: other users cannot read or plant files in it (CWE-276, CWE-732).
-fn restrict(p: &Path) {
+pub(crate) fn restrict(p: &Path) {
     use std::os::unix::fs::PermissionsExt;
     let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o700));
 }

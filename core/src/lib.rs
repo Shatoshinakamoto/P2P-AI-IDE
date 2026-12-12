@@ -15,6 +15,7 @@ pub mod ade;
 pub mod agent;
 pub mod chats;
 pub mod client;
+pub mod codexbox;
 pub mod container;
 pub mod context;
 pub mod discovery;
